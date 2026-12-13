@@ -15,7 +15,7 @@ export function LanguageSettings() {
     setPending(field); setError(false);
     try { await saveLanguage(field, value); } catch { setError(true); } finally { setPending(null); }
   };
-  return <section aria-label={message('language')}>
+  return <section className="language-settings" aria-label={message('language')}>
     <h4>{message('language')}</h4>
     {(['interfaceLanguage', 'generatedContentLanguage', 'speechRecognitionLanguage'] as const).map((field) => <SettingRow key={field} title={message(field)} blurb={field !== 'interfaceLanguage' ? message('languageSupportPending') : undefined}>
       <select className="setting-row-select" aria-label={message(field)} value={values[field]} disabled={pending !== null} onChange={(e) => void change(field, e.target.value)}>

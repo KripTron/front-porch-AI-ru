@@ -866,6 +866,7 @@
   border-radius: var(--radius); color: var(--text); font-size: 0.85rem; min-width: 190px;
 }
 .setting-row-select:focus-visible { outline: 2px solid var(--porch-amber); outline-offset: 1px; }
+.language-settings .setting-row-select { font-family: inherit; }
 .setting-row-slider { accent-color: var(--accent); }
 /* The desktop's Material 3 switch, on a plain checkbox: a 52x32 pill. Off is
    the raised ground with a grey outline and a small grey knob at the left;
