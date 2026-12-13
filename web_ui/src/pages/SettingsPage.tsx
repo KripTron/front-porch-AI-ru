@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import { ModelPicker } from '../components/ModelPicker';
 import { ChatColorsSettings } from '../components/ChatColorsSettings';
+import { LanguageSettings } from '../components/LanguageSettings';
+import { useIntl } from 'react-intl';
 import { ReadingSizeSettings } from '../components/ReadingSizeSettings';
 import { BubbleOpacitySettings } from '../components/BubbleOpacitySettings';
 import { FollowStreamingSettings } from '../components/FollowStreamingSettings';
@@ -183,6 +185,7 @@ const SECTIONS: [string, string][] = [
 ];
 
 export function SettingsPage() {
+  const intl = useIntl();
   const [tab, setTab] = useState('general');
   const [s, setS] = useState<Settings | null>(null);
   const [apiKey, setApiKey] = useState('');
@@ -402,14 +405,14 @@ export function SettingsPage() {
   return (
     <div className="page settings-page">
       {prompt}
-      <h2>Settings</h2>
+      <h2>{intl.formatMessage({ id: 'settings' })}</h2>
 
       {/* One tab at a time, like the desktop window: the strip sits under the
           title, the active tab carries the accent underline, and only that
           section renders. The form Save lives in a footer under the tab
           content so it is reachable from every tab (prompts in General and
           speech in Backend both save through it). */}
-      <div className="settings-tabs" role="tablist" aria-label="Settings sections">
+      <div className="settings-tabs" role="tablist" aria-label={intl.formatMessage({ id: 'settingsSections' })}>
         {SECTIONS.map(([id, label]) => (
           <button
             key={id}
@@ -420,7 +423,7 @@ export function SettingsPage() {
             aria-selected={tab === id}
             onClick={() => setTab(id)}
           >
-            {label}
+            {id === 'general' ? intl.formatMessage({ id: 'general' }) : label}
           </button>
         ))}
       </div>
@@ -429,8 +432,9 @@ export function SettingsPage() {
       <div className="settings-section" data-section="general">
 
         <div className="settings-group" data-testid="porch-life-group">
-          <h4 className="settings-group-heading">Application &amp; System</h4>
+          <h4 className="settings-group-heading">{intl.formatMessage({ id: 'applicationSystem' })}</h4>
           <div className="settings-group-card">
+            <LanguageSettings />
             <AutoCheckSettings />
             <SpellCheckSettings
               spellCheckLanguage={s.spellCheckLanguage}

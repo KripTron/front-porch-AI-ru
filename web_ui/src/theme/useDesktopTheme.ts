@@ -13,25 +13,29 @@ import { ChatSocket } from '../api/ws';
 import { applyCachedTheme, loadThemeChoice, receiveThemeWire } from './appTheme';
 import { receiveAppearanceWire } from './appearance';
 import { applyBubbleOpacity } from './bubbleOpacity';
+import { beginLanguageRead, receiveLanguage, receiveLanguageRead } from '../i18n/language';
 
 export function useDesktopTheme(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;
     let alive = true;
     const read = () => {
+      const token = beginLanguageRead();
       api
-        .get<{ theme?: unknown; bubbleOpacity?: unknown; appearance?: unknown }>('/api/settings')
+        .get<{ theme?: unknown; bubbleOpacity?: unknown; appearance?: unknown; languageSettings?: unknown }>('/api/settings')
         .then((s) => {
           if (!alive) return;
           receiveThemeWire(s.theme);
           applyBubbleOpacity(s.bubbleOpacity);
           receiveAppearanceWire(s.appearance);
+          receiveLanguageRead(s.languageSettings, token);
         })
         .catch((e: unknown) => console.warn('Could not read the desktop theme', e));
     };
     read();
     const socket = new ChatSocket((e) => {
       if (e.event === 'settings_changed') {
+        receiveLanguage(e.languageSettings);
         if (e.theme) receiveThemeWire(e.theme);
         applyBubbleOpacity(e.bubbleOpacity);
         if (e.appearance) receiveAppearanceWire(e.appearance);

@@ -22,7 +22,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
 import 'package:front_porch_ai/services/services.dart';
-import 'package:front_porch_ai/services/chat/time_skip/time_skip.dart' show PendingSkip;
+import 'package:front_porch_ai/services/chat/time_skip/time_skip.dart'
+    show PendingSkip;
 import 'package:front_porch_ai/services/image/image.dart';
 import 'package:front_porch_ai/services/web/facade/chat/chance_time_wire.dart';
 import 'package:front_porch_ai/services/web/facade/facades.dart';
@@ -80,9 +81,14 @@ class WebLiveRelays {
           final verifying = chatService.isVerifyingRealism;
           final text = chatService.realismEvalStreamTextClean;
           final now = DateTime.now();
-          final transition = !_wasEvaluatingRealism || verifying != _lastProcessingVerifying || objective != _lastProcessingObjective;
+          final transition =
+              !_wasEvaluatingRealism ||
+              verifying != _lastProcessingVerifying ||
+              objective != _lastProcessingObjective;
           final textChanged = text.length != _lastProcessingTextLen;
-          if (transition || (textChanged && now.difference(_lastProcessingSent).inMilliseconds >= 300)) {
+          if (transition ||
+              (textChanged &&
+                  now.difference(_lastProcessingSent).inMilliseconds >= 300)) {
             _lastProcessingSent = now;
             _lastProcessingTextLen = text.length;
             _lastProcessingVerifying = verifying;
@@ -99,7 +105,10 @@ class WebLiveRelays {
           }
         } else if (_wasEvaluatingRealism) {
           _lastProcessingTextLen = -1;
-          streamHub.broadcastProcessing({'event': 'processing', 'active': false});
+          streamHub.broadcastProcessing({
+            'event': 'processing',
+            'active': false,
+          });
         }
         _wasEvaluatingRealism = active;
 
@@ -107,7 +116,12 @@ class WebLiveRelays {
         if (awaitingChance != _wasAwaitingChanceTime) {
           streamHub.broadcast(
             awaitingChance
-                ? {'event': 'chance_time', 'pending': true, 'data': ?chatService.webChanceTimeDisplay, ...chanceTimeKindWire(chatService)}
+                ? {
+                    'event': 'chance_time',
+                    'pending': true,
+                    'data': ?chatService.webChanceTimeDisplay,
+                    ...chanceTimeKindWire(chatService),
+                  }
                 : {'event': 'chance_time', 'pending': false},
           );
           _wasAwaitingChanceTime = awaitingChance;
@@ -150,19 +164,39 @@ class WebLiveRelays {
         final fresh = live != null && live.isFresh;
         final measured = chatService.prefillMetricsAreMeasured;
         final speed = chatService.lastPerfData?['last_process_speed'];
-        final perfSpeed = (measured && speed is num && speed > 0) ? speed.toDouble() : null;
+        final perfSpeed = (measured && speed is num && speed > 0)
+            ? speed.toDouble()
+            : null;
         final ownElapsed =
-            (chatService.isSummaryGenerating || chatService.isGrowthPassRunning || live?.heldBy != null || chatService.prefillElapsedSeconds <= 0)
+            (chatService.isSummaryGenerating ||
+                chatService.isGrowthPassRunning ||
+                live?.heldBy != null ||
+                chatService.prefillElapsedSeconds <= 0)
             ? null
-            : Duration(milliseconds: (chatService.prefillElapsedSeconds * 1000).round());
-        final estFraction = fresh ? live.estimatedPromptFraction(tokensPerSecond: perfSpeed, requestElapsed: ownElapsed) : null;
-        final secondsLeft = fresh ? live.estimatedPromptSecondsLeft(tokensPerSecond: perfSpeed, requestElapsed: ownElapsed) : null;
+            : Duration(
+                milliseconds: (chatService.prefillElapsedSeconds * 1000)
+                    .round(),
+              );
+        final estFraction = fresh
+            ? live.estimatedPromptFraction(
+                tokensPerSecond: perfSpeed,
+                requestElapsed: ownElapsed,
+              )
+            : null;
+        final secondsLeft = fresh
+            ? live.estimatedPromptSecondsLeft(
+                tokensPerSecond: perfSpeed,
+                requestElapsed: ownElapsed,
+              )
+            : null;
         streamHub.broadcast({
           'event': 'gen_status',
           'active': true,
           'phase': chatService.generationPhase.name,
           'elapsed': chatService.prefillElapsedSeconds,
-          'busyWith': chatService.isSummaryGenerating ? 'journal' : (chatService.isGrowthPassRunning ? 'growth' : live?.heldBy),
+          'busyWith': chatService.isSummaryGenerating
+              ? 'journal'
+              : (chatService.isGrowthPassRunning ? 'growth' : live?.heldBy),
           'queued': fresh ? live.waitingCount : 0,
           'promptCur': fresh ? live.promptCurrent : null,
           'promptTotal': fresh ? live.promptTotal : null,
@@ -178,7 +212,10 @@ class WebLiveRelays {
       _genStatusListener = onGenStatus;
       chatService.addListener(onGenStatus);
       kobold?.addListener(onGenStatus);
-      _genStatusTicker = Timer.periodic(const Duration(seconds: 1), (_) => onGenStatus());
+      _genStatusTicker = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => onGenStatus(),
+      );
     }
 
     final llm = _services.llm;
@@ -200,7 +237,10 @@ class WebLiveRelays {
 
       final test = llm.koboldSpeedTest;
       if (test != null) {
-        void onSpeedTest() => streamHub.broadcast({'event': 'speed_test', 'speedTest': test.toJson()});
+        void onSpeedTest() => streamHub.broadcast({
+          'event': 'speed_test',
+          'speedTest': test.toJson(),
+        });
         _speedTestListener = onSpeedTest;
         test.addListener(onSpeedTest);
       }
@@ -208,7 +248,8 @@ class WebLiveRelays {
 
     final imageGen = _services.imageGen;
     if (streamHub != null && imageGen != null) {
-      void onPackChanged() => streamHub.broadcast({'event': 'expression_pack_changed'});
+      void onPackChanged() =>
+          streamHub.broadcast({'event': 'expression_pack_changed'});
       _packBoardListener = onPackChanged;
       expressionPackBoard.addListener(onPackChanged);
       void onImageProgress() {
@@ -220,17 +261,25 @@ class WebLiveRelays {
           return;
         }
         final now = DateTime.now();
-        if (_wasImageGenerating && now.difference(_lastImageProgressSent).inMilliseconds < 700) {
+        if (_wasImageGenerating &&
+            now.difference(_lastImageProgressSent).inMilliseconds < 700) {
           return;
         }
         _lastImageProgressSent = now;
         final preview = imageGen.genPreview;
         String? previewUrl;
         if (preview != null && preview.length > 2) {
-          final mime = (preview[0] == 0xFF && preview[1] == 0xD8) ? 'image/jpeg' : 'image/png';
+          final mime = (preview[0] == 0xFF && preview[1] == 0xD8)
+              ? 'image/jpeg'
+              : 'image/png';
           previewUrl = 'data:$mime;base64,${base64Encode(preview)}';
         }
-        streamHub.broadcast({'event': 'image_progress', 'generating': true, 'progress': ?imageGen.genProgress, 'preview': ?previewUrl});
+        streamHub.broadcast({
+          'event': 'image_progress',
+          'generating': true,
+          'progress': ?imageGen.genProgress,
+          'preview': ?previewUrl,
+        });
         _wasImageGenerating = true;
       }
 
@@ -262,6 +311,7 @@ class WebLiveRelays {
         final picks = appearanceWire(_storage.appearance, _storage.uiSettings);
         streamHub.broadcast({
           'event': 'settings_changed',
+          'languageSettings': _storage.languageSettings.toJson(),
           'theme': webThemeWire(_storage.appearance),
           'bubbleOpacity': _storage.uiSettings.bubbleOpacity,
           ..._storage.uiSettings.sidebarWireFields, // live sidebar orders

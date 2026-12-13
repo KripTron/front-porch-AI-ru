@@ -5,6 +5,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createHashRouter, RouterProvider } from 'react-router-dom';
 import { AuthProvider } from './auth/AuthContext';
+import { LanguageProvider } from './i18n/language';
 import { App } from './App';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { applyReadingSize, loadReadingSize } from './readingSize';
@@ -22,7 +23,7 @@ const router = createHashRouter([
     element: (
       <AppErrorBoundary>
         <AuthProvider>
-          <App />
+          <LanguageProvider><App /></LanguageProvider>
         </AuthProvider>
       </AppErrorBoundary>
     ),

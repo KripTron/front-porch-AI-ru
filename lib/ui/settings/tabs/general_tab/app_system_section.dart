@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/update_dialog.dart';
@@ -25,6 +26,7 @@ import 'package:front_porch_ai/ui/settings/existing_chats_offer_dialog.dart';
 import 'package:front_porch_ai/ui/settings/widgets/widgets.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'porch_life_pointer_card.dart';
+import 'language_settings_card.dart';
 
 class AppSystemSection extends StatelessWidget {
   const AppSystemSection({super.key});
@@ -36,10 +38,11 @@ class AppSystemSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader('Application & System'),
+        SectionHeader(stringsOf(context).applicationSystem),
         const SizedBox(height: 12),
         SettingsGroupCard(
           children: [
+            const LanguageSettingsCard(),
             if (UpdateService.isSupported) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),

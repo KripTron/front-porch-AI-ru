@@ -13,6 +13,7 @@ export 'settings/expression_settings.dart';
 export 'settings/gen_preset_settings.dart';
 export 'settings/generation_settings.dart';
 export 'settings/image_gen_settings.dart';
+export 'settings/language_settings.dart';
 export 'settings/lorebook_settings.dart';
 export 'settings/memory_settings.dart';
 export 'settings/preset_settings.dart';

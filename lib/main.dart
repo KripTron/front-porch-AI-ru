@@ -30,6 +30,7 @@ import 'package:front_porch_ai/app/app.dart';
 import 'package:front_porch_ai/app_version.dart';
 import 'package:front_porch_ai/database/database.dart';
 import 'package:front_porch_ai/database/data_migration_service.dart';
+import 'package:front_porch_ai/l10n/app_localizations.dart';
 import 'package:front_porch_ai/services/prefs_recovery.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/web/web_server_host.dart';
@@ -166,6 +167,9 @@ class _MyAppState extends State<MyApp> with WindowListener, WidgetsBindingObserv
         final appearance = storage.appearance;
         return MaterialApp(
           title: appWindowTitle,
+          locale: Locale(storage.languageSettings.interfaceLanguage),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.build(palettes: appearance.resolvedPalettes(), brightness: appearance.brightness, font: appearance.font, corners: appearance.corners),
           home: Builder(

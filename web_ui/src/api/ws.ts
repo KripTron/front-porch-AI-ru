@@ -14,6 +14,7 @@ export type WsEvent = {
   theme?: unknown;
   bubbleOpacity?: unknown;
   appearance?: unknown;
+  languageSettings?: unknown;
   error?: string;
   message?: string;
   characterId?: string;

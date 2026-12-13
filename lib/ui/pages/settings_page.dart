@@ -21,6 +21,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:front_porch_ai/services/services.dart';
@@ -160,7 +161,7 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Scaffold(
             backgroundColor: AppColors.backgroundOf(context).withValues(alpha: 0),
             appBar: AppBar(
-              title: Text('Settings', style: theme.textTheme.titleLarge),
+              title: Text(stringsOf(context).settings, style: theme.textTheme.titleLarge),
               backgroundColor: AppColors.backgroundOf(context).withValues(alpha: 0),
               elevation: 0,
               iconTheme: theme.iconTheme,
@@ -171,14 +172,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 tabAlignment: TabAlignment.start,
                 overlayColor: WidgetStateProperty.all(AppColors.surfaceOf(context).withValues(alpha: 0)),
                 splashFactory: NoSplash.splashFactory,
-                tabs: const [
-                  Tab(text: 'General'),
-                  Tab(text: 'Appearance'),
-                  Tab(text: 'Porch Life'),
-                  Tab(text: 'Generation'),
-                  Tab(text: 'Voice & Media'),
-                  Tab(text: 'Backend'),
-                  Tab(text: 'Advanced'),
+                tabs: [
+                  Tab(text: stringsOf(context).general),
+                  const Tab(text: 'Appearance'),
+                  const Tab(text: 'Porch Life'),
+                  const Tab(text: 'Generation'),
+                  const Tab(text: 'Voice & Media'),
+                  const Tab(text: 'Backend'),
+                  const Tab(text: 'Advanced'),
                 ],
               ),
             ),

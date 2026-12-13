@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { useIntl } from 'react-intl';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
@@ -25,6 +26,7 @@ const NAV: { to?: string; href?: string; label: string; icon: string; end?: bool
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
+  const intl = useIntl();
   const { setAuthenticated } = useAuth();
   const { wide, bp } = useLayout();
   const navigate = useNavigate();
@@ -54,7 +56,7 @@ export function Layout({ children }: { children: ReactNode }) {
         n.to ? (
           <NavLink key={n.to} to={n.to} end={n.end} className={navItem} onClick={onPick}>
             <span className="nav-icon" aria-hidden>{n.icon}</span>
-            <span className="nav-label">{n.label}</span>
+            <span className="nav-label">{n.to === '/settings' ? intl.formatMessage({ id: 'settings' }) : n.label}</span>
           </NavLink>
         ) : (
           <a key={n.href} className="nav-item" href={n.href} target="_blank" rel="noopener noreferrer" onClick={onPick}>

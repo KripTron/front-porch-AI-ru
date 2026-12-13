@@ -17,6 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
+import 'package:front_porch_ai/l10n/app_localizations.dart';
 import 'sidebar_navigation_item.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
@@ -167,7 +168,7 @@ class Sidebar extends StatelessWidget {
                   ),
                   SidebarNavigationItem(
                     icon: Icons.settings_outlined,
-                    label: 'Settings',
+                    label: AppLocalizations.of(context)?.settings ?? 'Settings',
                     isSelected: appState.selectedIndex == 3,
                     onTap: () => _goTo(context, appState, 3),
                   ),

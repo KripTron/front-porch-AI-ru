@@ -44,8 +44,10 @@ class StorageService extends ChangeNotifier {
   Directory? _binDir;
 
   late final GenerationSettings _generationSettings = GenerationSettings();
-  late final BackendSettings _backendSettings = BackendSettings()..engineFolder = () => binDir.path;
+  late final BackendSettings _backendSettings = BackendSettings()
+    ..engineFolder = () => binDir.path;
   late final AppearanceSettings _appearance = AppearanceSettings();
+  late final LanguageSettings _languageSettings = LanguageSettings();
   late final UiSettings _uiSettings = UiSettings(_appearance);
   late final TtsSettings _ttsSettings = TtsSettings();
   late final SttSettings _sttSettings = SttSettings();
@@ -59,9 +61,14 @@ class StorageService extends ChangeNotifier {
   late final LorebookSettings _lorebookSettings = LorebookSettings();
   late final ToolVerdictSettings _toolVerdictSettings = ToolVerdictSettings();
   late final GenPresetSettings _genPresets = GenPresetSettings();
-  late final GenPresetFollower _genPresetFollower = GenPresetFollower(generation: _generationSettings, backend: _backendSettings, presets: _genPresets);
+  late final GenPresetFollower _genPresetFollower = GenPresetFollower(
+    generation: _generationSettings,
+    backend: _backendSettings,
+    presets: _genPresets,
+  );
 
-  AppDirectories get directories => AppDirectories(rootPath: _rootPath, customModelsPath: _customModelsPath);
+  AppDirectories get directories =>
+      AppDirectories(rootPath: _rootPath, customModelsPath: _customModelsPath);
 
   final rootRelocation = RootRelocationGate();
 
@@ -78,11 +85,14 @@ class StorageService extends ChangeNotifier {
 
   Directory get groupsDir => directories.groupsDir;
 
-  File resolveCharacterImage(String imagePath) => directories.resolveCharacterImage(imagePath);
+  File resolveCharacterImage(String imagePath) =>
+      directories.resolveCharacterImage(imagePath);
 
-  Directory characterAvatarDir(String characterName) => directories.characterAvatarDir(characterName);
+  Directory characterAvatarDir(String characterName) =>
+      directories.characterAvatarDir(characterName);
 
-  Directory characterBaseDir(String characterName) => directories.characterBaseDir(characterName);
+  Directory characterBaseDir(String characterName) =>
+      directories.characterBaseDir(characterName);
 
   Directory get customBackgroundDir => directories.customBackgroundDir;
   Directory get audioDir => directories.audioDir;
@@ -94,6 +104,7 @@ class StorageService extends ChangeNotifier {
   BackendSettings get backendSettings => _backendSettings;
   UiSettings get uiSettings => _uiSettings;
   AppearanceSettings get appearance => _appearance;
+  LanguageSettings get languageSettings => _languageSettings;
   TtsSettings get ttsSettings => _ttsSettings;
   SttSettings get sttSettings => _sttSettings;
   ImageGenSettings get imageGenSettings => _imageGenSettings;
@@ -141,6 +152,11 @@ class StorageService extends ChangeNotifier {
       }
 
       guarded(
+        () => _languageSettings
+          ..initializeBase(bootPrefs, notifyListeners)
+          ..load(),
+      );
+      guarded(
         () => _appearance
           ..initializeBase(bootPrefs, notifyListeners)
           ..load(),
@@ -151,17 +167,29 @@ class StorageService extends ChangeNotifier {
           ..load(),
       );
     }
-    _init();
+    _init(languageLoadedAtBoot: bootPrefs != null);
   }
 
   StorageService.sandbox(String rootPath) {
     if (rootPath.contains('FrontPorchAI')) {
-      throw ArgumentError('StorageService.sandbox refuses a live FrontPorchAI path: $rootPath');
+      throw ArgumentError(
+        'StorageService.sandbox refuses a live FrontPorchAI path: $rootPath',
+      );
     }
     _prefs = null;
     _rootPath = rootPath;
     _binDir = Directory(path.join(rootPath, 'koboldcpp_bin'));
-    for (final dir in [chatsDir, modelsDir, worldsDir, charactersDir, groupsDir, customBackgroundDir, audioDir, toolsDir, skillsDir]) {
+    for (final dir in [
+      chatsDir,
+      modelsDir,
+      worldsDir,
+      charactersDir,
+      groupsDir,
+      customBackgroundDir,
+      audioDir,
+      toolsDir,
+      skillsDir,
+    ]) {
       try {
         dir.createSync(recursive: true);
       } catch (e) {
@@ -172,6 +200,7 @@ class StorageService extends ChangeNotifier {
     _generationSettings.initializeBase(null, notifyListeners);
     _backendSettings.initializeBase(null, notifyListeners);
     _appearance.initializeBase(null, notifyListeners);
+    _languageSettings.initializeBase(null, notifyListeners);
     _uiSettings.initializeBase(null, notifyListeners);
     _ttsSettings.initializeBase(null, notifyListeners);
     _sttSettings.initializeBase(null, notifyListeners);
@@ -188,6 +217,7 @@ class StorageService extends ChangeNotifier {
     _generationSettings.load();
     _backendSettings.load();
     _appearance.load();
+    _languageSettings.load();
     _uiSettings.load();
     _ttsSettings.load();
     _sttSettings.load();
@@ -203,12 +233,15 @@ class StorageService extends ChangeNotifier {
     if (!_initCompleter.isCompleted) _initCompleter.complete();
   }
 
-  static String get _rootPathKey => isPreRelease ? 'root_path_beta' : 'root_path';
+  static String get _rootPathKey =>
+      isPreRelease ? 'root_path_beta' : 'root_path';
 
   static String _k(String key) => isPreRelease ? 'beta_$key' : key;
 
-  Future<void> _init() async {
+  Future<void> _init({required bool languageLoadedAtBoot}) async {
     _prefs = await SharedPreferences.getInstance();
+    _languageSettings.initializeBase(_prefs, notifyListeners);
+    if (!languageLoadedAtBoot) _languageSettings.load();
     final docsDir = await getApplicationDocumentsDirectory();
 
     String? devOverride;
@@ -224,7 +257,16 @@ class StorageService extends ChangeNotifier {
     }
     _binDir = Directory(path.join(_rootPath!, 'koboldcpp_bin'));
 
-    for (final dir in [chatsDir, modelsDir, worldsDir, toolsDir, skillsDir, charactersDir, groupsDir, customBackgroundDir]) {
+    for (final dir in [
+      chatsDir,
+      modelsDir,
+      worldsDir,
+      toolsDir,
+      skillsDir,
+      charactersDir,
+      groupsDir,
+      customBackgroundDir,
+    ]) {
       try {
         await dir.create(recursive: true);
       } catch (e) {
@@ -275,12 +317,19 @@ class StorageService extends ChangeNotifier {
       await repairKoboldPresetLinks(_presetSettings, engineDir: binDir.path);
       attachReasoningEffortMenuStore(_prefs);
 
-      if (!_presetSettings.savedPrompts.any((p) => p['name'] == 'Immersive Roleplay')) {
-        await _presetSettings.savePrompt('Immersive Roleplay', PresetSettings.defaultSystemPrompt);
+      if (!_presetSettings.savedPrompts.any(
+        (p) => p['name'] == 'Immersive Roleplay',
+      )) {
+        await _presetSettings.savePrompt(
+          'Immersive Roleplay',
+          PresetSettings.defaultSystemPrompt,
+        );
       }
 
       final loadedCustom = _prefs?.getString(_k('custom_models_path'));
-      _customModelsPath = (loadedCustom != null && loadedCustom.isNotEmpty) ? loadedCustom : null;
+      _customModelsPath = (loadedCustom != null && loadedCustom.isNotEmpty)
+          ? loadedCustom
+          : null;
 
       final loadedSpell = _prefs?.getString(_k('spell_check_language'));
       if (loadedSpell != null && loadedSpell.isNotEmpty) {
@@ -304,7 +353,11 @@ class StorageService extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<String?> setRootPath(String pathStr, {Future<void> Function()? beforeMove, Future<void> Function()? afterMove}) => rootRelocation.move(() async {
+  Future<String?> setRootPath(
+    String pathStr, {
+    Future<void> Function()? beforeMove,
+    Future<void> Function()? afterMove,
+  }) => rootRelocation.move(() async {
     try {
       await beforeMove?.call();
       return await _relocateRoot(pathStr);
