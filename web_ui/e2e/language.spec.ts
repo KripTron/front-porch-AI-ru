@@ -86,3 +86,24 @@ test('a reconnect refreshes language changes missed while offline', async ({ pag
     expect((await page.request.post('/api/settings', { data: { languageSettings: original } })).ok()).toBe(true);
   }
 });
+
+test('capture language controls in Midnight light and dark', async ({ page }) => {
+  test.skip(process.env.FPAI_SYNTHETIC_REVIEW !== '1' || !process.env.FPAI_REVIEW_ARTIFACT_DIR, 'Requires the synthetic review host and an artifact directory');
+  const original = await (await page.request.get('/api/settings')).json() as {
+    languageSettings: Record<string, string>; appearance: { themeId: string }; theme: { mode: string };
+  };
+  try {
+    const viewport = { width: test.info().project.name === 'phone-webkit' ? 400 : 1440, height: 900 };
+    await page.setViewportSize(viewport);
+    expect((await page.request.post('/api/settings', { data: { themeId: 'midnight', darkMode: true, languageSettings: { interfaceLanguage: 'ru' } } })).ok()).toBe(true);
+    await openRoute(page, '/settings');
+    await expect(page.getByRole('combobox', { name: 'Язык интерфейса' })).toHaveValue('ru');
+    for (const mode of ['dark', 'light'] as const) {
+      expect((await page.request.post('/api/settings', { data: { darkMode: mode === 'dark' } })).ok()).toBe(true);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', mode);
+      await page.screenshot({ path: join(process.env.FPAI_REVIEW_ARTIFACT_DIR!, `language-midnight-${mode}-${test.info().project.name}.png`) });
+    }
+  } finally {
+    expect((await page.request.post('/api/settings', { data: { themeId: original.appearance.themeId, darkMode: original.theme.mode === 'dark', languageSettings: original.languageSettings } })).ok()).toBe(true);
+  }
+});
