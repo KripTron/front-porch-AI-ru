@@ -57,6 +57,17 @@ test('a reconnect refreshes language changes missed while offline', async ({ pag
   const original = ((await (await page.request.get('/api/settings')).json()) as { languageSettings: Record<string, string> }).languageSettings;
   const context = await browser.newContext({ baseURL: process.env.FPAI_BASE_URL, storageState: await page.context().storageState() });
   const offline = await context.newPage();
+  await offline.addInitScript(() => {
+    const Original = window.WebSocket;
+    const sockets: WebSocket[] = [];
+    (window as Window & { testSockets?: WebSocket[] }).testSockets = sockets;
+    window.WebSocket = class extends Original {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols);
+        sockets.push(this);
+      }
+    };
+  });
   try {
     expect((await page.request.post('/api/settings', { data: { languageSettings: { interfaceLanguage: 'en' } } })).ok()).toBe(true);
     const socketPromise = offline.waitForEvent('websocket');
@@ -65,6 +76,7 @@ test('a reconnect refreshes language changes missed while offline', async ({ pag
     await expect(offline.getByRole('combobox', { name: 'Interface language' })).toHaveValue('en');
     const closed = socket.waitForEvent('close');
     await context.setOffline(true);
+    await offline.evaluate(() => (window as Window & { testSockets?: WebSocket[] }).testSockets?.forEach((s) => s.close()));
     await closed;
     expect((await page.request.post('/api/settings', { data: { languageSettings: { interfaceLanguage: 'ru' } } })).ok()).toBe(true);
     await context.setOffline(false);

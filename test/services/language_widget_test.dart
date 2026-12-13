@@ -14,8 +14,8 @@ void main() {
   testWidgets('changing language preserves a draft and updates the controls', (
     tester,
   ) async {
-    final root = await Directory.systemTemp.createTemp('language_widget_');
-    final storage = StorageService.sandbox(root.path);
+      final root = (await tester.runAsync(() => Directory.systemTemp.createTemp('language_widget_')))!;
+      final storage = StorageService.sandbox(root.path);
     addTearDown(() async {
       storage.dispose();
       await root.delete(recursive: true);
