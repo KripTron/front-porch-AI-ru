@@ -20,39 +20,48 @@ const _themes = <GoldenTheme>[
   (theme: AppThemeId.midnight, brightness: Brightness.dark),
 ];
 
-void main() {
-  for (final locale in ['en', 'ru']) {
-    testWidgets('language settings $locale in the production theme', (
-      tester,
-    ) async {
-      final root = await tester.runAsync(
-        () => Directory.systemTemp.createTemp('language_golden_'),
-      );
-      final storage = StorageService.sandbox(root!.path);
-      addTearDown(() async {
-        storage.dispose();
-        await root.delete(recursive: true);
-      });
-      await expectThemedGoldens(
-        tester,
-        group: 'language_settings',
-        name: locale,
-        surface: const Size(640, 380),
-        themes: _themes,
-        child: ChangeNotifierProvider.value(
-          value: storage,
-          child: Builder(
-            builder: (context) => Localizations.override(
-              context: context,
-              locale: Locale(locale),
-              delegates: AppLocalizations.localizationsDelegates,
-              child: const LanguageSettingsCard(),
-            ),
-          ),
+Future<void> _capture(WidgetTester tester, String locale) async {
+  final root = await tester.runAsync(
+    () => Directory.systemTemp.createTemp('language_golden_'),
+  );
+  final storage = StorageService.sandbox(root!.path);
+  addTearDown(() async {
+    storage.dispose();
+    await root.delete(recursive: true);
+  });
+  await expectThemedGoldens(
+    tester,
+    group: 'language_settings',
+    name: locale,
+    surface: const Size(640, 380),
+    themes: _themes,
+    child: ChangeNotifierProvider.value(
+      value: storage,
+      child: Builder(
+        builder: (context) => Localizations.override(
+          context: context,
+          locale: Locale(locale),
+          delegates: AppLocalizations.localizationsDelegates,
+          child: const LanguageSettingsCard(),
         ),
-      );
-      expect(find.byType(LanguageSettingsCard), findsOneWidget);
-      expect(find.byType(DropdownButton<String>), findsNWidgets(3));
-    });
-  }
+      ),
+    ),
+  );
+}
+
+void main() {
+  testWidgets('English language settings in the production theme', (
+    tester,
+  ) async {
+    await _capture(tester, 'en');
+    expect(find.byType(LanguageSettingsCard), findsOneWidget);
+    expect(find.byType(DropdownButton<String>), findsNWidgets(3));
+  });
+  testWidgets('Russian language settings in the production theme', (
+    tester,
+  ) async {
+    await _capture(tester, 'ru');
+    expect(find.byType(LanguageSettingsCard), findsOneWidget);
+    expect(find.byType(DropdownButton<String>), findsNWidgets(3));
+  });
 }

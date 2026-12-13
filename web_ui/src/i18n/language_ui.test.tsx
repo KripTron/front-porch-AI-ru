@@ -33,3 +33,16 @@ test('live language changes and saves preserve other form drafts', async () => {
     post.mockRestore();
   }
 });
+
+test('confirmed English settings are displayed without changing host choices', async () => {
+  receiveLanguage({ interfaceLanguage: 'en', generatedContentLanguage: 'ru', speechRecognitionLanguage: 'auto' });
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<LanguageProvider><LanguageSettings /></LanguageProvider>));
+    expect(container.querySelectorAll('select')[1].value).toBe('ru');
+    expect(container.querySelectorAll('select')[2].value).toBe('auto');
+    expect(document.documentElement.lang).toBe('en');
+  } finally { act(() => root.unmount()); container.remove(); }
+});

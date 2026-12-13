@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,9 @@ import 'package:front_porch_ai/services/web/auth/auth_service.dart';
 import 'package:front_porch_ai/services/web/facade/settings_facade.dart';
 import 'package:front_porch_ai/services/web/routes/settings_routes.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
+import 'package:front_porch_ai/services/web/host/web_host_services.dart';
+import 'package:front_porch_ai/services/web/host/web_live_relays.dart';
+import 'package:front_porch_ai/services/web/streaming/stream_hub.dart';
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 import '../golden/support/fakes.dart';
@@ -21,8 +25,38 @@ class _Llm extends FakeLLMProvider {
   OpenRouterService get openRouterService => remote;
 }
 
+class _RecordingHub extends StreamHub {
+  _RecordingHub() : super(const Stream.empty(), () => false);
+  final events = <Map<String, dynamic>>[];
+  @override
+  void broadcast(Map<String, dynamic> event) => events.add(event);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('confirmed settings emit the complete language snapshot', () async {
+    final root = await Directory.systemTemp.createTemp('language_relay_');
+    final storage = StorageService.sandbox(root.path);
+    final hub = _RecordingHub();
+    final relay = WebLiveRelays(storage, WebHostServices())
+      ..attachSettings(hub);
+    addTearDown(() async {
+      relay.detach();
+      await hub.dispose();
+      storage.dispose();
+      await root.delete(recursive: true);
+    });
+    await storage.languageSettings.setInterfaceLanguage('ru');
+    await storage.languageSettings.setSpeechRecognitionLanguage('auto');
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(hub.events, hasLength(1));
+    expect(hub.events.single['event'], 'settings_changed');
+    expect(hub.events.single['languageSettings'], {
+      'interfaceLanguage': 'ru',
+      'generatedContentLanguage': 'en',
+      'speechRecognitionLanguage': 'auto',
+    });
+  });
   test(
     'settings route validates before writing and returns effective languages',
     () async {

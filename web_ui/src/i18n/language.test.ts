@@ -49,6 +49,9 @@ describe('language catalogs and synchronization', () => {
     expect(parameters(parse('{count, plural, one {{name}} other {{name}}} {gender, select, male {He} other {They}}'))).toEqual([
       'count:6', 'gender:5', 'name:1', 'select-options:male,other',
     ]);
+    expect(parameters(parse('{count, plural, other {{name, select, male {Hi} other {Hello}}}}'))).toEqual([
+      'count:6', 'name:5', 'select-options:male,other',
+    ]);
   });
 
   it('uses Russian plural rules and locale-aware number, date and time formats', () => {
@@ -71,10 +74,12 @@ describe('language catalogs and synchronization', () => {
   });
 
   it('uses the newest started read even if an older read arrives first', () => {
+    receiveLanguage({ interfaceLanguage: 'ru', generatedContentLanguage: 'en', speechRecognitionLanguage: 'en' });
     const old = beginLanguageRead();
     const newest = beginLanguageRead();
     const en = { interfaceLanguage: 'en', generatedContentLanguage: 'en', speechRecognitionLanguage: 'en' };
     receiveLanguageRead(en, old);
+    expect(localStorage.getItem('confirmedInterfaceLanguage')).toBe('ru');
     receiveLanguageRead({ ...en, interfaceLanguage: 'ru' }, newest);
     expect(localStorage.getItem('confirmedInterfaceLanguage')).toBe('ru');
   });
