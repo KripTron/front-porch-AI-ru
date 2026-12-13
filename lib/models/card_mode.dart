@@ -20,8 +20,9 @@ enum CardMode {
 extension CharacterCardMode on CharacterCard {
   CardMode get cardMode {
     final extensions = rawExtensions;
-    if (extensions?.containsKey(cardModeExtension) != true)
+    if (extensions?.containsKey(cardModeExtension) != true) {
       return CardMode.character;
+    }
     final mode = extensions![cardModeExtension];
     if (mode is Map && mode['version'] == 1) {
       for (final type in [CardMode.scenario, CardMode.bot]) {
