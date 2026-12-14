@@ -8,6 +8,7 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/services/image/civitai_client.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/image/civitai_credentials.dart';
 import 'package:front_porch_ai/services/image/civitai_errors.dart';
 import 'package:front_porch_ai/services/image/civitai_fetch.dart';
@@ -81,13 +82,18 @@ class CivitaiRoutes {
     return Future<String?>.value(_rootFor(backend));
   }
 
-  shelf.Response _fail(int status, String code, String message) {
-    return JsonResponse.error(status, message, extra: {'code': code});
+  shelf.Response _fail(int status, String code, String message, [String? localizationCode]) {
+    return JsonResponse.error(
+      status,
+      message,
+      extra: {'code': code},
+      localized: localizationCode == null ? null : LocalizedMessage(localizationCode, message),
+    );
   }
 
   shelf.Response? _adultRefused(bool wantsAdult) {
     if (!wantsAdult || _adultAllowed()) return null;
-    return _fail(403, 'adult_disabled', 'Adult models are turned off. Turn them on in Settings first.');
+    return _fail(403, 'adult_disabled', 'Adult models are turned off. Turn them on in Settings first.', 'civitai.adult_search_disabled');
   }
 
   shelf.Response _keyStoreDown(CivitaiKeyStoreException e) {
@@ -125,19 +131,24 @@ class CivitaiRoutes {
       found = await civitaiSearchPages(first: plan.uri!, headers: headers, includeAdult: adult, cursor: _cursor(query['cursor']));
     } catch (e) {
       debugPrint('civitai search failed: ${e.runtimeType}');
-      return _fail(502, 'network', 'CivitAI search failed');
+      return _fail(502, 'network', 'CivitAI search failed', 'civitai.search_failed');
     }
     final hadKey = plan.authorization != null;
     final kind = found.kind;
     if (found.rows.isEmpty || kind == CivitaiHttpKind.ok) {
       if (kind == CivitaiHttpKind.needsCredential) {
-        return _fail(401, hadKey ? 'key_refused' : 'key_missing', civitaiSearchNote(kind: kind, hadKey: hadKey, rows: 0));
+        return _fail(
+          401,
+          hadKey ? 'key_refused' : 'key_missing',
+          civitaiSearchNote(kind: kind, hadKey: hadKey, rows: 0),
+          hadKey ? 'civitai.search_key_refused' : 'civitai.search_key_required',
+        );
       }
       if (kind == CivitaiHttpKind.locked) {
-        return _fail(403, 'locked', 'CivitAI refused this search');
+        return _fail(403, 'locked', 'CivitAI refused this search', 'civitai.search_refused');
       }
       if (kind != CivitaiHttpKind.ok) {
-        return _fail(502, 'http', 'CivitAI search failed');
+        return _fail(502, 'http', 'CivitAI search failed', 'civitai.search_failed');
       }
     }
     return JsonResponse.ok({
@@ -186,7 +197,11 @@ class CivitaiRoutes {
     final kinds = await _typeFoldersFor(backend, root);
     final models = await civitaiSlotNames(root: root, backend: backend, lora: false, typeFolders: kinds);
     final loras = await civitaiSlotNames(root: root, backend: backend, lora: true, typeFolders: kinds);
-    return JsonResponse.ok({'bases': await civitaiInstalledBases(root: root, backend: backend, typeFolders: kinds), 'models': models, 'loras': loras});
+    return JsonResponse.ok({
+      'bases': await civitaiInstalledBases(root: root, backend: backend, typeFolders: kinds),
+      'models': models,
+      'loras': loras,
+    });
   }
 
   Future<shelf.Response> credentialStatus(shelf.Request request) async {
@@ -212,7 +227,7 @@ class CivitaiRoutes {
     if (denied != null) return denied;
     final token = pastedCivitaiToken(body);
     if (token == null) {
-      return _fail(400, 'bad_request', 'token is required');
+      return _fail(400, 'bad_request', 'token is required', 'civitai.token_required');
     }
     final relay = _relay ?? await _ready;
     try {
@@ -250,7 +265,7 @@ class CivitaiRoutes {
     }
     final version = body['versionId'];
     if (version is! num || version.toInt() <= 0) {
-      return _fail(400, 'bad_request', 'versionId is required');
+      return _fail(400, 'bad_request', 'versionId is required', 'civitai.version_required');
     }
     final adult = body['adult'] == true;
     final refused = _adultRefused(adult);
@@ -258,7 +273,7 @@ class CivitaiRoutes {
     final backend = body['backend']?.toString() ?? '';
     final savedRoot = await _savedRoot(backend);
     if (backend == 'comfyui' && (savedRoot == null || savedRoot.trim().isEmpty) && await comfyStudioIsRemote()) {
-      return _fail(400, 'remote_comfy', 'This ComfyUI is on another computer. Save the download on that computer.');
+      return _fail(400, 'remote_comfy', 'This ComfyUI is on another computer. Save the download on that computer.', 'civitai.remote_comfy');
     }
     final gone = (savedRoot == null || savedRoot.trim().isEmpty) && await _rootGone(backend);
     final blocked = civitaiBlockedDownload(backend: backend, savedRoot: savedRoot, savedGone: gone);
@@ -312,7 +327,9 @@ class CivitaiRoutes {
       return JsonResponse.unauthorized('Authentication required');
     }
     final job = _downloads.job(request.url.queryParameters['job'] ?? '', account);
-    if (job == null) return _fail(404, 'not_found', 'No such download');
+    if (job == null) {
+      return _fail(404, 'not_found', 'No such download', 'civitai.job_not_found');
+    }
     return JsonResponse.ok(job.toJson());
   }
 
@@ -324,7 +341,7 @@ class CivitaiRoutes {
     final body = await _body(request);
     final id = request.url.queryParameters['job'] ?? body['job']?.toString() ?? '';
     if (!_downloads.cancel(id, account)) {
-      return _fail(404, 'not_found', 'No such download');
+      return _fail(404, 'not_found', 'No such download', 'civitai.job_not_found');
     }
     return JsonResponse.ok({'cancelled': true});
   }
@@ -347,6 +364,7 @@ class CivitaiRoutes {
       text,
       extra: {'code': error.code, 'installed': kind == CivitaiFailure.exists},
       extraHeaders: kind == CivitaiFailure.tooMany ? const {'Retry-After': '30'} : null,
+      localized: error.localizedMessage(text),
     );
   }
 

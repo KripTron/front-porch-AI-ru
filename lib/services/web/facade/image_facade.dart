@@ -32,7 +32,12 @@ export 'package:front_porch_ai/services/web/facade/image/image_desk_rules.dart';
 export 'package:front_porch_ai/services/web/facade/image/phone_lora_facts.dart';
 
 class ImageFacade {
-  ImageFacade(this._image, this._storage, [this._characters, ExpressionPackBoard? packBoard]) : _packBoard = packBoard ?? expressionPackBoard;
+  ImageFacade(
+    this._image,
+    this._storage, [
+    this._characters,
+    ExpressionPackBoard? packBoard,
+  ]) : _packBoard = packBoard ?? expressionPackBoard;
 
   final ImageGenService _image;
   final StorageService _storage;
@@ -44,20 +49,58 @@ class ImageFacade {
   @visibleForTesting
   ComfyUrlFinder? comfyFinder;
 
-  late final ImageStudioPackWorkspace _ws = ImageStudioPackWorkspace(_image, _storage, _characters, _packBoard, () => promptLlm);
-  late final ImageStudioConfig _config = ImageStudioConfig(_image, _storage, _ws);
-  late final ImageStudioDesk _desk = ImageStudioDesk(_image, _storage, _ws, savedImageFile);
+  late final ImageStudioPackWorkspace _ws = ImageStudioPackWorkspace(
+    _image,
+    _storage,
+    _characters,
+    _packBoard,
+    () => promptLlm,
+  );
+  late final ImageStudioConfig _config = ImageStudioConfig(
+    _image,
+    _storage,
+    _ws,
+  );
+  late final ImageStudioDesk _desk = ImageStudioDesk(
+    _image,
+    _storage,
+    _ws,
+    savedImageFile,
+  );
   late final ImageComfyCatalog _catalog = ImageComfyCatalog(_image, _storage);
-  late final ImageStudioReady _ready = ImageStudioReady(_image, _storage, () => comfyFinder);
-  late final ImageStudioPackRules _rules = ImageStudioPackRules(_storage, _packBoard);
-  late final ImageBatchesFacade _batches = ImageBatchesFacade(_image, _storage, _characters, _rules);
+  late final ImageStudioReady _ready = ImageStudioReady(
+    _image,
+    _storage,
+    () => comfyFinder,
+  );
+  late final ImageStudioPackRules _rules = ImageStudioPackRules(
+    _storage,
+    _packBoard,
+  );
+  late final ImageBatchesFacade _batches = ImageBatchesFacade(
+    _image,
+    _storage,
+    _characters,
+    _rules,
+  );
   ImageBatchService get batches => _image.batches;
-  Future<void> prepareBatch(Map<String, dynamic> body) => _batches.prepareBatch(body);
-  Future<Map<String, Object>> previewBatchPrompts(Map<String, dynamic> body) => _batches.previewBatchPrompts(body);
-  Future<void> reviewBatch(String id, Map<String, dynamic> body) => _batches.reviewBatch(id, body);
+  Future<void> prepareBatch(Map<String, dynamic> body) =>
+      _batches.prepareBatch(body);
+  Future<Map<String, Object>> previewBatchPrompts(Map<String, dynamic> body) =>
+      _batches.previewBatchPrompts(body);
+  Future<void> reviewBatch(String id, Map<String, dynamic> body) =>
+      _batches.reviewBatch(id, body);
   Future<void> saveBatch() => _batches.saveBatch();
 
-  late final ImageStudioPacks _packs = ImageStudioPacks(_image, _storage, _characters, _packBoard, workspace: _ws, rules: _rules, desk: _desk);
+  late final ImageStudioPacks _packs = ImageStudioPacks(
+    _image,
+    _storage,
+    _characters,
+    _packBoard,
+    workspace: _ws,
+    rules: _rules,
+    desk: _desk,
+  );
 
   Map<String, dynamic> config() => _config.config();
 
@@ -69,7 +112,12 @@ class ImageFacade {
     final edit = f['mode'] == 'edit';
     final reference = await _desk.reference(f);
     if (edit && reference == null) {
-      throw const DeskRefused('needs_picture', 'Pick a picture to edit.');
+      throw const DeskRefused(
+        'needs_picture',
+        'Pick a picture to edit.',
+        400,
+        'image.picture_required',
+      );
     }
     Future<Uint8List?> run() => withoutCity96Ask(
       () => _image.generateImage(
@@ -83,9 +131,15 @@ class ImageFacade {
       ),
     );
     final source = await _askedSource(f);
-    final bytes = source == null ? await run() : await withImageSource(source, run);
+    final bytes = source == null
+        ? await run()
+        : await withImageSource(source, run);
     if (bytes == null) return null;
-    final recent = await this.recent.remember(bytes, prompt: prompt, edit: edit);
+    final recent = await this.recent.remember(
+      bytes,
+      prompt: prompt,
+      edit: edit,
+    );
     final savedPath = recent?.path ?? await _image.saveImageToDisk(bytes);
     return {
       'image': 'data:image/png;base64,${base64Encode(bytes)}',
@@ -124,7 +178,10 @@ class ImageFacade {
   }
 
   File? savedImageFile(String name) {
-    if (name.isEmpty || name.contains('/') || name.contains(r'\') || name.contains('..')) {
+    if (name.isEmpty ||
+        name.contains('/') ||
+        name.contains(r'\') ||
+        name.contains('..')) {
       return null;
     }
     final dir = _imagesDir;
@@ -134,9 +191,14 @@ class ImageFacade {
     return recent.store.fileFor(name);
   }
 
-  Future<Map<String, Object?>> remotePanel({required bool edit, bool refresh = false}) async {
+  Future<Map<String, Object?>> remotePanel({
+    required bool edit,
+    bool refresh = false,
+  }) async {
     final cached = _image.cachedImageModels;
-    final models = refresh || cached.isEmpty ? await _image.fetchImageModels() : cached;
+    final models = refresh || cached.isEmpty
+        ? await _image.fetchImageModels()
+        : cached;
     final settings = _storage.imageGenSettings;
     final backend = _storage.backendSettings;
     final url = resolveImageStudioRemoteAccount(
@@ -160,57 +222,98 @@ class ImageFacade {
   }
 
   Future<Map<String, dynamic>> remoteModels() async {
-    final models = [...await _image.fetchImageModels()]..sort(compareImageModelsForPicker);
+    final models = [...await _image.fetchImageModels()]
+      ..sort(compareImageModelsForPicker);
     return {
       'models': [
-        for (final m in models) {'id': m.id, 'name': m.displayName, 'label': imageModelListLabel(m), 'isPaid': m.isPaid, 'pricingInfo': m.pricingInfo},
+        for (final m in models)
+          {
+            'id': m.id,
+            'name': m.displayName,
+            'label': imageModelListLabel(m),
+            'isPaid': m.isPaid,
+            'pricingInfo': m.pricingInfo,
+          },
       ],
     };
   }
 
-  Future<Map<String, dynamic>> comfyCatalog({bool edit = false, String token = '', bool loraFacts = false}) =>
-      _catalog.comfyCatalog(edit: edit, token: token, loraFacts: loraFacts);
+  Future<Map<String, dynamic>> comfyCatalog({
+    bool edit = false,
+    String token = '',
+    bool loraFacts = false,
+  }) => _catalog.comfyCatalog(edit: edit, token: token, loraFacts: loraFacts);
 
-  Future<Map<String, dynamic>> comfyWorkflowSlots(String workflowId, {bool edit = false}) => _catalog.comfyWorkflowSlots(workflowId, edit: edit);
+  Future<Map<String, dynamic>> comfyWorkflowSlots(
+    String workflowId, {
+    bool edit = false,
+  }) => _catalog.comfyWorkflowSlots(workflowId, edit: edit);
 
-  void setExistingLoaderSupport({required String comfyUrl, required bool confirmed}) =>
+  void setExistingLoaderSupport({
+    required String comfyUrl,
+    required bool confirmed,
+  }) =>
       _ready.setExistingLoaderSupport(comfyUrl: comfyUrl, confirmed: confirmed);
 
-  Future<Map<String, dynamic>> localCatalog({String model = ''}) => _ready.localCatalog(model: model);
+  Future<Map<String, dynamic>> localCatalog({String model = ''}) =>
+      _ready.localCatalog(model: model);
 
-  Future<Map<String, dynamic>> studioReady({required bool edit}) => _ready.studioReady(edit: edit);
+  Future<Map<String, dynamic>> studioReady({required bool edit}) =>
+      _ready.studioReady(edit: edit);
 
-  Future<Map<String, Object?>> installedChoice({required String workflowId, required String file, required bool lora}) =>
-      _ready.installedChoice(workflowId: workflowId, file: file, lora: lora);
+  Future<Map<String, Object?>> installedChoice({
+    required String workflowId,
+    required String file,
+    required bool lora,
+  }) => _ready.installedChoice(workflowId: workflowId, file: file, lora: lora);
 
-  Future<void> pickModel({required bool edit, required String file}) => _desk.pickModel(edit: edit, file: file);
+  Future<void> pickModel({required bool edit, required String file}) =>
+      _desk.pickModel(edit: edit, file: file);
 
-  Future<void> pickGraph({required bool edit, required String id}) => _desk.pickGraph(edit: edit, id: id);
+  Future<void> pickGraph({required bool edit, required String id}) =>
+      _desk.pickGraph(edit: edit, id: id);
 
-  Future<void> pickSupport({required bool edit, required String token, required String file}) => _desk.pickSupport(edit: edit, token: token, file: file);
+  Future<void> pickSupport({
+    required bool edit,
+    required String token,
+    required String file,
+  }) => _desk.pickSupport(edit: edit, token: token, file: file);
 
-  Future<Map<String, dynamic>> saveGraphFile({required List<int> bytes, required String name, required bool edit, String? useFor}) =>
+  Future<Map<String, dynamic>> saveGraphFile({
+    required List<int> bytes,
+    required String name,
+    required bool edit,
+    String? useFor,
+  }) =>
       _desk.saveGraphFile(bytes: bytes, name: name, edit: edit, useFor: useFor);
 
   Map<String, Object?>? packView() => _packs.packView();
 
-  Future<Map<String, Object?>> startPack(Map<String, dynamic> f) => _packs.startPack(f);
+  Future<Map<String, Object?>> startPack(Map<String, dynamic> f) =>
+      _packs.startPack(f);
 
   Map<String, Object?> cancelPack() => _packs.cancelPack();
 
-  Future<Map<String, Object?>> importPack(Map<String, dynamic> f) => _packs.importPack(f);
+  Future<Map<String, Object?>> importPack(Map<String, dynamic> f) =>
+      _packs.importPack(f);
 
-  Future<Map<String, Object?>> continuePack(Map<String, dynamic> f, {bool reroll = false}) => _packs.continuePack(f, reroll: reroll);
+  Future<Map<String, Object?>> continuePack(
+    Map<String, dynamic> f, {
+    bool reroll = false,
+  }) => _packs.continuePack(f, reroll: reroll);
 
   Uint8List? packPicture(String? emotion) => _packs.packPicture(emotion);
 
   Map<String, Object?> packPromptDefaults() => _rules.packPromptDefaults();
 
-  Future<Map<String, Object?>> savePackPromptDefaults(Map<String, dynamic> f) => _rules.savePackPromptDefaults(f);
+  Future<Map<String, Object?>> savePackPromptDefaults(Map<String, dynamic> f) =>
+      _rules.savePackPromptDefaults(f);
 
-  Map<String, Object?> previewPackPrompts(Map<String, dynamic> f) => _rules.previewPackPrompts(f);
+  Map<String, Object?> previewPackPrompts(Map<String, dynamic> f) =>
+      _rules.previewPackPrompts(f);
 
-  Map<String, Object?> updatePackPromptRules(Map<String, dynamic> f) => _rules.updatePackPromptRules(f);
+  Map<String, Object?> updatePackPromptRules(Map<String, dynamic> f) =>
+      _rules.updatePackPromptRules(f);
 
   void requireIdlePackImport() => _ws.requireIdlePackImport();
 
@@ -220,7 +323,8 @@ class ImageFacade {
 
   Future<Map<String, Object?>> packPortrait(String id) => _ws.packPortrait(id);
 
-  Future<String> craftPackPrompt(String id, {String? instruction}) => _ws.craftPackPrompt(id, instruction: instruction);
+  Future<String> craftPackPrompt(String id, {String? instruction}) =>
+      _ws.craftPackPrompt(id, instruction: instruction);
 
   void discardPack() => _ws.discardPack();
 }

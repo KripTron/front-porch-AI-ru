@@ -19,13 +19,23 @@
 import 'dart:convert';
 
 import 'package:front_porch_ai/services/image/image.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 class DeskRefused implements Exception {
-  const DeskRefused(this.code, this.message, [this.status = 400]);
+  const DeskRefused(
+    this.code,
+    this.message, [
+    this.status = 400,
+    this.localizationCode,
+  ]);
 
   final String code;
   final String message;
   final int status;
+  final String? localizationCode;
+  LocalizedMessage? get localizedMessage => localizationCode == null
+      ? null
+      : LocalizedMessage(localizationCode!, message);
 
   @override
   String toString() => 'DeskRefused($code)';
@@ -35,7 +45,10 @@ const int kMaxDeskGraphBytes = 8 * 1024 * 1024;
 const int kMaxDeskPictureBytes = 12 * 1024 * 1024;
 
 bool imageConfigUploadsGraph(Map<String, dynamic> body) {
-  for (final key in ['comfyCreateUploadedWorkflow', 'comfyEditUploadedWorkflow']) {
+  for (final key in [
+    'comfyCreateUploadedWorkflow',
+    'comfyEditUploadedWorkflow',
+  ]) {
     final value = body[key];
     if (value is String && value.trim().isNotEmpty) return true;
   }
@@ -44,7 +57,11 @@ bool imageConfigUploadsGraph(Map<String, dynamic> body) {
 
 String checkedDeskGraph(String raw) {
   if (utf8.encode(raw).length > kMaxDeskGraphBytes) {
-    throw const DeskRefused('too_large', 'That graph is too large to use.', 413);
+    throw const DeskRefused(
+      'too_large',
+      'That graph is too large to use.',
+      413,
+    );
   }
   final kept = pngWorkflowText({'prompt': raw});
   if (kept == null || workflowNodeCount(kept) == 0) {

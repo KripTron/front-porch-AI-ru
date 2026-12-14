@@ -6,6 +6,7 @@
 
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, ApiError } from '../api/client';
+import { matchesMessageCode } from '../api/localization';
 import type { LibChar, LibGroup } from './useLibrary';
 import { translate } from '../i18n/language';
 
@@ -278,7 +279,7 @@ export function useLibraryActions(opts: {
           if (
             !(e instanceof ApiError) ||
             e.status !== 409 ||
-            (e.payload.error !== 'persona_pick' && e.payload.status !== 'persona_pick')
+            !matchesMessageCode(e.i18n, 'error', 'import.persona_pick', e.payload.error === 'persona_pick' || e.payload.status === 'persona_pick')
           ) {
             throw e;
           }
@@ -305,7 +306,7 @@ export function useLibraryActions(opts: {
               if (
                 e instanceof ApiError &&
                 e.status === 409 &&
-                (e.payload.error === 'name_collision' ||
+                matchesMessageCode(e.i18n, 'error', 'import.name_collision', e.payload.error === 'name_collision' ||
                   e.payload.status === 'name_collision')
               ) {
                 const name = String(e.payload.name ?? file.name);

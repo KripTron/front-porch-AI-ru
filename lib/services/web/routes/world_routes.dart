@@ -48,9 +48,11 @@ class WebWorldRoutes {
 
   final WorldFacade _facade;
 
-  shelf.Response _list(shelf.Request request) => JsonResponse.ok({'worlds': _facade.list()});
+  shelf.Response _list(shelf.Request request) =>
+      JsonResponse.ok({'worlds': _facade.list()});
 
-  shelf.Response _climates(shelf.Request request) => JsonResponse.ok({'climates': _facade.climates()});
+  shelf.Response _climates(shelf.Request request) =>
+      JsonResponse.ok({'climates': _facade.climates()});
 
   Future<shelf.Response> _climateCheck(shelf.Request request) async {
     Map<String, dynamic> body;
@@ -61,10 +63,13 @@ class WebWorldRoutes {
     }
     final raw = body['biome'];
     if (raw is! Map) return JsonResponse.badRequest('biome is required');
-    return JsonResponse.ok({'errors': _facade.climateErrors(Map<String, dynamic>.from(raw))});
+    return JsonResponse.ok({
+      'errors': _facade.climateErrors(Map<String, dynamic>.from(raw)),
+    });
   }
 
-  shelf.Response _chatPlaces(shelf.Request request) => JsonResponse.ok(_facade.chatPlaces());
+  shelf.Response _chatPlaces(shelf.Request request) =>
+      JsonResponse.ok(_facade.chatPlaces());
 
   Future<shelf.Response> _setChatPlaces(shelf.Request request) async {
     Map<String, dynamic> body;
@@ -77,10 +82,20 @@ class WebWorldRoutes {
     final ids = raw is List ? [for (final e in raw) e.toString()] : <String>[];
     final primaryRaw = body['primaryId']?.toString();
     final loreRaw = body['loreIds'];
-    final loreIds = loreRaw is List ? [for (final e in loreRaw) e.toString()] : null;
-    final result = await _facade.setChatPlaces(ids, primaryId: primaryRaw, loreIds: loreIds);
+    final loreIds = loreRaw is List
+        ? [for (final e in loreRaw) e.toString()]
+        : null;
+    final result = await _facade.setChatPlaces(
+      ids,
+      primaryId: primaryRaw,
+      loreIds: loreIds,
+    );
     if (result['ok'] != true) {
-      return JsonResponse.badRequest(result['error']?.toString() ?? 'Could not update places');
+      return JsonResponse.error(
+        400,
+        result['error']?.toString() ?? 'Could not update places',
+        extra: {if (result['i18n'] != null) 'i18n': result['i18n']},
+      );
     }
     return JsonResponse.ok(result);
   }
@@ -98,7 +113,11 @@ class WebWorldRoutes {
     }
     final result = await _facade.setChatClimate(id);
     if (result['ok'] != true) {
-      return JsonResponse.badRequest(result['error']?.toString() ?? 'Could not set climate');
+      return JsonResponse.error(
+        400,
+        result['error']?.toString() ?? 'Could not set climate',
+        extra: {if (result['i18n'] != null) 'i18n': result['i18n']},
+      );
     }
     return JsonResponse.ok(result);
   }
@@ -108,7 +127,13 @@ class WebWorldRoutes {
     if (id.isEmpty) return JsonResponse.badRequest('id is required');
     final cover = _facade.coverFor(id);
     if (cover == null) return JsonResponse.error(404, 'No picture');
-    return shelf.Response.ok(cover.bytes, headers: {'Content-Type': cover.contentType, 'Cache-Control': 'private, max-age=31536000, immutable'});
+    return shelf.Response.ok(
+      cover.bytes,
+      headers: {
+        'Content-Type': cover.contentType,
+        'Cache-Control': 'private, max-age=31536000, immutable',
+      },
+    );
   }
 
   shelf.Response _detail(shelf.Request request, String name) {
@@ -138,9 +163,15 @@ class WebWorldRoutes {
 
   Future<shelf.Response> _delete(shelf.Request request, String name) async {
     var placesDeleted = 0;
-    final ok = await _facade.delete(Uri.decodeComponent(name), onPlacesDeleted: (n) => placesDeleted = n);
+    final ok = await _facade.delete(
+      Uri.decodeComponent(name),
+      onPlacesDeleted: (n) => placesDeleted = n,
+    );
     if (!ok) return JsonResponse.error(404, 'World not found');
-    return JsonResponse.ok({'worlds': _facade.list(), 'placesDeleted': placesDeleted});
+    return JsonResponse.ok({
+      'worlds': _facade.list(),
+      'placesDeleted': placesDeleted,
+    });
   }
 
   shelf.Response _parentCandidates(shelf.Request request) {
@@ -158,7 +189,10 @@ class WebWorldRoutes {
     final worldId = body['worldId']?.toString() ?? '';
     if (worldId.isEmpty) return JsonResponse.badRequest('worldId is required');
     try {
-      final ok = await _facade.locations.setDefaultPlace(worldId, body['placeId']?.toString());
+      final ok = await _facade.locations.setDefaultPlace(
+        worldId,
+        body['placeId']?.toString(),
+      );
       if (!ok) return JsonResponse.error(404, 'World not found');
     } on StateError catch (e) {
       return JsonResponse.badRequest(e.message);
@@ -183,9 +217,13 @@ class WebWorldRoutes {
     return JsonResponse.ok({'worlds': _facade.list()});
   }
 
-  Future<shelf.Response> _starterIndex(shelf.Request request) async => JsonResponse.ok({'starters': await _facade.importer.starterIndex()});
+  Future<shelf.Response> _starterIndex(shelf.Request request) async =>
+      JsonResponse.ok({'starters': await _facade.importer.starterIndex()});
 
-  Future<shelf.Response> _importStarter(shelf.Request request, String id) async {
+  Future<shelf.Response> _importStarter(
+    shelf.Request request,
+    String id,
+  ) async {
     try {
       final root = await _facade.importer.importStarter(id);
       if (root == null) return JsonResponse.error(404, 'No such starter world');
@@ -206,7 +244,12 @@ class WebWorldRoutes {
     final worldName = world['name']?.toString() ?? decoded;
     final safe = worldName.replaceAll(RegExp(r'[^A-Za-z0-9 _\-]'), '_').trim();
     final filename = safe.isEmpty ? 'world' : safe;
-    return JsonResponse.ok(world, extraHeaders: {'Content-Disposition': 'attachment; filename="$filename.fpworld.json"'});
+    return JsonResponse.ok(
+      world,
+      extraHeaders: {
+        'Content-Disposition': 'attachment; filename="$filename.fpworld.json"',
+      },
+    );
   }
 
   Future<shelf.Response> _importLorebook(shelf.Request request) async {
@@ -225,7 +268,9 @@ class WebWorldRoutes {
       destination: body['destination']?.toString() ?? 'world',
       name: body['name']?.toString(),
       description: body['description']?.toString(),
-      characterIds: body['characterIds'] is List ? [for (final id in body['characterIds'] as List) id.toString()] : const [],
+      characterIds: body['characterIds'] is List
+          ? [for (final id in body['characterIds'] as List) id.toString()]
+          : const [],
     );
     if (result == null) {
       return JsonResponse.badRequest('Could not import to that destination');

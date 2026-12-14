@@ -50,13 +50,18 @@ class GenEnhancer {
       'grounding ${chatGrounding.length} chars)',
     );
     final int currentEpoch = _state.beginRun(abortInFlight: abortInFlight, reasoningEnabled: reasoningEnabled, includeDynamicMacros: false);
-    final resolved = resolveEnhanceVoice(narrativePerspective: narrativePerspective, narrativeTense: narrativeTense, sex: sex, source: source);
+    final resolved = resolveEnhanceVoice(
+      narrativePerspective: narrativePerspective,
+      narrativeTense: narrativeTense,
+      sex: sex,
+      source: source,
+    );
     _state.narrativeVoice = resolved.voice;
     _state.narrativeSex = resolved.sex;
 
     final pronouns = resolveNarrativePronouns(resolved.sex);
     final questions = renderInterviewQuestions(null, voice: resolved.voice, pronouns: pronouns, relationship: '', nsfwEnabled: nsfwEnabled);
-    onStatus?.call('Interviewing $name about the chat...');
+    _state.reportStatus(onStatus, 'creator.enhance_interview', 'Interviewing $name about the chat...', {'name': name});
     onProgress?.call('');
     final interviewTranscript = await _s.interview.runInterview(
       card: card,
@@ -71,7 +76,7 @@ class GenEnhancer {
     if (_state.isStale(currentEpoch)) return null;
 
     if (selection.needsEnrichment && interviewTranscript.isNotEmpty) {
-      onStatus?.call('Rewriting profile from the chat...');
+      _state.reportStatus(onStatus, 'creator.enhance_rewriting_profile', 'Rewriting profile from the chat...');
       onProgress?.call('');
       final origDescription = card.description;
       final origPersonality = card.personality;
@@ -89,7 +94,7 @@ class GenEnhancer {
     if (_state.isStale(currentEpoch)) return null;
 
     if (selection.exampleDialogue && interviewTranscript.isNotEmpty) {
-      onStatus?.call('Writing example dialogue from real lines...');
+      _state.reportStatus(onStatus, 'creator.enhance_example_dialogue', 'Writing example dialogue from real lines...');
       onProgress?.call('');
       await _s.interview.generateExampleDialogue(
         card: card,
@@ -102,7 +107,7 @@ class GenEnhancer {
     if (_state.isStale(currentEpoch)) return null;
 
     if (selection.lorebook) {
-      onStatus?.call('Generating lorebook from the story so far...');
+      _state.reportStatus(onStatus, 'creator.enhance_lorebook', 'Generating lorebook from the story so far...');
       onProgress?.call('');
       await _s.lore.generateLorebookSeparately(
         card: card,
@@ -118,7 +123,7 @@ class GenEnhancer {
     if (_state.isStale(currentEpoch)) return null;
 
     if (selection.greetings) {
-      onStatus?.call('Writing first message...');
+      _state.reportStatus(onStatus, 'creator.writing_first_message', 'Writing first message...');
       onProgress?.call('');
       final firstMsgPrompt = _s.greetingPrompt(
         name: name,
@@ -140,7 +145,7 @@ class GenEnhancer {
 
       final altCount = source.alternateGreetings.length.clamp(0, 4);
       if (altCount > 0) {
-        onStatus?.call('Planning alternate scenarios...');
+        _state.reportStatus(onStatus, 'creator.planning_alternate_scenarios', 'Planning alternate scenarios...');
         onProgress?.call('');
         final altScenarios = await _s.interview.generateAltScenarios(
           name: name,
@@ -152,7 +157,10 @@ class GenEnhancer {
         );
         final alts = <String>[];
         for (int i = 0; i < altCount; i++) {
-          onStatus?.call('Writing alternate greeting ${i + 1} of $altCount...');
+          _state.reportStatus(onStatus, 'creator.writing_alternate_greeting', 'Writing alternate greeting ${i + 1} of $altCount...', {
+            'greeting': i + 1,
+            'totalGreetings': altCount,
+          });
           onProgress?.call('');
           final altScenario = (i < altScenarios.length && altScenarios[i].isNotEmpty) ? altScenarios[i] : card.scenario;
           final altPrompt = _s.greetingPrompt(
@@ -178,7 +186,7 @@ class GenEnhancer {
     if (_state.isStale(currentEpoch)) return null;
 
     if (selection.porchLife) {
-      onStatus?.call('Proposing wardrobe and ambitions...');
+      _state.reportStatus(onStatus, 'creator.enhance_wardrobe', 'Proposing wardrobe and ambitions...');
       onProgress?.call('');
       final sourceExt = source.frontPorchExtensions ?? FrontPorchExtensions(needsSimEnabled: true);
       final proposal = sourceExt.copyWith(
@@ -239,10 +247,15 @@ class GenEnhancer {
     if (selection.greetings) {
       stampGreetingRecipe(
         card,
-        GreetingRecipe(greetingLength: greetingLength, tones: const ['Neutral'], reasoningEnabled: reasoningEnabled, nsfwEnabled: nsfwEnabled),
+        GreetingRecipe(
+          greetingLength: greetingLength,
+          tones: const ['Neutral'],
+          reasoningEnabled: reasoningEnabled,
+          nsfwEnabled: nsfwEnabled,
+        ),
       );
     }
-    onStatus?.call('Character enhanced!');
+    _state.reportStatus(onStatus, 'creator.enhance_complete', 'Character enhanced!');
     return card;
   }
 }

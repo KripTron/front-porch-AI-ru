@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:front_porch_ai/services/chat/weather_biomes.dart';
 import 'package:front_porch_ai/services/group_opening_generator.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/world_store/world_store.dart';
 
@@ -30,15 +31,20 @@ class GroupDraftOpening {
   final CharacterRepository? _characters;
   final WorldRepository? _worlds;
 
-  Future<({String? text, String? error, int status})> generate(Map<String, dynamic> body, {required bool firstMessage}) async {
+  Future<({String? text, String? error, int status, LocalizedMessage? localized})> generate(
+    Map<String, dynamic> body, {
+    required bool firstMessage,
+  }) async {
     final service = _llm.activeService;
     if (!service.isReady) {
-      return (text: null, error: 'No model is ready. Start KoboldCpp or set up an API first.', status: 503);
+      const message = 'No model is ready. Start KoboldCpp or set up an API first.';
+      return (text: null, error: message, status: 503, localized: LocalizedMessage('group.model_not_ready', message));
     }
     final ids = body['memberIds'] is List ? [for (final e in body['memberIds'] as List) e.toString()] : const <String>[];
     final members = [for (final id in ids) ?_characters?.characters.where((c) => c.dbId == id).firstOrNull];
     if (members.length < 2) {
-      return (text: null, error: 'Pick at least 2 characters first.', status: 400);
+      const message = 'Pick at least 2 characters first.';
+      return (text: null, error: message, status: 400, localized: LocalizedMessage('group.two_characters_required', message));
     }
     final generator = GroupOpeningGenerator(service);
     final brief = _brief(body['worlds']);
@@ -53,10 +59,11 @@ class GroupDraftOpening {
               settingBrief: brief,
             )
           : await generator.scenario(members: members, dynamicsContext: dynamics, settingBrief: brief);
-      return (text: text, error: null, status: 200);
+      return (text: text, error: null, status: 200, localized: null);
     } catch (e) {
       debugPrint('[GroupDraftOpening] generation failed: $e');
-      return (text: null, error: 'Generation failed: $e', status: 503);
+      final message = 'Generation failed: $e';
+      return (text: null, error: message, status: 503, localized: LocalizedMessage('group.draft_generation_failed', message));
     }
   }
 

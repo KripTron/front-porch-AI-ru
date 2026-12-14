@@ -17,6 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:shelf/shelf.dart' as shelf;
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/web/auth/auth_service.dart';
 import 'package:front_porch_ai/services/web/util/client_ip.dart';
@@ -38,7 +39,11 @@ bool workerCredentialWriteNeedsStepUp(Map<String, dynamic> body, {required Strin
   return _credentialWriteNeedsStepUp(body, currentUrl: currentWorkerRemoteApiUrl, urlKey: 'workerRemoteApiUrl', keyKey: 'workerApiKey');
 }
 
-bool workerPathWriteNeedsStepUp(Map<String, dynamic> body, {required String currentWorkerModelPath, required String currentWorkerKcppsPath}) {
+bool workerPathWriteNeedsStepUp(
+  Map<String, dynamic> body, {
+  required String currentWorkerModelPath,
+  required String currentWorkerKcppsPath,
+}) {
   if (body.containsKey('workerKoboldModelPath') && (body['workerKoboldModelPath']?.toString() ?? '') != currentWorkerModelPath) {
     return true;
   }
@@ -86,7 +91,11 @@ bool imageConfigWriteNeedsStepUp(
   return false;
 }
 
-bool remoteCredentialPreviewNeedsStepUp(Map<String, dynamic> body, {required String currentRemoteApiUrl, required String currentRemoteApiKey}) {
+bool remoteCredentialPreviewNeedsStepUp(
+  Map<String, dynamic> body, {
+  required String currentRemoteApiUrl,
+  required String currentRemoteApiKey,
+}) {
   final previewUrl = body['apiUrl']?.toString();
   if (previewUrl != null && previewUrl.trim().isNotEmpty && previewUrl.trim() != currentRemoteApiUrl.trim()) {
     return true;
@@ -98,7 +107,11 @@ bool remoteCredentialPreviewNeedsStepUp(Map<String, dynamic> body, {required Str
   return false;
 }
 
-Future<shelf.Response?> denyUnlessSteppedUp({required AuthService auth, required Map<String, dynamic> body, required shelf.Request request}) async {
+Future<shelf.Response?> denyUnlessSteppedUp({
+  required AuthService auth,
+  required Map<String, dynamic> body,
+  required shelf.Request request,
+}) async {
   final status = await auth.verifyStepUp(
     currentPassword: body['currentPassword']?.toString() ?? '',
     totpCode: body['totpCode']?.toString(),
@@ -111,16 +124,36 @@ Future<shelf.Response?> denyUnlessSteppedUp({required AuthService auth, required
 shelf.Response stepUpError(CredentialChangeStatus status) {
   switch (status) {
     case CredentialChangeStatus.invalidCurrentPassword:
-      return JsonResponse.unauthorized('Current password is incorrect');
+      return JsonResponse.error(
+        401,
+        'Current password is incorrect',
+        localized: LocalizedMessage('auth.current_password_invalid', 'Current password is incorrect'),
+      );
     case CredentialChangeStatus.totpRequired:
-      return JsonResponse.error(401, 'Two-factor code required', extra: const {'totpRequired': true});
+      return JsonResponse.error(
+        401,
+        'Two-factor code required',
+        extra: const {'totpRequired': true},
+        localized: LocalizedMessage('auth.totp_required', 'Two-factor code required'),
+      );
     case CredentialChangeStatus.lockedOut:
-      return JsonResponse.tooManyRequests('Too many attempts, try again later');
+      return JsonResponse.tooManyRequests(
+        'Too many attempts, try again later',
+        localized: LocalizedMessage('auth.rate_limited', 'Too many attempts, try again later'),
+      );
     case CredentialChangeStatus.notSetUp:
-      return JsonResponse.error(409, 'Account not configured');
+      return JsonResponse.error(
+        409,
+        'Account not configured',
+        localized: LocalizedMessage('auth.not_configured', 'Account not configured'),
+      );
     case CredentialChangeStatus.alreadyEnabled:
     case CredentialChangeStatus.invalidInput:
     case CredentialChangeStatus.success:
-      return JsonResponse.unauthorized('Re-authentication required');
+      return JsonResponse.error(
+        401,
+        'Re-authentication required',
+        localized: LocalizedMessage('auth.reauthentication_required', 'Re-authentication required'),
+      );
   }
 }

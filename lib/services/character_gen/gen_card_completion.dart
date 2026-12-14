@@ -31,7 +31,11 @@ class GenCardCompletion {
       onError?.call('The paused character could not be read back.');
       return null;
     }
-    final epoch = _state.beginRun(abortInFlight: abortInFlight, reasoningEnabled: inputs.reasoningEnabled, includeDynamicMacros: inputs.includeDynamicMacros);
+    final epoch = _state.beginRun(
+      abortInFlight: abortInFlight,
+      reasoningEnabled: inputs.reasoningEnabled,
+      includeDynamicMacros: inputs.includeDynamicMacros,
+    );
     return finish(paused: paused, card: card, epoch: epoch, onProgress: onProgress, onStatus: onStatus);
   }
 
@@ -46,14 +50,14 @@ class GenCardCompletion {
     final name = inputs.name;
     final transcript = paused.interviewTranscript;
 
-    onStatus?.call('Writing example dialogue...');
+    _state.reportStatus(onStatus, 'creator.writing_example_dialogue', 'Writing example dialogue...');
     onProgress?.call('');
     await _s.interview.generateExampleDialogue(card: card, name: name, interviewTranscript: transcript, onProgress: onProgress);
     if (_state.isStale(epoch)) return null;
 
     if (inputs.generateLorebook && (card.lorebook == null || card.lorebook!.entries.isEmpty)) {
       debugPrint('CharacterGen: Generating lorebook after interview...');
-      onStatus?.call('Generating world lore...');
+      _state.reportStatus(onStatus, 'creator.generating_world_lore', 'Generating world lore...');
       onProgress?.call('');
       await _s.lore.generateLorebookSeparately(
         card: card,
@@ -71,7 +75,7 @@ class GenCardCompletion {
     _state.greetingRecipe = inputs.recipe(transcript);
 
     final tones = inputs.greetingTones;
-    onStatus?.call('Writing first message...');
+    _state.reportStatus(onStatus, 'creator.writing_first_message', 'Writing first message...');
     onProgress?.call('');
     final firstOut = await _s.llm.call(
       _greeting(paused, card, scenario: card.scenario, tone: tones.isNotEmpty ? tones[0] : 'Neutral', previous: const []),
@@ -86,7 +90,7 @@ class GenCardCompletion {
 
     final altCount = inputs.altGreetingCount;
     if (altCount > 0) {
-      onStatus?.call('Planning alternate scenarios...');
+      _state.reportStatus(onStatus, 'creator.planning_alternate_scenarios', 'Planning alternate scenarios...');
       onProgress?.call('');
       final altScenarios = await _s.interview.generateAltScenarios(
         name: name,
@@ -99,7 +103,10 @@ class GenCardCompletion {
       );
       final alts = <String>[];
       for (int i = 0; i < altCount; i++) {
-        onStatus?.call('Writing alternate greeting ${i + 1} of $altCount...');
+        _state.reportStatus(onStatus, 'creator.writing_alternate_greeting', 'Writing alternate greeting ${i + 1} of $altCount...', {
+          'greeting': i + 1,
+          'totalGreetings': altCount,
+        });
         onProgress?.call('');
         final altScenario = (i < altScenarios.length && altScenarios[i].isNotEmpty) ? altScenarios[i] : card.scenario;
         final altOut = await _s.llm.call(
@@ -122,7 +129,7 @@ class GenCardCompletion {
     }
     if (_state.isStale(epoch)) return null;
 
-    onStatus?.call('Seeding wardrobe and ambitions...');
+    _state.reportStatus(onStatus, 'creator.seeding_wardrobe', 'Seeding wardrobe and ambitions...');
     onProgress?.call('');
     await _s.porchLife.seedIdentity(
       card: card,
@@ -134,7 +141,7 @@ class GenCardCompletion {
     );
     if (_state.isStale(epoch)) return null;
 
-    onStatus?.call('Drafting illustration prompt...');
+    _state.reportStatus(onStatus, 'creator.drafting_illustration_prompt', 'Drafting illustration prompt...');
     onProgress?.call('');
     _state.generatedImagePrompt = await _s.lore.generateImagePrompt(
       name: name,
@@ -156,11 +163,17 @@ class GenCardCompletion {
     if (recipe != null) stampGreetingRecipe(card, recipe);
     stampLoreFingerprints(card.lorebook);
 
-    onStatus?.call('Character generated!');
+    _state.reportStatus(onStatus, 'creator.character_generated', 'Character generated!');
     return card;
   }
 
-  String _greeting(GenPausedRun paused, CharacterCard card, {required String scenario, required String tone, required List<String> previous}) {
+  String _greeting(
+    GenPausedRun paused,
+    CharacterCard card, {
+    required String scenario,
+    required String tone,
+    required List<String> previous,
+  }) {
     final inputs = paused.inputs;
     return _s.greetingPrompt(
       name: inputs.name,

@@ -27,7 +27,14 @@ class ImageDeskRoutes {
     final confirmed = body['confirmed'];
     final comfyUrl = body['comfyUrl'];
     if (confirmed is! bool || comfyUrl is! String) {
-      return refused(const DeskRefused('bad_request', 'Choose whether to use existing GGUF support.'));
+      return refused(
+        const DeskRefused(
+          'bad_request',
+          'Choose whether to use existing GGUF support.',
+          400,
+          'image.loader_support_choice_required',
+        ),
+      );
     }
     try {
       image.setExistingLoaderSupport(comfyUrl: comfyUrl, confirmed: confirmed);
@@ -39,16 +46,46 @@ class ImageDeskRoutes {
 
   static const int maxInstruction = 2000;
 
-  static shelf.Response refused(DeskRefused e) => JsonResponse.error(e.status, e.message, extra: {'code': e.code});
+  static shelf.Response refused(DeskRefused e) => JsonResponse.error(
+    e.status,
+    e.message,
+    extra: {'code': e.code},
+    localized: e.localizedMessage,
+  );
 
-  Future<(Map<String, dynamic>?, shelf.Response?)> _body(shelf.Request request) async {
+  Future<(Map<String, dynamic>?, shelf.Response?)> _body(
+    shelf.Request request,
+  ) async {
     try {
-      final body = await RequestBody.readJsonMap(request, maxBytes: RequestBody.uploadMaxBytes);
+      final body = await RequestBody.readJsonMap(
+        request,
+        maxBytes: RequestBody.uploadMaxBytes,
+      );
       return (body, null);
     } on BodyTooLarge {
-      return (null, refused(const DeskRefused('too_large', 'Too large.', 413)));
+      return (
+        null,
+        refused(
+          const DeskRefused(
+            'too_large',
+            'Too large.',
+            413,
+            'request.body_too_large',
+          ),
+        ),
+      );
     } on FormatException {
-      return (null, refused(const DeskRefused('bad_request', 'That request was not JSON.')));
+      return (
+        null,
+        refused(
+          const DeskRefused(
+            'bad_request',
+            'That request was not JSON.',
+            400,
+            'request.invalid_json',
+          ),
+        ),
+      );
     }
   }
 
@@ -63,9 +100,20 @@ class ImageDeskRoutes {
         case 'graph':
           await image.pickGraph(edit: edit, id: '${body['id'] ?? ''}');
         case 'support':
-          await image.pickSupport(edit: edit, token: '${body['token'] ?? ''}', file: '${body['file'] ?? ''}');
+          await image.pickSupport(
+            edit: edit,
+            token: '${body['token'] ?? ''}',
+            file: '${body['file'] ?? ''}',
+          );
         default:
-          return refused(const DeskRefused('bad_request', 'Pick a model, a graph or a slot.'));
+          return refused(
+            const DeskRefused(
+              'bad_request',
+              'Pick a model, a graph or a slot.',
+              400,
+              'image.selection_required',
+            ),
+          );
       }
     } on DeskRefused catch (e) {
       return refused(e);
@@ -76,16 +124,32 @@ class ImageDeskRoutes {
   Future<shelf.Response> _graph(shelf.Request request) async {
     final (body, failed) = await _body(request);
     if (body == null) return failed!;
-    final denied = await denyUnlessSteppedUp(auth: deps.auth, body: body, request: request);
+    final denied = await denyUnlessSteppedUp(
+      auth: deps.auth,
+      body: body,
+      request: request,
+    );
     if (denied != null) return denied;
     final List<int> bytes;
     try {
       bytes = base64Decode('${body['data'] ?? ''}');
     } on FormatException {
-      return refused(const DeskRefused('not_graph', 'That file isn’t a ComfyUI graph.'));
+      return refused(
+        const DeskRefused(
+          'not_graph',
+          'That file isn’t a ComfyUI graph.',
+          400,
+          'image.invalid_graph',
+        ),
+      );
     }
     try {
-      final stored = await image.saveGraphFile(bytes: bytes, name: '${body['name'] ?? ''}', edit: body['mode'] == 'edit', useFor: body['useFor']?.toString());
+      final stored = await image.saveGraphFile(
+        bytes: bytes,
+        name: '${body['name'] ?? ''}',
+        edit: body['mode'] == 'edit',
+        useFor: body['useFor']?.toString(),
+      );
       return JsonResponse.ok({...stored, 'config': image.config()});
     } on DeskRefused catch (e) {
       return refused(e);
@@ -97,19 +161,47 @@ class ImageDeskRoutes {
     if (body == null) return failed!;
     final chat = deps.chatFacade;
     if (chat == null) {
-      return refused(const DeskRefused('no_chat', 'Open a chat first, then try again.', 409));
+      return refused(
+        const DeskRefused(
+          'no_chat',
+          'Open a chat first, then try again.',
+          409,
+          'image.chat_required',
+        ),
+      );
     }
     final instruction = '${body['instruction'] ?? ''}';
     if (instruction.length > maxInstruction) {
-      return refused(const DeskRefused('too_large', 'That is too long to work from.', 413));
+      return refused(
+        const DeskRefused(
+          'too_large',
+          'That is too long to work from.',
+          413,
+          'image.instruction_too_long',
+        ),
+      );
     }
     final subject = '${body['subject'] ?? 'free'}';
     if (!const {'free', 'char', 'persona'}.contains(subject)) {
-      return refused(const DeskRefused('bad_request', 'Pick a subject.'));
+      return refused(
+        const DeskRefused(
+          'bad_request',
+          'Pick a subject.',
+          400,
+          'image.subject_required',
+        ),
+      );
     }
     final prompt = await chat.craftStudioPrompt(subject, instruction);
     if (prompt == null || prompt.trim().isEmpty) {
-      return refused(const DeskRefused('no_prompt', 'Image generation is not set up, so no prompt could be written.', 409));
+      return refused(
+        const DeskRefused(
+          'no_prompt',
+          'Image generation is not set up, so no prompt could be written.',
+          409,
+          'image.prompt_unavailable',
+        ),
+      );
     }
     return JsonResponse.ok({'prompt': prompt.trim()});
   }

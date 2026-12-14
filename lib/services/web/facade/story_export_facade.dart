@@ -22,12 +22,14 @@ import 'dart:io';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/audiobook_generator_service.dart';
 import 'package:front_porch_ai/services/epub_generator_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/story_narration_service.dart';
 import 'package:front_porch_ai/services/web/streaming/stream_hub.dart';
 
 class StoryExportFacade {
-  StoryExportFacade(this._repo, this._tts, this._storage, this._hub) : _audiobookService = AudiobookGeneratorService(_tts, _storage) {
+  StoryExportFacade(this._repo, this._tts, this._storage, this._hub)
+    : _audiobookService = AudiobookGeneratorService(_tts, _storage) {
     _audiobookService.addListener(_onAudiobookProgress);
   }
 
@@ -75,10 +77,24 @@ class StoryExportFacade {
           _audiobooks[id] = book.file;
           _hub?.broadcast({'event': 'story_audiobook_ready', 'id': id});
         } else {
-          _hub?.broadcast({'event': 'story_audiobook_error', 'id': id, 'error': _audiobookService.status});
+          _hub?.broadcast({
+            'event': 'story_audiobook_error',
+            'id': id,
+            'error': _audiobookService.status,
+            if (_audiobookService.localizedStatus != null)
+              'i18n': _audiobookService.localizedStatus!.forField('error'),
+          });
         }
       } catch (e) {
-        _hub?.broadcast({'event': 'story_audiobook_error', 'id': id, 'error': '$e'});
+        _hub?.broadcast({
+          'event': 'story_audiobook_error',
+          'id': id,
+          'error': '$e',
+          'i18n': LocalizedMessage(
+            'audiobook.generation_failed',
+            '$e',
+          ).forField('error'),
+        });
       } finally {
         _generatingId = null;
       }
@@ -90,6 +106,8 @@ class StoryExportFacade {
     'generating': _audiobookService.isGenerating,
     'progress': _audiobookService.progress,
     'status': _audiobookService.status,
+    if (_audiobookService.localizedStatus != null)
+      'i18n': _audiobookService.localizedStatus!.forField('status'),
     'id': _generatingId,
     'ready': _generatingId == null,
   };
@@ -132,13 +150,7 @@ class StoryExportFacade {
   }
 
   void _onAudiobookProgress() {
-    _hub?.broadcast({
-      'event': 'story_audiobook_status',
-      'id': _generatingId,
-      'generating': _audiobookService.isGenerating,
-      'progress': _audiobookService.progress,
-      'status': _audiobookService.status,
-    });
+    _hub?.broadcast({'event': 'story_audiobook_status', ...audiobookStatus()});
   }
 
   Future<void> _disposeAudiobook(String id) async {
@@ -152,5 +164,6 @@ class StoryExportFacade {
     }
   }
 
-  bool _isUnderSystemTemp(File f) => f.absolute.path.startsWith(Directory.systemTemp.absolute.path);
+  bool _isUnderSystemTemp(File f) =>
+      f.absolute.path.startsWith(Directory.systemTemp.absolute.path);
 }

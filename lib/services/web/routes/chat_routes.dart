@@ -21,6 +21,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/services/chat/chat_command_handler/slash_command_catalog.dart';
 import 'package:front_porch_ai/services/services.dart' show FeelingsRescore;
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/chat_facade.dart';
 import 'package:front_porch_ai/services/web/facade/chat_tools/chat_tools_chaos.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
@@ -29,6 +30,8 @@ import 'chat_host_turn_route.dart';
 import 'chat_persona_routes.dart';
 
 class WebChatRoutes {
+  static shelf.Response _problem(int status, String code, String message) =>
+      JsonResponse.error(status, message, localized: LocalizedMessage(code, message));
   WebChatRoutes(this._facade, Router router) {
     router.get('/api/chat/state', _state);
     router.get('/api/chat/context-budget', _contextBudget);
@@ -79,11 +82,11 @@ class WebChatRoutes {
     final raw = request.url.queryParameters['index'];
     final index = raw == null ? null : int.tryParse(raw);
     if (raw != null && index == null) {
-      return JsonResponse.badRequest('index must be a number');
+      return _problem(400, 'chat.invalid_index', 'index must be a number');
     }
     final body = _facade.contextBudget(index: index);
     if (body == null) {
-      return JsonResponse.error(404, 'No prompt was kept for that reply');
+      return _problem(404, 'chat.prompt_unavailable', 'No prompt was kept for that reply');
     }
     return JsonResponse.ok(body);
   }
@@ -97,7 +100,7 @@ class WebChatRoutes {
   Future<shelf.Response> _setChatLorebook(shelf.Request request) async {
     final body = await _json(request);
     final ok = await _facade.setChatLorebook(body['entries']);
-    if (!ok) return JsonResponse.error(409, 'No active chat session');
+    if (!ok) return _problem(409, 'chat.no_active_session', 'No active chat session');
     return JsonResponse.ok({'ok': true});
   }
 
@@ -116,7 +119,10 @@ class WebChatRoutes {
   }
 
   Future<shelf.Response> _sessions(shelf.Request request) async => JsonResponse.ok({
-    'sessions': await _facade.sessions(characterId: request.url.queryParameters['characterId'], groupId: request.url.queryParameters['groupId']),
+    'sessions': await _facade.sessions(
+      characterId: request.url.queryParameters['characterId'],
+      groupId: request.url.queryParameters['groupId'],
+    ),
   });
 
   shelf.Response _slashCommands(shelf.Request request) => JsonResponse.ok([
@@ -126,18 +132,18 @@ class WebChatRoutes {
   Future<shelf.Response> _select(shelf.Request request) async {
     final body = await _json(request);
     final id = body['characterId']?.toString();
-    if (id == null) return JsonResponse.badRequest('characterId is required');
+    if (id == null) return _problem(400, 'chat.character_id_required', 'characterId is required');
     final ok = await _facade.select(id);
-    if (!ok) return JsonResponse.error(404, 'Character not found');
+    if (!ok) return _problem(404, 'chat.character_not_found', 'Character not found');
     return JsonResponse.ok({'status': 'ok', 'sessionId': _facade.currentSessionId});
   }
 
   Future<shelf.Response> _selectGroup(shelf.Request request) async {
     final body = await _json(request);
     final id = body['groupId']?.toString();
-    if (id == null) return JsonResponse.badRequest('groupId is required');
+    if (id == null) return _problem(400, 'chat.group_id_required', 'groupId is required');
     final ok = await _facade.selectGroup(id);
-    if (!ok) return JsonResponse.error(404, 'Group not found');
+    if (!ok) return _problem(404, 'chat.group_not_found', 'Group not found');
     return JsonResponse.ok({'status': 'ok', 'sessionId': _facade.currentSessionId});
   }
 
@@ -146,10 +152,10 @@ class WebChatRoutes {
     final characterId = body['characterId']?.toString();
     final groupId = body['groupId']?.toString();
     if ((characterId == null || characterId.isEmpty) && (groupId == null || groupId.isEmpty)) {
-      return JsonResponse.badRequest('characterId or groupId is required');
+      return _problem(400, 'chat.character_or_group_required', 'characterId or groupId is required');
     }
     final ok = await _facade.startFreshChat(characterId: characterId, groupId: groupId, personaId: body['personaId']?.toString() ?? '');
-    if (!ok) return JsonResponse.error(404, 'Character or group not found');
+    if (!ok) return _problem(404, 'chat.character_or_group_not_found', 'Character or group not found');
     return JsonResponse.ok({'status': 'ok', 'sessionId': _facade.currentSessionId});
   }
 
@@ -163,13 +169,13 @@ class WebChatRoutes {
     final text = body['text']?.toString() ?? '';
     final image = decodeChatSendImage(body['imageBase64']);
     if (text.trim().isEmpty && image == null) {
-      return JsonResponse.badRequest('text is required');
+      return _problem(400, 'chat.text_required', 'text is required');
     }
     final testing = _facade.sendRefusal(text, withImage: image != null);
     if (testing != null) return JsonResponse.badRequest(testing);
-    final busy = _facade.sendBusyReason;
+    final busy = _facade.sendBusyMessage;
     if (busy != null) {
-      return JsonResponse.error(409, '$busy Send it again once it finishes.');
+      return _problem(409, busy.code, '${busy.text} Send it again once it finishes.');
     }
     final lookupBlock = _facade.lookupCommandBlock(text);
     if (lookupBlock != null) return JsonResponse.badRequest(lookupBlock);
@@ -186,7 +192,7 @@ class WebChatRoutes {
     final body = await _json(request);
     final memberId = body['memberId']?.toString();
     if (!requestManualSpin(chat: _facade.chat, memberId: memberId == null || memberId.isEmpty ? null : memberId)) {
-      return JsonResponse.badRequest('Chaos is off or an event is already pending');
+      return _problem(400, 'chat.chance_time_unavailable', 'Chaos is off or an event is already pending');
     }
     return JsonResponse.ok({'status': 'ok'});
   }
@@ -200,7 +206,7 @@ class WebChatRoutes {
     final body = await _json(request);
     final target = body['target'];
     if (target != null && target != 'mainCharacter') {
-      return JsonResponse.badRequest('unknown regenerate target');
+      return _problem(400, 'chat.invalid_regenerate_target', 'unknown regenerate target');
     }
     _facade.regenerate(
       critique: body['critique']?.toString(),
@@ -219,10 +225,10 @@ class WebChatRoutes {
   Future<shelf.Response> _fork(shelf.Request request) async {
     final body = await _json(request);
     final index = body['index'];
-    if (index is! int) return JsonResponse.badRequest('index is required');
+    if (index is! int) return _problem(400, 'chat.index_required', 'index is required');
     final sessionId = await _facade.fork(index);
     if (sessionId == null) {
-      return JsonResponse.error(409, 'Cannot fork at that message');
+      return _problem(409, 'chat.fork_refused', 'Cannot fork at that message');
     }
     return JsonResponse.ok({'status': 'ok', 'sessionId': sessionId});
   }
@@ -238,7 +244,7 @@ class WebChatRoutes {
     final index = body['messageIndex'];
     final direction = body['direction'];
     if (index is! int || direction is! int) {
-      return JsonResponse.badRequest('messageIndex and direction are required');
+      return _problem(400, 'chat.swipe_arguments_required', 'messageIndex and direction are required');
     }
     _facade.swipe(index, direction, critique: body['critique']?.toString());
     return JsonResponse.ok({'status': 'ok'});
@@ -248,7 +254,7 @@ class WebChatRoutes {
     final raw = request.url.queryParameters['messageIndex'];
     final index = int.tryParse(raw ?? '');
     if (index == null) {
-      return JsonResponse.badRequest('messageIndex is required');
+      return _problem(400, 'chat.message_index_required', 'messageIndex is required');
     }
     return JsonResponse.ok(_facade.variants(index));
   }
@@ -258,7 +264,7 @@ class WebChatRoutes {
     final index = body['messageIndex'];
     final variantIndex = body['variantIndex'];
     if (index is! int || variantIndex is! int) {
-      return JsonResponse.badRequest('messageIndex and variantIndex are required');
+      return _problem(400, 'chat.variant_arguments_required', 'messageIndex and variantIndex are required');
     }
     await _facade.selectVariant(index, variantIndex);
     return JsonResponse.ok({'status': 'ok'});
@@ -269,7 +275,7 @@ class WebChatRoutes {
     final index = body['index'];
     final text = body['text']?.toString();
     if (index is! int || text == null) {
-      return JsonResponse.badRequest('index and text are required');
+      return _problem(400, 'chat.edit_arguments_required', 'index and text are required');
     }
     _facade.edit(index, text);
     return JsonResponse.ok({'status': 'ok'});
@@ -278,7 +284,7 @@ class WebChatRoutes {
   Future<shelf.Response> _delete(shelf.Request request) async {
     final body = await _json(request);
     final index = body['index'];
-    if (index is! int) return JsonResponse.badRequest('index is required');
+    if (index is! int) return _problem(400, 'chat.index_required', 'index is required');
     _facade.delete(index);
     return JsonResponse.ok({'status': 'ok'});
   }
@@ -294,11 +300,11 @@ class WebChatRoutes {
     final body = await _json(request);
     final filename = body['filename']?.toString();
     if (filename == null || filename.trim().isEmpty) {
-      return JsonResponse.badRequest('filename is required');
+      return _problem(400, 'chat.filename_required', 'filename is required');
     }
     final prompt = body['prompt']?.toString() ?? '';
     final ok = await _facade.insertImage(filename, prompt: prompt);
-    if (!ok) return JsonResponse.error(404, 'Saved image not found');
+    if (!ok) return _problem(404, 'chat.saved_image_not_found', 'Saved image not found');
     return JsonResponse.ok({'status': 'ok'});
   }
 
@@ -306,28 +312,31 @@ class WebChatRoutes {
     final body = await _json(request);
     final index = body['index'];
     final critique = body['critique']?.toString().trim() ?? '';
-    if (index is! int) return JsonResponse.badRequest('index is required');
+    if (index is! int) return _problem(400, 'chat.index_required', 'index is required');
     if (critique.isEmpty) {
-      return JsonResponse.badRequest('critique is required');
+      return _problem(400, 'chat.critique_required', 'critique is required');
     }
     final rawNeeds = body['needs'];
-    final onlyNeeds = rawNeeds is List ? rawNeeds.map((n) => n.toString().trim().toLowerCase()).where((n) => n.isNotEmpty).toSet() : const <String>{};
+    final onlyNeeds = rawNeeds is List
+        ? rawNeeds.map((n) => n.toString().trim().toLowerCase()).where((n) => n.isNotEmpty).toSet()
+        : const <String>{};
     final ok = await _facade.reprocessNeeds(index, critique, onlyNeeds: onlyNeeds);
-    if (!ok) return JsonResponse.error(409, 'Message cannot be reprocessed');
+    if (!ok) return _problem(409, 'chat.reprocess_refused', 'Message cannot be reprocessed');
     return JsonResponse.ok({'status': 'ok'});
   }
 
   Future<shelf.Response> _reprocessFeelings(shelf.Request request) async {
     final body = await _json(request);
     final index = body['index'];
-    if (index is! int) return JsonResponse.badRequest('index is required');
+    if (index is! int) return _problem(400, 'chat.index_required', 'index is required');
     return switch (await _facade.reprocessFeelings(index)) {
       FeelingsRescore.scored => JsonResponse.ok({'status': 'ok'}),
-      FeelingsRescore.refused => JsonResponse.error(409, "This reply can't be scored again right now."),
-      FeelingsRescore.unreadable => JsonResponse.error(
+      FeelingsRescore.refused => _problem(409, 'chat.feelings_rescore_refused', "This reply can't be scored again right now."),
+      FeelingsRescore.unreadable => _problem(
         409,
+        'chat.feelings_rescore_unreadable',
         "The model's answer couldn't be read, so this reply keeps the "
-        'feelings it had. You can try again.',
+            'feelings it had. You can try again.',
       ),
     };
   }
@@ -335,9 +344,9 @@ class WebChatRoutes {
   Future<shelf.Response> _revertNeedsReprocess(shelf.Request request) async {
     final body = await _json(request);
     final index = body['index'];
-    if (index is! int) return JsonResponse.badRequest('index is required');
+    if (index is! int) return _problem(400, 'chat.index_required', 'index is required');
     final ok = await _facade.revertNeedsReprocess(index);
-    if (!ok) return JsonResponse.error(409, 'Nothing to revert');
+    if (!ok) return _problem(409, 'chat.nothing_to_revert', 'Nothing to revert');
     return JsonResponse.ok({'status': 'ok'});
   }
 
@@ -353,16 +362,20 @@ class WebChatRoutes {
   Future<shelf.Response> _setThemeOverrides(shelf.Request request) async {
     final body = await _json(request);
     final ok = await _facade.setThemeOverrides(body);
-    if (!ok) return JsonResponse.error(400, 'No active session');
+    if (!ok) return _problem(400, 'chat.no_active_session', 'No active session');
     return JsonResponse.ok({'status': 'ok'});
   }
 
   Future<shelf.Response> _session(shelf.Request request) async {
     final body = await _json(request);
     final action = body['action']?.toString();
-    final sessionId = await _facade.session(action: action, sessionId: body['sessionId']?.toString(), startReplacement: body['startReplacement'] != false);
+    final sessionId = await _facade.session(
+      action: action,
+      sessionId: body['sessionId']?.toString(),
+      startReplacement: body['startReplacement'] != false,
+    );
     if (sessionId == null && action != 'new' && action != 'delete') {
-      return JsonResponse.badRequest('sessionId or action is required');
+      return _problem(400, 'chat.session_or_action_required', 'sessionId or action is required');
     }
     return JsonResponse.ok({'status': 'ok', 'sessionId': sessionId});
   }

@@ -19,6 +19,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/chat_service.dart';
 
@@ -26,6 +27,7 @@ extension ChatServiceSend on ChatService {
   String? sendRefusal(String text, {bool withImage = false}) => sendSpine.gates.sendRefusal(text, withImage: withImage);
 
   String? get sendBusyReason => sendSpine.gates.busyReason;
+  LocalizedMessage? get sendBusyMessage => sendSpine.gates.busyMessage;
 
   Future<void> sendMessage(String text, {Uint8List? imageBytes}) => sendSpine.sendMessage(text, imageBytes: imageBytes);
 }

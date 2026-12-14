@@ -42,7 +42,7 @@ class GenCharacterGenerator {
   }) async {
     final started = await _profile(inputs, abortInFlight: abortInFlight, onProgress: onProgress, onError: onError, onStatus: onStatus);
     if (started == null) return null;
-    onStatus?.call('Profile ready');
+    _state.reportStatus(onStatus, 'creator.profile_ready', 'Profile ready');
     return started.$1;
   }
 
@@ -77,7 +77,7 @@ class GenCharacterGenerator {
     _state.narrativeVoice = NarrativeVoice.parse(perspective: inputs.narrativePerspective, tense: inputs.narrativeTense);
     _state.narrativeSex = sex;
 
-    onStatus?.call('Generating character profile...');
+    _state.reportStatus(onStatus, 'creator.generating_profile', 'Generating character profile...');
     final basePrompt = buildBaseCardPrompt(
       voice: _state.narrativeVoice,
       narrativeSex: _state.narrativeSex,
@@ -110,7 +110,7 @@ class GenCharacterGenerator {
     while (attempts < 3 && card == null) {
       if (_state.isStale(currentEpoch)) return null;
       if (attempts > 0) {
-        onStatus?.call('JSON Parse failed. Retrying generation...');
+        _state.reportStatus(onStatus, 'creator.retrying_parse', 'JSON Parse failed. Retrying generation...');
         debugPrint('CharacterGen: Retrying generation (Attempt ${attempts + 1})');
       }
 
@@ -162,7 +162,7 @@ class GenCharacterGenerator {
 
     if (missingFields.isNotEmpty) {
       debugPrint('CharacterGen: Truncation detected — missing: ${missingFields.join(", ")}');
-      onStatus?.call('Recovering truncated fields...');
+      _state.reportStatus(onStatus, 'creator.recovering_fields', 'Recovering truncated fields...');
       onProgress?.call('');
 
       final recoveryCard = await _s.lore.recoverMissingFields(
@@ -202,7 +202,7 @@ class GenCharacterGenerator {
     );
     var interviewTranscript = '';
     if (questions.isNotEmpty) {
-      onStatus?.call('Running character interview...');
+      _state.reportStatus(onStatus, 'creator.running_interview', 'Running character interview...');
       onProgress?.call('');
       interviewTranscript = await _s.interview.runInterview(
         card: card,
@@ -217,7 +217,7 @@ class GenCharacterGenerator {
     }
 
     if (interviewTranscript.isNotEmpty) {
-      onStatus?.call('Enriching character profile from interview...');
+      _state.reportStatus(onStatus, 'creator.enriching_profile', 'Enriching character profile from interview...');
       onProgress?.call('');
       await _s.interview.enrichCardFromInterview(
         card: card,
@@ -234,7 +234,7 @@ class GenCharacterGenerator {
 
     IdentityFacts? facts;
     if (inputs.includeIdentityFacts) {
-      onStatus?.call("Reading the character's facts...");
+      _state.reportStatus(onStatus, 'creator.reading_facts', "Reading the character's facts...");
       onProgress?.call('');
       facts = await _s.identity.read(
         name: name,

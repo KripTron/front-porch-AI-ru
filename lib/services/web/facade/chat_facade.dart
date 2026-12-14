@@ -21,15 +21,23 @@ import 'dart:typed_data';
 
 import 'package:front_porch_ai/services/image/comfy_gguf_city96_gate.dart' show withoutCity96Ask;
 import 'package:front_porch_ai/services/services.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/chat/chat.dart';
 import 'package:front_porch_ai/services/web/facade/chat_realism_read.dart';
 import 'package:front_porch_ai/services/web/facade/chat_session_facade.dart';
 import 'package:front_porch_ai/services/web/streaming/stream_hub.dart';
 
 class ChatFacade {
-  ChatFacade(this._chat, this._characters, this._personas, this._hub, this._groups, {File? Function(String name)? resolveSavedImage, LLMProvider? llm})
-    : _resolveSavedImage = resolveSavedImage,
-      _llm = llm;
+  ChatFacade(
+    this._chat,
+    this._characters,
+    this._personas,
+    this._hub,
+    this._groups, {
+    File? Function(String name)? resolveSavedImage,
+    LLMProvider? llm,
+  }) : _resolveSavedImage = resolveSavedImage,
+       _llm = llm;
 
   final LLMProvider? _llm;
 
@@ -109,7 +117,13 @@ class ChatFacade {
       'totalMessages': outcome.totalMessages,
       'matches': [
         for (final m in outcome.matches)
-          {'messageIndex': m.messageIndex, 'region': m.region, 'occurrence': m.occurrenceInRegion, 'start': m.startInRegion, 'end': m.endInRegion},
+          {
+            'messageIndex': m.messageIndex,
+            'region': m.region,
+            'occurrence': m.occurrenceInRegion,
+            'start': m.startInRegion,
+            'end': m.endInRegion,
+          },
       ],
     };
   }
@@ -244,6 +258,7 @@ class ChatFacade {
   String? lookupCommandBlock(String text) => _chat.lookupCommandBlock(text);
 
   String? get sendBusyReason => _chat.sendBusyReason;
+  LocalizedMessage? get sendBusyMessage => _chat.sendBusyMessage;
 
   String? sendRefusal(String text, {bool withImage = false}) => _chat.sendRefusal(text, withImage: withImage);
 
@@ -313,7 +328,8 @@ class ChatFacade {
 
   ChatPersonas get personaOps => _personaOps;
 
-  Future<List<Map<String, dynamic>>> sessions({String? characterId, String? groupId}) => _sessions.list(characterId: characterId, groupId: groupId);
+  Future<List<Map<String, dynamic>>> sessions({String? characterId, String? groupId}) =>
+      _sessions.list(characterId: characterId, groupId: groupId);
 
   Future<String?> session({String? action, String? sessionId, bool startReplacement = true}) =>
       _sessions.apply(action: action, sessionId: sessionId, startReplacement: startReplacement);

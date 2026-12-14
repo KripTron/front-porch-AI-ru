@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/database/database.dart' hide StoryProject;
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/story/story.dart';
 import 'package:front_porch_ai/services/story_pipeline/story_pipeline.dart';
 import 'package:front_porch_ai/services/story_repository.dart';
@@ -58,6 +59,7 @@ class StoryPipelineContext {
   bool running = false;
   String currentStep = '';
   String statusMessage = '';
+  LocalizedMessage? localizedStatus;
   String streamingText = '';
   int tokenCount = 0;
 
@@ -66,11 +68,15 @@ class StoryPipelineContext {
 
   bool get isRunning => running || depth > 0;
 
-  void setStatus(String step, String message) {
+  void setStatus(String step, String message, {LocalizedMessage? localized}) {
     currentStep = step;
     statusMessage = message;
+    localizedStatus = localized;
     notify();
   }
+
+  void setLocalizedStatus(String step, String message, String code, [Map<String, Object> args = const {}]) =>
+      setStatus(step, message, localized: LocalizedMessage(code, message, args: args));
 
   void notify() => _notify();
 }

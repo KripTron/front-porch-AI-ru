@@ -2,17 +2,34 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/character_gen_service.dart';
 import 'package:front_porch_ai/services/chargen/chargen.dart';
 
-String chargenFailure(CharacterGenService gen, String? reported, String fallback) {
+String chargenFailure(
+  CharacterGenService gen,
+  String? reported,
+  String fallback,
+) {
   final recorded = gen.lastFailure?.trim() ?? '';
   return reported ?? (recorded.isEmpty ? fallback : recorded);
 }
 
-Map<String, dynamic> chargenErrorEvent(String text) => {'event': 'chargen_error', 'error': text, 'message': text};
+Map<String, dynamic> chargenErrorEvent(String text, String code) {
+  final message = LocalizedMessage(code, text);
+  return {
+    'event': 'chargen_error',
+    'error': text,
+    'message': text,
+    'i18n': {...message.forField('error'), ...message.forField('message')},
+  };
+}
 
-Map<String, dynamic> chargenRefuse(int status, String error) => {'ok': false, 'status': status, 'error': error};
+Map<String, dynamic> chargenRefuse(int status, String error) => {
+  'ok': false,
+  'status': status,
+  'error': error,
+};
 
 class ProgressThrottle {
   var _sentAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -71,7 +88,9 @@ void writeEditedFacts(CharacterCard card, IdentityFacts f, {bool nsfw = true}) {
   card.creatorNotes = f.creatorNotes;
 }
 
-({String description, String personality, String scenario})? profileTextsOf(Map<String, dynamic> body) {
+({String description, String personality, String scenario})? profileTextsOf(
+  Map<String, dynamic> body,
+) {
   final d = body['description'];
   final p = body['personality'];
   final s = body['scenario'];

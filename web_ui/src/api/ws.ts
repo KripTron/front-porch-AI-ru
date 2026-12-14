@@ -5,8 +5,11 @@
 // (/api/ws). The HttpOnly session cookie authenticates the upgrade — no token
 // in the URL. Reconnects with backoff so a phone waking from sleep re-syncs.
 
+import { normalizeMetadata, type MessageMetadata } from './localization';
+
 export type WsEvent = {
   event: string;
+  i18n?: MessageMetadata;
   data?: string;
   scenarioProse?: boolean;
   id?: string | number;
@@ -87,7 +90,7 @@ export class ChatSocket {
     };
     ws.onmessage = (msg) => {
       try {
-        this.onEvent(JSON.parse(msg.data as string) as WsEvent);
+        this.onEvent(normalizeMetadata(JSON.parse(msg.data as string)) as WsEvent);
       } catch {
         /* ignore malformed frame */
       }

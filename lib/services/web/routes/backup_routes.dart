@@ -26,12 +26,15 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/app_version.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/backup/backup_manifest.dart';
 import 'package:front_porch_ai/services/backup_service.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
 
 class WebBackupRoutes {
+  static shelf.Response _error(int status, String code, String message, [Map<String, Object> args = const {}]) =>
+      JsonResponse.error(status, message, localized: LocalizedMessage(code, message, args: args));
   WebBackupRoutes(this._deps, Router router) {
     router.get('/api/backups', _list);
     router.post('/api/backups', _create);
@@ -76,7 +79,13 @@ class WebBackupRoutes {
       'dailyDays': BackupService.dailyRetentionDays,
       'snapshots': [
         for (final e in entries)
-          {'id': p.basename(e.file.path), 'created': e.modified.millisecondsSinceEpoch, 'size': e.size, 'hasSettings': e.hasSettings, 'hasFiles': e.hasFiles},
+          {
+            'id': p.basename(e.file.path),
+            'created': e.modified.millisecondsSinceEpoch,
+            'size': e.size,
+            'hasSettings': e.hasSettings,
+            'hasFiles': e.hasFiles,
+          },
       ],
       'pending': pending == null
           ? null
@@ -94,10 +103,11 @@ class WebBackupRoutes {
   Future<shelf.Response> _create(shelf.Request request) async {
     final made = await BackupService.createBackup();
     if (made == null) {
-      return JsonResponse.error(
+      return _error(
         503,
+        'backup.create_failed',
         'Backup could not be created. The database may be busy or the disk '
-        'full; try again in a moment.',
+            'full; try again in a moment.',
       );
     }
     return JsonResponse.ok(await _state());
@@ -114,7 +124,7 @@ class WebBackupRoutes {
     final denied = await _stepUp(request, _headerStepUp(request));
     if (denied != null) return denied;
     final entry = await _entry(id);
-    if (entry == null) return JsonResponse.error(404, 'No such backup');
+    if (entry == null) return _error(404, 'backup.not_found', 'No such backup');
     await BackupService.deleteBackup(entry.file);
     return JsonResponse.ok(await _state());
   }
@@ -129,23 +139,24 @@ class WebBackupRoutes {
     'totpCode': request.headers['x-totp-code'],
   };
 
-  Future<shelf.Response?> _stepUp(shelf.Request request, Map<String, dynamic> body) => denyUnlessSteppedUp(auth: _deps.auth, body: body, request: request);
+  Future<shelf.Response?> _stepUp(shelf.Request request, Map<String, dynamic> body) =>
+      denyUnlessSteppedUp(auth: _deps.auth, body: body, request: request);
 
   Future<shelf.Response> _restoreSnapshot(shelf.Request request, String id) async {
     final Map<String, dynamic> body;
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _error(400, 'request.invalid_json', 'Invalid JSON body');
     }
     final denied = await _stepUp(request, body);
     if (denied != null) return denied;
     final entry = await _entry(id);
-    if (entry == null) return JsonResponse.error(404, 'No such backup');
+    if (entry == null) return _error(404, 'backup.not_found', 'No such backup');
     try {
       await BackupService.stageSnapshotRestore(entry, withSettings: body['withSettings'] != false);
     } on FormatException {
-      return JsonResponse.badRequest("The settings or files in that backup can't be read.");
+      return _error(400, 'backup.snapshot_unreadable', "The settings or files in that backup can't be read.");
     }
     return JsonResponse.ok(await _state());
   }
@@ -155,7 +166,7 @@ class WebBackupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _error(400, 'request.invalid_json', 'Invalid JSON body');
     }
     final secrets = body['includeSecrets'] == true;
     final denied = await _stepUp(request, body);
@@ -171,7 +182,7 @@ class WebBackupRoutes {
     } catch (e) {
       debugPrint('[Backup] web full backup failed: $e');
       await _deleteDir(dir);
-      return JsonResponse.error(500, 'The full backup could not be made.');
+      return _error(500, 'backup.full_create_failed', 'The full backup could not be made.');
     }
   }
 
@@ -179,7 +190,7 @@ class WebBackupRoutes {
     _dropExpired();
     final entry = _downloads.remove(token);
     if (entry == null || !await entry.file.exists()) {
-      return JsonResponse.error(404, 'That download has expired.');
+      return _error(404, 'backup.download_expired', 'That download has expired.');
     }
     final file = entry.file;
     final length = await file.length();
@@ -245,7 +256,7 @@ class WebBackupRoutes {
       } finally {
         await sink.close();
       }
-      if (written == 0) return JsonResponse.badRequest('Empty upload');
+      if (written == 0) return _error(400, 'import.empty_upload', 'Empty upload');
       final manifest = await BackupService.stageFullRestore(upload);
       return JsonResponse.ok({
         ...await _state(),
@@ -257,12 +268,12 @@ class WebBackupRoutes {
         },
       });
     } on _TooLarge {
-      return JsonResponse.error(413, 'That file is too large to restore.');
+      return _error(413, 'backup.restore_too_large', 'That file is too large to restore.', {'limitBytes': _maxUploadBytes});
     } on FormatException catch (e) {
-      return JsonResponse.badRequest(e.message);
+      return _error(400, 'backup.restore_invalid', e.message);
     } catch (e) {
       debugPrint('[Backup] web restore failed: $e');
-      return JsonResponse.error(500, 'The restore could not be prepared.');
+      return _error(500, 'backup.restore_failed', 'The restore could not be prepared.');
     } finally {
       await _deleteDir(dir);
     }

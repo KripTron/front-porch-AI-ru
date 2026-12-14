@@ -22,6 +22,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 
@@ -29,7 +30,7 @@ ZonosAccent? validateZonosAccent(Map<String, dynamic> fields) {
   final raw = fields['zonosAccent'];
   if (raw == null) return null;
   final accent = decodeZonosAccent(raw);
-  if (accent == null) throw const FormatException('Unsupported ZONOS3 accent or strength');
+  if (accent == null) throw const LocalizedFormatException('voice.unsupported_accent', 'Unsupported ZONOS3 accent or strength');
   return accent;
 }
 
@@ -86,7 +87,9 @@ void applyCharacterFields(CharacterCard card, Map<String, dynamic> fields, {requ
     card.lorebook = buildLorebookFromJson(fields['lorebook']);
   }
   final silent = card.frontPorchExtensions?.needsSimChoice == null;
-  final realismFields = silent && fields['needsSimEnabled'] == needsSimDefault ? (Map<String, dynamic>.of(fields)..remove('needsSimEnabled')) : fields;
+  final realismFields = silent && fields['needsSimEnabled'] == needsSimDefault
+      ? (Map<String, dynamic>.of(fields)..remove('needsSimEnabled'))
+      : fields;
   card.frontPorchExtensions = frontPorchFromFields(realismFields, base: card.frontPorchExtensions);
 }
 
@@ -109,7 +112,10 @@ CharacterCard? newCharacterFromFields(Map<String, dynamic> fields) {
     mesExample: fields['mesExample']?.toString() ?? '',
     systemPrompt: fields['systemPrompt']?.toString() ?? '',
     postHistoryInstructions: fields['postHistoryInstructions']?.toString() ?? '',
-    alternateGreetings: compactGreetingPairs(greetingSlotsFromRaw(fields['alternateGreetings']), parseGreetingSeeds(fields['greetingSeeds'])).greetings,
+    alternateGreetings: compactGreetingPairs(
+      greetingSlotsFromRaw(fields['alternateGreetings']),
+      parseGreetingSeeds(fields['greetingSeeds']),
+    ).greetings,
     tags: asStrList(fields['tags']),
     lorebook: buildLorebookFromJson(fields['lorebook']),
     frontPorchExtensions: fpExt,

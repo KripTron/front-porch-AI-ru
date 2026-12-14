@@ -22,7 +22,8 @@ class _ProfileJob {
 }
 
 class ChargenProfile {
-  ChargenProfile(this._characters, this._hub, this._storage, this._create, {required String? Function() busyReason}) : _busyReason = busyReason;
+  ChargenProfile(this._characters, this._hub, this._storage, this._create, {required String? Function() busyReason})
+    : _busyReason = busyReason;
 
   final CharacterFacade _characters;
   final StreamHub? _hub;
@@ -49,7 +50,11 @@ class ChargenProfile {
     try {
       await dropPending();
       final mode = fields['mode']?.toString() ?? 'quick';
-      final gen = CharacterGenService(svc);
+      final gen = CharacterGenService(
+        svc,
+        onLocalizedStatus: (message) =>
+            _hub?.broadcast({'event': 'chargen_status', 'data': message.text, 'i18n': message.forField('data')}),
+      );
       String? reported;
       final run = await gen.generateProfile(
         inputs: chargenInputsFromFields(name, fields),
@@ -57,20 +62,23 @@ class ChargenProfile {
         onError: (m) => reported = m,
       );
       if (run == null) {
-        _hub?.broadcast(chargenErrorEvent(chargenFailure(gen, reported, 'generation produced no profile')));
+        _hub?.broadcast(
+          chargenErrorEvent(chargenFailure(gen, reported, 'generation produced no profile'), 'creator.profile_generation_failed'),
+        );
         return;
       }
       final pending = _store.value = PendingProfile(run, chargenSaveExtras(fields), mode);
       await _store.save();
       _hub?.broadcast({'event': 'chargen_profile', ..._view(pending)});
     } catch (e) {
-      _hub?.broadcast(chargenErrorEvent('$e'));
+      _hub?.broadcast(chargenErrorEvent('$e', 'creator.profile_generation_failed'));
     } finally {
       _create.creating = false;
     }
   }
 
-  Map<String, dynamic> _viewOf(GenPausedRun run, {required String mode, String? characterId}) => profileViewOf(run, mode: mode, characterId: characterId);
+  Map<String, dynamic> _viewOf(GenPausedRun run, {required String mode, String? characterId}) =>
+      profileViewOf(run, mode: mode, characterId: characterId);
 
   Map<String, dynamic> _view(PendingProfile pending) => _viewOf(pending.run, mode: pending.mode);
 
@@ -81,7 +89,10 @@ class ChargenProfile {
       final stamped = readCreatorInputs(run.card)?.mode ?? '';
       return {
         'ok': true,
-        'pending': {..._viewOf(run, mode: stamped.isEmpty ? 'saved' : stamped, characterId: characterId), 'writing': _writingFor(characterId)},
+        'pending': {
+          ..._viewOf(run, mode: stamped.isEmpty ? 'saved' : stamped, characterId: characterId),
+          'writing': _writingFor(characterId),
+        },
       };
     }
     await _store.load();
@@ -135,7 +146,17 @@ class ChargenProfile {
       return (job: null, refusal: chargenRefuse(400, 'the LLM backend is not ready'));
     }
     final id = body['characterId']?.toString().trim() ?? '';
-    final job = _job = _ProfileJob(kind, svc == null ? null : CharacterGenService(svc), id.isEmpty ? null : id);
+    final job = _job = _ProfileJob(
+      kind,
+      svc == null
+          ? null
+          : CharacterGenService(
+              svc,
+              onLocalizedStatus: (message) =>
+                  _hub?.broadcast({'event': 'chargen_status', 'data': message.text, 'i18n': message.forField('data')}),
+            ),
+      id.isEmpty ? null : id,
+    );
     return (job: job, refusal: null);
   }
 
@@ -256,7 +277,12 @@ class ChargenProfile {
     final idField = {if (job.characterId != null) 'characterId': job.characterId};
     IdentityFacts? read;
     try {
-      read = await job.gen!.rereadIdentityFacts(paused: run, description: run.card.description, personality: run.card.personality, scenario: run.card.scenario);
+      read = await job.gen!.rereadIdentityFacts(
+        paused: run,
+        description: run.card.description,
+        personality: run.card.personality,
+        scenario: run.card.scenario,
+      );
     } catch (e) {
       debugPrint('[chargen] facts re-read failed: $e');
     }
@@ -336,11 +362,12 @@ class ChargenProfile {
         },
       );
     } catch (e) {
-      _hub?.broadcast(chargenErrorEvent('$e'));
+      _hub?.broadcast(chargenErrorEvent('$e', 'creator.generation_failed'));
     } finally {
       if (identical(_job, job)) _job = null;
     }
   }
 
-  Future<Map<String, dynamic>> _saveProfile(String id, GenPausedRun run, IdentityFacts? facts) => saveProfileToCard(_characters, id, run, facts);
+  Future<Map<String, dynamic>> _saveProfile(String id, GenPausedRun run, IdentityFacts? facts) =>
+      saveProfileToCard(_characters, id, run, facts);
 }

@@ -21,6 +21,7 @@ import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/services/image/image.dart';
 import 'package:front_porch_ai/services/kobold/kobold.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/facades.dart';
 import 'package:front_porch_ai/services/web/routes/routes.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
@@ -95,7 +96,7 @@ class WebBackendRoutes {
 
   Future<shelf.Response> _restart(shelf.Request r) async {
     final refused = await _backend!.restart();
-    return JsonResponse.ok({..._backend.status(), 'refused': refused});
+    return JsonResponse.ok({..._backend.status(), 'refused': refused?.text, if (refused != null) 'i18n': refused.forField('refused')});
   }
 
   Future<shelf.Response> _stop(shelf.Request r) async {
@@ -148,10 +149,10 @@ class WebBackendRoutes {
     if (path == null || path.isEmpty) {
       return JsonResponse.badRequest('path is required');
     }
-    String? refused;
+    LocalizedMessage? refused;
     final ok = await _backend!.switchModel(path, onRefused: (words) => refused = words);
     if (!ok) return JsonResponse.error(404, 'Model not found');
-    return JsonResponse.ok({..._backend.status(), 'refused': refused});
+    return JsonResponse.ok({..._backend.status(), 'refused': refused?.text, if (refused != null) 'i18n': refused!.forField('refused')});
   }
 
   Future<shelf.Response> _hfSearch(shelf.Request r) async {
@@ -272,8 +273,8 @@ class WebBackendRoutes {
     final body = await _json(r);
     final denied = await _denyUnstoredPreview(body, r);
     if (denied != null) return denied;
-    final message = await _backend!.testRemoteConnection(apiUrl: body['apiUrl']?.toString(), apiKey: body['apiKey']?.toString());
-    return JsonResponse.ok({'ok': message.toLowerCase().contains('success'), 'message': message});
+    final result = await _backend!.testRemoteConnection(apiUrl: body['apiUrl']?.toString(), apiKey: body['apiKey']?.toString());
+    return JsonResponse.ok({'ok': result.ok, 'message': result.message, 'i18n': result.localizedMessage.forField('message')});
   }
 
   Future<shelf.Response?> _denyUnstoredPreview(Map<String, dynamic> body, shelf.Request request) {
@@ -338,7 +339,8 @@ class WebBackendRoutes {
     return JsonResponse.ok(await _image!.comfyCatalog(edit: q['mode'] == 'edit', token: q['token'] ?? '', loraFacts: q['lora'] == '1'));
   }
 
-  Future<shelf.Response> _imageLocalCatalog(shelf.Request r) async => JsonResponse.ok(await _image!.localCatalog(model: r.url.queryParameters['model'] ?? ''));
+  Future<shelf.Response> _imageLocalCatalog(shelf.Request r) async =>
+      JsonResponse.ok(await _image!.localCatalog(model: r.url.queryParameters['model'] ?? ''));
 
   Future<shelf.Response> _imageStudioReady(shelf.Request r) async {
     final edit = r.url.queryParameters['mode'] == 'edit';
@@ -348,7 +350,11 @@ class WebBackendRoutes {
   Future<shelf.Response> _imageInstalled(shelf.Request r) async {
     final body = await _json(r);
     return JsonResponse.ok(
-      await _image!.installedChoice(workflowId: body['workflowId']?.toString() ?? '', file: body['filename']?.toString() ?? '', lora: body['lora'] == true),
+      await _image!.installedChoice(
+        workflowId: body['workflowId']?.toString() ?? '',
+        file: body['filename']?.toString() ?? '',
+        lora: body['lora'] == true,
+      ),
     );
   }
 

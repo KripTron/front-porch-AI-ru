@@ -20,12 +20,14 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/services/chat/existing_chats_offer.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/settings_facade.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
 
 class WebSettingsRoutes {
-  WebSettingsRoutes(this._deps, Router router) : _facade = _deps.settingsFacade! {
+  WebSettingsRoutes(this._deps, Router router)
+    : _facade = _deps.settingsFacade! {
     router.get('/api/settings', _get);
     router.post('/api/settings', _post);
     router.get('/api/settings/existing-chats', (shelf.Request r) async {
@@ -41,8 +43,15 @@ class WebSettingsRoutes {
       if (!_allowed(f)) return JsonResponse.ok({'changed': 0});
       return JsonResponse.ok({'changed': await _offer().turnOn(f)});
     });
-    router.get('/api/legacy-models', (shelf.Request r) async => JsonResponse.ok(await _facade.legacyModels()));
-    router.post('/api/legacy-models/reclaim', (shelf.Request r) async => JsonResponse.ok({'freedBytes': await _facade.reclaimLegacyModels()}));
+    router.get(
+      '/api/legacy-models',
+      (shelf.Request r) async => JsonResponse.ok(await _facade.legacyModels()),
+    );
+    router.post(
+      '/api/legacy-models/reclaim',
+      (shelf.Request r) async =>
+          JsonResponse.ok({'freedBytes': await _facade.reclaimLegacyModels()}),
+    );
   }
 
   final WebServerDeps _deps;
@@ -54,26 +63,56 @@ class WebSettingsRoutes {
     _ => null,
   };
 
-  bool _allowed(ExistingChatsFeature f) => existingChatsFeatureAllowed(_deps.storage.realismSettings, f);
+  bool _allowed(ExistingChatsFeature f) =>
+      existingChatsFeatureAllowed(_deps.storage.realismSettings, f);
 
-  bool _blockedByRealism(ExistingChatsFeature f) => f != ExistingChatsFeature.realism && !_deps.storage.realismSettings.realismAllowed;
+  bool _blockedByRealism(ExistingChatsFeature f) =>
+      f != ExistingChatsFeature.realism &&
+      !_deps.storage.realismSettings.realismAllowed;
 
-  ExistingChatsOffer _offer() => ExistingChatsOffer(_deps.db, _facade.boundChat, cards: _deps.characterFacade?.cards, realism: _deps.storage.realismSettings);
+  ExistingChatsOffer _offer() => ExistingChatsOffer(
+    _deps.db,
+    _facade.boundChat,
+    cards: _deps.characterFacade?.cards,
+    realism: _deps.storage.realismSettings,
+  );
   final SettingsFacade _facade;
 
-  Future<shelf.Response> _get(shelf.Request request) async => JsonResponse.ok(await _readWithLanguages());
+  Future<shelf.Response> _get(shelf.Request request) async =>
+      JsonResponse.ok(await _readWithLanguages());
 
   Future<shelf.Response> _post(shelf.Request request) async {
     Map<String, dynamic> body;
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return JsonResponse.error(
+        400,
+        'Invalid JSON body',
+        localized: LocalizedMessage(
+          'request.invalid_json',
+          'Invalid JSON body',
+        ),
+      );
+    }
+    final languageRefusal = _facade.languageRefusal(body);
+    if (languageRefusal != null) {
+      return JsonResponse.error(
+        400,
+        languageRefusal.text,
+        localized: languageRefusal,
+      );
     }
     final refused = _facade.refusal(body);
     if (refused != null) return JsonResponse.badRequest(refused);
-    if (remoteCredentialWriteNeedsStepUp(body, currentRemoteApiUrl: _facade.currentRemoteApiUrl) ||
-        workerCredentialWriteNeedsStepUp(body, currentWorkerRemoteApiUrl: _facade.currentWorkerRemoteApiUrl) ||
+    if (remoteCredentialWriteNeedsStepUp(
+          body,
+          currentRemoteApiUrl: _facade.currentRemoteApiUrl,
+        ) ||
+        workerCredentialWriteNeedsStepUp(
+          body,
+          currentWorkerRemoteApiUrl: _facade.currentWorkerRemoteApiUrl,
+        ) ||
         workerPathWriteNeedsStepUp(
           body,
           currentWorkerModelPath: _facade.currentWorkerKoboldModelPath,
@@ -81,7 +120,11 @@ class WebSettingsRoutes {
         ) ||
         searchApiKeyWriteNeedsStepUp(body) ||
         hfTokenWriteNeedsStepUp(body)) {
-      final denied = await denyUnlessSteppedUp(auth: _deps.auth, body: body, request: request);
+      final denied = await denyUnlessSteppedUp(
+        auth: _deps.auth,
+        body: body,
+        request: request,
+      );
       if (denied != null) return denied;
     }
     await _facade.update(body);

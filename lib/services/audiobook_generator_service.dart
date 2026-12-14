@@ -21,6 +21,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/tts_service.dart';
 import 'package:front_porch_ai/services/storage_service.dart';
 import 'package:front_porch_ai/utils/utils.dart';
@@ -30,7 +31,11 @@ class FormattedAudiobook {
   final File file;
   final String format;
 
-  FormattedAudiobook({required this.project, required this.file, required this.format});
+  FormattedAudiobook({
+    required this.project,
+    required this.file,
+    required this.format,
+  });
 }
 
 class AudiobookGeneratorService extends ChangeNotifier {
@@ -40,17 +45,28 @@ class AudiobookGeneratorService extends ChangeNotifier {
   bool _isGenerating = false;
   double _progress = 0.0;
   String _status = '';
+  LocalizedMessage? _localizedStatus;
 
   bool get isGenerating => _isGenerating;
   double get progress => _progress;
   String get status => _status;
+  LocalizedMessage? get localizedStatus => _localizedStatus;
+
+  void _setStatus(
+    String text,
+    String code, [
+    Map<String, Object> args = const {},
+  ]) {
+    _status = text;
+    _localizedStatus = LocalizedMessage(code, text, args: args);
+  }
 
   AudiobookGeneratorService(this._ttsService, this._storageService);
 
   void stop() {
     if (_isGenerating) {
       _isGenerating = false;
-      _status = 'Aborted.';
+      _setStatus('Aborted.', 'audiobook.aborted');
       notifyListeners();
     }
   }
@@ -60,7 +76,7 @@ class AudiobookGeneratorService extends ChangeNotifier {
 
     _isGenerating = true;
     _progress = 0.0;
-    _status = 'Preparing structured story beats...';
+    _setStatus('Preparing structured story beats...', 'audiobook.preparing');
     notifyListeners();
 
     final compiledAudioParts = <File>[];
@@ -69,7 +85,9 @@ class AudiobookGeneratorService extends ChangeNotifier {
 
     sequentialTexts.add("${project.title}. A story by Front Porch A I.");
     if (project.cast.isNotEmpty) {
-      sequentialTexts.add("Starring ${project.cast.map((c) => c.name).join(', ')}.");
+      sequentialTexts.add(
+        "Starring ${project.cast.map((c) => c.name).join(', ')}.",
+      );
     }
 
     for (int actIdx = 0; actIdx < project.acts.length; actIdx++) {
@@ -92,7 +110,7 @@ class AudiobookGeneratorService extends ChangeNotifier {
     }
 
     if (sequentialTexts.isEmpty) {
-      _status = 'No prose to generate.';
+      _setStatus('No prose to generate.', 'audiobook.no_prose');
       _isGenerating = false;
       notifyListeners();
       return null;
@@ -105,13 +123,23 @@ class AudiobookGeneratorService extends ChangeNotifier {
         if (!_isGenerating) throw Exception('Generation aborted by user.');
 
         String eta = '';
+        int? remainingMilliseconds;
         if (i > 0) {
           final avgMs = stopwatch.elapsedMilliseconds / i;
           final remainingMs = (avgMs * (sequentialTexts.length - i)).round();
+          remainingMilliseconds = remainingMs;
           eta = ' • ~${_formatDuration(remainingMs)} remaining';
         }
 
-        _status = 'Synthesizing block ${i + 1} of ${sequentialTexts.length}...$eta';
+        _setStatus(
+          'Synthesizing block ${i + 1} of ${sequentialTexts.length}...$eta',
+          'audiobook.synthesizing',
+          {
+            'block': i + 1,
+            'totalBlocks': sequentialTexts.length,
+            'remainingMilliseconds': ?remainingMilliseconds,
+          },
+        );
         _progress = (i / sequentialTexts.length) * 0.85;
         notifyListeners();
 
@@ -125,7 +153,11 @@ class AudiobookGeneratorService extends ChangeNotifier {
         throw Exception('No audio files generated.');
       }
 
-      _status = 'Stitching ${compiledAudioParts.length} audio segments...';
+      _setStatus(
+        'Stitching ${compiledAudioParts.length} audio segments...',
+        'audiobook.stitching',
+        {'segments': compiledAudioParts.length},
+      );
       _progress = 0.90;
       notifyListeners();
 
@@ -133,22 +165,31 @@ class AudiobookGeneratorService extends ChangeNotifier {
       if (stitched == null) {
         throw Exception('Failed to stitch audio segments.');
       }
-      final slug = project.title.replaceAll(RegExp(r'[^\w.-]+'), '_').replaceAll(RegExp(r'^_+|_+$'), '');
+      final slug = project.title
+          .replaceAll(RegExp(r'[^\w.-]+'), '_')
+          .replaceAll(RegExp(r'^_+|_+$'), '');
       final outputWav = await stitched.rename(
-        p.join(Directory.systemTemp.path, 'audiobook_${slug.isEmpty ? 'story' : slug}_${DateTime.now().millisecondsSinceEpoch}.wav'),
+        p.join(
+          Directory.systemTemp.path,
+          'audiobook_${slug.isEmpty ? 'story' : slug}_${DateTime.now().millisecondsSinceEpoch}.wav',
+        ),
       );
 
       _progress = 1.0;
-      _status = 'Audiobook generation complete!';
+      _setStatus('Audiobook generation complete!', 'audiobook.complete');
       _isGenerating = false;
       notifyListeners();
 
       _cleanupParts(compiledAudioParts);
 
-      return FormattedAudiobook(project: project, file: outputWav, format: 'wav');
+      return FormattedAudiobook(
+        project: project,
+        file: outputWav,
+        format: 'wav',
+      );
     } catch (e) {
       print('Audiobook Generator Error: $e');
-      _status = 'Error: $e';
+      _setStatus('Error: $e', 'audiobook.generation_failed');
       _isGenerating = false;
       notifyListeners();
       _cleanupParts(compiledAudioParts);

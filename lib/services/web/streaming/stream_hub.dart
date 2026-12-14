@@ -21,9 +21,12 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 class StreamHub {
-  StreamHub(Stream<String> tokenStream, this._isGenerating, {
+  StreamHub(
+    Stream<String> tokenStream,
+    this._isGenerating, {
     bool Function()? isScenarioProse,
   }) : _isScenarioProse = isScenarioProse {
     _tokenSub = tokenStream.listen(_onToken);
@@ -64,7 +67,10 @@ class StreamHub {
 
   void broadcastImpersonate(String accumulated) {
     _pendingImpersonate = accumulated;
-    _impersonateFlush ??= Timer(const Duration(milliseconds: 33), _flushImpersonate);
+    _impersonateFlush ??= Timer(
+      const Duration(milliseconds: 33),
+      _flushImpersonate,
+    );
   }
 
   void broadcastImpersonateDone() {
@@ -108,13 +114,22 @@ class StreamHub {
       broadcast({'event': 'done'});
     } else if (token == '__ERROR__') {
       _flushPendingTokens();
-      broadcast({'event': 'error'});
+      broadcast({
+        'event': 'error',
+        'i18n': LocalizedMessage(
+          'chat.generation_failed',
+          '',
+        ).forField('error'),
+      });
     } else {
       if (_pendingTokens.isEmpty) {
         _pendingScenarioProse = _isScenarioProse?.call() ?? false;
       }
       _pendingTokens.write(token);
-      _tokenFlushTimer ??= Timer(const Duration(milliseconds: 33), _flushPendingTokens);
+      _tokenFlushTimer ??= Timer(
+        const Duration(milliseconds: 33),
+        _flushPendingTokens,
+      );
     }
   }
 
@@ -124,7 +139,9 @@ class StreamHub {
     if (_pendingTokens.isEmpty) return;
     final data = _pendingTokens.toString();
     _pendingTokens.clear();
-    broadcast({'event': 'token', 'data': data,
+    broadcast({
+      'event': 'token',
+      'data': data,
       if (_pendingScenarioProse) 'scenarioProse': true,
     });
   }

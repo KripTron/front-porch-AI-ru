@@ -19,6 +19,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/reasoning_effort.dart';
 
@@ -26,9 +27,14 @@ enum RemoteReachability { unknown, checking, reachable, unreachable }
 
 const kSkipRemoteAutoPing = bool.fromEnvironment('FLUTTER_TEST');
 
-String remoteBackendStatusLabel({required bool configured, required RemoteReachability reachability}) {
+String remoteBackendStatusLabel({
+  required bool configured,
+  required RemoteReachability reachability,
+}) {
   if (!configured) {
-    return reachability == RemoteReachability.reachable ? 'Connected — pick a model' : 'Not configured';
+    return reachability == RemoteReachability.reachable
+        ? 'Connected — pick a model'
+        : 'Not configured';
   }
   return switch (reachability) {
     RemoteReachability.unknown => 'Configured',
@@ -38,13 +44,21 @@ String remoteBackendStatusLabel({required bool configured, required RemoteReacha
   };
 }
 
-Map<String, String> remoteAuthHeaders(String apiKey) => {if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey'};
+Map<String, String> remoteAuthHeaders(String apiKey) => {
+  if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+};
 
 class RemotePingResult {
   final bool ok;
   final String message;
+  final String code;
 
-  const RemotePingResult({required this.ok, required this.message});
+  const RemotePingResult({
+    required this.ok,
+    required this.message,
+    required this.code,
+  });
+  LocalizedMessage get localizedMessage => LocalizedMessage(code, message);
 }
 
 Future<RemotePingResult> pingRemoteModels({
@@ -54,18 +68,32 @@ Future<RemotePingResult> pingRemoteModels({
   Duration timeout = const Duration(seconds: 5),
 }) async {
   if (apiUrl.isEmpty) {
-    return const RemotePingResult(ok: false, message: 'API URL is empty.');
+    return const RemotePingResult(
+      ok: false,
+      message: 'API URL is empty.',
+      code: 'backend.url_required',
+    );
   }
   if (apiKey.isEmpty && !isLocalRemoteUrl(apiUrl)) {
-    return const RemotePingResult(ok: false, message: 'API key is empty.');
+    return const RemotePingResult(
+      ok: false,
+      message: 'API key is empty.',
+      code: 'backend.key_required',
+    );
   }
 
   try {
     final uri = Uri.parse('$apiUrl/models');
-    final response = await client.get(uri, headers: remoteAuthHeaders(apiKey)).timeout(timeout);
+    final response = await client
+        .get(uri, headers: remoteAuthHeaders(apiKey))
+        .timeout(timeout);
 
     if (response.statusCode == 200) {
-      return const RemotePingResult(ok: true, message: 'Connection successful!');
+      return const RemotePingResult(
+        ok: true,
+        message: 'Connection successful!',
+        code: 'backend.connection_succeeded',
+      );
     }
     var msg = 'HTTP ${response.statusCode}';
     try {
@@ -81,9 +109,17 @@ Future<RemotePingResult> pingRemoteModels({
     } catch (_) {
       /* no-op */
     }
-    return RemotePingResult(ok: false, message: 'Connection failed: $msg');
+    return RemotePingResult(
+      ok: false,
+      message: 'Connection failed: $msg',
+      code: 'backend.connection_failed',
+    );
   } catch (e) {
-    return RemotePingResult(ok: false, message: 'Connection failed: $e');
+    return RemotePingResult(
+      ok: false,
+      message: 'Connection failed: $e',
+      code: 'backend.connection_failed',
+    );
   }
 }
 
@@ -119,25 +155,60 @@ class RemoteApiHealth {
     final client = _newClient();
     final owned = httpClientFactory == null;
     try {
-      final result = await pingRemoteModels(apiUrl: apiUrl, apiKey: apiKey, client: client);
+      final result = await pingRemoteModels(
+        apiUrl: apiUrl,
+        apiKey: apiKey,
+        client: client,
+      );
       if (gen != _pingGen) return;
-      _set(result.ok ? RemoteReachability.reachable : RemoteReachability.unreachable);
+      _set(
+        result.ok
+            ? RemoteReachability.reachable
+            : RemoteReachability.unreachable,
+      );
     } finally {
       if (owned) client.close();
     }
   }
 
-  Future<String> testConnection({required String liveUrl, required String liveKey, String? apiUrl, String? apiKey}) async {
+  Future<String> testConnection({
+    required String liveUrl,
+    required String liveKey,
+    String? apiUrl,
+    String? apiKey,
+  }) async {
+    return (await testConnectionResult(
+      liveUrl: liveUrl,
+      liveKey: liveKey,
+      apiUrl: apiUrl,
+      apiKey: apiKey,
+    )).message;
+  }
+
+  Future<RemotePingResult> testConnectionResult({
+    required String liveUrl,
+    required String liveKey,
+    String? apiUrl,
+    String? apiKey,
+  }) async {
     final url = apiUrl ?? liveUrl;
     final key = apiKey ?? liveKey;
     final client = _newClient();
     final owned = httpClientFactory == null;
     try {
-      final result = await pingRemoteModels(apiUrl: url, apiKey: key, client: client);
+      final result = await pingRemoteModels(
+        apiUrl: url,
+        apiKey: key,
+        client: client,
+      );
       if (url == liveUrl && key == liveKey) {
-        _set(result.ok ? RemoteReachability.reachable : RemoteReachability.unreachable);
+        _set(
+          result.ok
+              ? RemoteReachability.reachable
+              : RemoteReachability.unreachable,
+        );
       }
-      return result.message;
+      return result;
     } finally {
       if (owned) client.close();
     }

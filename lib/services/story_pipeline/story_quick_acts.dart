@@ -36,7 +36,9 @@ class StoryQuickActs {
 
     try {
       if (project.scenes[actIndex] == null || project.scenes[actIndex]!.isEmpty) {
-        _ctx.setStatus('Act ${act.number}: Scenes', 'Generating scenes for "${act.title}"...');
+        _ctx.setLocalizedStatus('Act ${act.number}: Scenes', 'Generating scenes for "${act.title}"...', 'story.generating_act_scenes', {
+          'title': act.title,
+        });
         await _planning.scenes(project, actIndex);
         _ctx.running = true;
       }
@@ -49,21 +51,29 @@ class StoryQuickActs {
       for (int sceneIdx = 0; sceneIdx < scenes.length; sceneIdx++) {
         final sId = '$actIndex-$sceneIdx';
         if (project.beats[sId] == null || project.beats[sId]!.isEmpty) {
-          _ctx.setStatus('Act ${act.number}: Beats', 'Planning beats for scene ${sceneIdx + 1}/${scenes.length}...');
+          _ctx.setLocalizedStatus(
+            'Act ${act.number}: Beats',
+            'Planning beats for scene ${sceneIdx + 1}/${scenes.length}...',
+            'story.planning_scene_beats',
+            {'scene': sceneIdx + 1, 'totalScenes': scenes.length},
+          );
           await _planning.beats(project, actIndex, sceneIdx);
           _ctx.running = true; // same stage-finally reset as above
         }
       }
 
       for (int sceneIdx = 0; sceneIdx < scenes.length; sceneIdx++) {
-        _ctx.setStatus('Act ${act.number}: Writing', 'Writing scene ${sceneIdx + 1}/${scenes.length}...');
+        _ctx.setLocalizedStatus('Act ${act.number}: Writing', 'Writing scene ${sceneIdx + 1}/${scenes.length}...', 'story.writing_scene', {
+          'scene': sceneIdx + 1,
+          'totalScenes': scenes.length,
+        });
         await _writeSceneProseCombined(project, actIndex, sceneIdx);
       }
 
-      _ctx.setStatus('Act ${act.number} Complete', 'Ready for review');
+      _ctx.setLocalizedStatus('Act ${act.number} Complete', 'Ready for review', 'story.ready_for_review');
       await _ctx.repository.saveProject(project);
     } catch (e) {
-      _ctx.setStatus('Error', 'Act ${act.number} failed: $e');
+      _ctx.setLocalizedStatus('Error', 'Act ${act.number} failed: $e', 'story.act_failed', {'act': act.number});
       rethrow;
     } finally {
       _ctx.running = false;
@@ -73,12 +83,14 @@ class StoryQuickActs {
 
   Future<void> regenerateScene(StoryProject project, int actIndex, int sceneIndex) async {
     _ctx.running = true;
-    _ctx.setStatus('Rewriting', 'Regenerating scene ${sceneIndex + 1} prose...');
+    _ctx.setLocalizedStatus('Rewriting', 'Regenerating scene ${sceneIndex + 1} prose...', 'story.regenerating_scene', {
+      'scene': sceneIndex + 1,
+    });
     try {
       await _writeSceneProseCombined(project, actIndex, sceneIndex);
-      _ctx.setStatus('Complete', 'Scene rewrite finished!');
+      _ctx.setLocalizedStatus('Complete', 'Scene rewrite finished!', 'story.scene_rewrite_complete');
     } catch (e) {
-      _ctx.setStatus('Error', 'Scene rewrite failed: $e');
+      _ctx.setLocalizedStatus('Error', 'Scene rewrite failed: $e', 'story.scene_rewrite_failed');
       rethrow;
     } finally {
       _ctx.running = false;
@@ -164,7 +176,12 @@ class StoryQuickActs {
       final isFirstBeat = beatIdx == 0;
       final isOpeningBeat = isFirstScene && isFirstBeat;
 
-      _ctx.setStatus('Writing', 'Scene ${sceneIndex + 1}, Beat ${beatIdx + 1}/${beats.length}: ${beat.type}...');
+      _ctx.setLocalizedStatus(
+        'Writing',
+        'Scene ${sceneIndex + 1}, Beat ${beatIdx + 1}/${beats.length}: ${beat.type}...',
+        'story.writing_beat',
+        {'scene': sceneIndex + 1, 'beat': beatIdx + 1, 'totalBeats': beats.length, 'type': beat.type},
+      );
 
       String forwardHint = '';
       final isLastBeat = beatIdx == beats.length - 1;

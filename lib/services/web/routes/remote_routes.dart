@@ -20,6 +20,7 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/services/web/tunnels/tunnels.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
 
@@ -51,11 +52,10 @@ class WebRemoteRoutes {
     if (denied != null) return denied;
     final url = await _tunnels.tailscaleLogin();
     if (url == null) {
-      return JsonResponse.error(
-        502,
-        'Could not start Tailscale login. If Tailscale is already logged in, '
-        'just enable HTTPS below; otherwise open the Tailscale app and sign in.',
-      );
+      const message =
+          'Could not start Tailscale login. If Tailscale is already logged in, '
+          'just enable HTTPS below; otherwise open the Tailscale app and sign in.';
+      return JsonResponse.error(502, message, localized: LocalizedMessage('remote.tailscale_login_failed', message));
     }
     return JsonResponse.ok({'url': url});
   }
@@ -71,7 +71,14 @@ class WebRemoteRoutes {
             ? 'HTTPS certificates aren\'t enabled for your tailnet yet. Turn them '
                   'on once at ${TailscaleProvider.enableHttpsUrl}, then try again.'
             : 'Could not start Tailscale serve (is Tailscale running and signed in?).';
-        return JsonResponse.error(502, message);
+        return JsonResponse.error(
+          502,
+          message,
+          localized: LocalizedMessage(
+            result.outcome == TailscaleServeOutcome.httpsDisabled ? 'remote.tailscale_https_disabled' : 'remote.tailscale_start_failed',
+            message,
+          ),
+        );
       }
     } else {
       await _tunnels.disableTailscale();
@@ -93,7 +100,11 @@ class WebRemoteRoutes {
       final token = settings.webServerNgrokAuthToken;
       final url = await _tunnels.enableNgrok(authToken: token.isEmpty ? null : token);
       if (url == null) {
-        return JsonResponse.error(502, 'Could not start ngrok (check the authtoken and your plan limits)');
+        return JsonResponse.error(
+          502,
+          'Could not start ngrok (check the authtoken and your plan limits)',
+          localized: LocalizedMessage('remote.ngrok_start_failed', 'Could not start ngrok (check the authtoken and your plan limits)'),
+        );
       }
     } else {
       await _tunnels.disableNgrok();

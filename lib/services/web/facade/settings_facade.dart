@@ -17,11 +17,18 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:front_porch_ai/services/legacy_model_cleanup.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/web/facade/settings/settings.dart';
 
 class SettingsFacade {
-  SettingsFacade(this._storage, this._llm, {ChatService? chat, UpdateService? update}) : _chat = chat, _update = update;
+  SettingsFacade(
+    this._storage,
+    this._llm, {
+    ChatService? chat,
+    UpdateService? update,
+  }) : _chat = chat,
+       _update = update;
 
   final StorageService _storage;
   final LLMProvider _llm;
@@ -37,21 +44,37 @@ class SettingsFacade {
 
   String get currentWorkerRemoteApiUrl => _storage.workerRemoteApiUrl;
 
-  String get currentWorkerKoboldModelPath => _storage.workerKoboldModelPath ?? '';
+  String get currentWorkerKoboldModelPath =>
+      _storage.workerKoboldModelPath ?? '';
 
-  String get currentWorkerKoboldKcppsPath => _storage.workerKoboldKcppsPath ?? '';
+  String get currentWorkerKoboldKcppsPath =>
+      _storage.workerKoboldKcppsPath ?? '';
 
   late final SettingsReasoning _reasoning = SettingsReasoning(_storage, _llm);
-  late final SettingsSnapshot _snapshot = SettingsSnapshot(_storage, _llm, _reasoning, update: _update);
-  late final SettingsWriter _writer = SettingsWriter(_storage, _llm, _reasoning, update: _update);
+  late final SettingsSnapshot _snapshot = SettingsSnapshot(
+    _storage,
+    _llm,
+    _reasoning,
+    update: _update,
+  );
+  late final SettingsWriter _writer = SettingsWriter(
+    _storage,
+    _llm,
+    _reasoning,
+    update: _update,
+  );
 
   Future<void> ensureReasoningResolved() => _reasoning.ensureResolved();
 
   Map<String, dynamic> read() => _snapshot.build();
 
-  Future<List<String>> spellCheckLanguages() => DesktopSpellCheckService.availableLanguages();
+  Future<List<String>> spellCheckLanguages() =>
+      DesktopSpellCheckService.availableLanguages();
 
   String? refusal(Map<String, dynamic> body) => _writer.refusal(body);
+
+  LocalizedMessage? languageRefusal(Map<String, dynamic> body) =>
+      _writer.languageRefusal(body);
 
   Future<void> update(Map<String, dynamic> body) => _writer.update(body);
 

@@ -21,6 +21,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/database/database.dart' hide StoryProject;
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/story/story.dart';
 import 'package:front_porch_ai/services/story_pipeline/story_pipeline.dart';
 import 'package:front_porch_ai/services/story_stage_params.dart';
@@ -42,8 +43,12 @@ class StoryChatDistiller {
     _ctx.setStatus('Chat Distiller', 'Loading chat messages...');
 
     try {
-      final resolvedIds = await _history.resolveSessionCharacterIds(project.chatHistoryCharacterIds);
-      debugPrint('[StoryPipeline] Resolved ${project.chatHistoryCharacterIds} -> $resolvedIds');
+      final resolvedIds = await _history.resolveSessionCharacterIds(
+        project.chatHistoryCharacterIds,
+      );
+      debugPrint(
+        '[StoryPipeline] Resolved ${project.chatHistoryCharacterIds} -> $resolvedIds',
+      );
       final loaded = await _history.lines.load(project, resolvedIds);
       final lines = loaded.lines;
       final sessionIds = loaded.sessionIds;
@@ -67,14 +72,37 @@ class StoryChatDistiller {
       const chunkSize = 50;
       final chunks = <List<String>>[];
       for (int i = 0; i < lines.length; i += chunkSize) {
-        chunks.add([for (final l in lines.sublist(i, (i + chunkSize).clamp(0, lines.length))) l.text]);
+        chunks.add([
+          for (final l in lines.sublist(
+            i,
+            (i + chunkSize).clamp(0, lines.length),
+          ))
+            l.text,
+        ]);
       }
 
       final chunkTimelines = <String>[];
       for (int i = 0; i < chunks.length; i++) {
-        _ctx.setStatus('Chat Distiller', 'Distilling chunk ${i + 1}/${chunks.length} (${lines.length} messages total)...');
+        final message =
+            'Distilling chunk ${i + 1}/${chunks.length} (${lines.length} messages total)...';
+        _ctx.setStatus(
+          'Chat Distiller',
+          message,
+          localized: LocalizedMessage(
+            'story.distilling_chunk',
+            message,
+            args: {
+              'chunk': i + 1,
+              'totalChunks': chunks.length,
+              'totalMessages': lines.length,
+            },
+          ),
+        );
         final chunkText = chunks[i].join('\n');
-        final notes = memory.chunkNotes(i * chunkSize, i * chunkSize + chunks[i].length);
+        final notes = memory.chunkNotes(
+          i * chunkSize,
+          i * chunkSize + chunks[i].length,
+        );
 
         final prompt =
             '''You are a story analyst. Read the following conversation${loaded.isGroup ? '' : ' between a user and an AI character'} and extract a CHRONOLOGICAL TIMELINE of plot-significant events.
@@ -97,7 +125,13 @@ $chunkText
 
 Extract the timeline now. Output ONLY the timeline entries, nothing else.''';
 
-        final response = await _llm.callLLM(prompt, maxLength: 4096, stage: StoryStageParams.distill, project: project, label: 'Chat Distiller');
+        final response = await _llm.callLLM(
+          prompt,
+          maxLength: 4096,
+          stage: StoryStageParams.distill,
+          project: project,
+          label: 'Chat Distiller',
+        );
         final cleaned = StoryJson.stripThinkTags(response).trim();
         if (cleaned.isNotEmpty) {
           chunkTimelines.add(cleaned);
@@ -106,7 +140,10 @@ Extract the timeline now. Output ONLY the timeline entries, nothing else.''';
 
       String finalTimeline;
       if (chunkTimelines.length > 1) {
-        _ctx.setStatus('Chat Distiller', 'Merging ${chunkTimelines.length} timeline chunks...');
+        _ctx.setStatus(
+          'Chat Distiller',
+          'Merging ${chunkTimelines.length} timeline chunks...',
+        );
         final mergePrompt =
             '''You are a story analyst. Below are timeline chunks extracted from different parts of a long conversation. Merge them into a SINGLE CHRONOLOGICAL TIMELINE.
 
@@ -135,9 +172,16 @@ Output the merged, deduplicated, chronologically ordered timeline. Output ONLY t
       project.distilledTimeline = finalTimeline;
       await _ctx.repository.saveProject(project);
 
-      final eventCount = RegExp(r'\[EVENT \d+\]').allMatches(finalTimeline).length;
-      debugPrint('[StoryPipeline] Distilled ${lines.length} messages into $eventCount events');
-      _ctx.setStatus('Chat Distiller', 'Distilled $eventCount events from ${lines.length} messages!');
+      final eventCount = RegExp(
+        r'\[EVENT \d+\]',
+      ).allMatches(finalTimeline).length;
+      debugPrint(
+        '[StoryPipeline] Distilled ${lines.length} messages into $eventCount events',
+      );
+      _ctx.setStatus(
+        'Chat Distiller',
+        'Distilled $eventCount events from ${lines.length} messages!',
+      );
     } catch (e) {
       _ctx.setStatus('Chat Distiller', 'Error: $e');
       rethrow;
@@ -147,7 +191,11 @@ Output the merged, deduplicated, chronologically ordered timeline. Output ONLY t
     }
   }
 
-  Future<StoryChatMemory> _loadChatMemory(List<DistillLine> lines, List<String> sessionIds, String userName) async {
+  Future<StoryChatMemory> _loadChatMemory(
+    List<DistillLine> lines,
+    List<String> sessionIds,
+    String userName,
+  ) async {
     final cards = <JournalMemoryData>[];
     final rings = <GrowthRingData>[];
     final names = <String, String>{};
@@ -166,6 +214,12 @@ Output the merged, deduplicated, chronologically ordered timeline. Output ONLY t
       '[StoryPipeline] Chat memory: ${cards.length} journal cards, '
       '${rings.length} growth rings',
     );
-    return StoryChatMemory.place(lines: lines, cards: cards, rings: rings, names: names, userName: userName);
+    return StoryChatMemory.place(
+      lines: lines,
+      cards: cards,
+      rings: rings,
+      names: names,
+      userName: userName,
+    );
   }
 }

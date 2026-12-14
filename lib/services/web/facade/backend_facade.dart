@@ -19,6 +19,7 @@
 import 'dart:async';
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/capability/capability.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/utils/utils.dart';
@@ -86,13 +87,14 @@ class BackendFacade {
     return path.split(RegExp(r'[/\\]')).last;
   }
 
-  Future<String?> restart() async {
+  Future<LocalizedMessage?> restart() async {
     if (_llm.hasManagedProcess) {
       final problem = await koboldLaunchProblem(_storage);
-      if (problem != null) return problem;
+      if (problem != null) return LocalizedMessage('backend.restart_refused', problem);
     }
     await _llm.stopAllManagedProcesses();
-    return (await _llm.ensureManagedBackendIsRunning())?.refusal;
+    final refusal = (await _llm.ensureManagedBackendIsRunning())?.refusal;
+    return refusal == null ? null : LocalizedMessage('backend.restart_refused', refusal);
   }
 
   Future<void> stop() => _llm.stopAllManagedProcesses();
@@ -114,12 +116,12 @@ class BackendFacade {
         .toList();
   }
 
-  Future<bool> switchModel(String path, {void Function(String words)? onRefused}) async {
+  Future<bool> switchModel(String path, {void Function(LocalizedMessage message)? onRefused}) async {
     final known = _models.localModels.any((m) => m.path == path);
     if (!known) return false;
     await selectKoboldModel(_storage, path);
-    final refusal = _llm.koboldService.isProcessRunning ? (await _llm.reloadChatKobold())?.refusal : await restart();
-    if (refusal != null) onRefused?.call(refusal);
+    final refusal = _llm.koboldService.isProcessRunning ? (await _llm.reloadChatKobold())?.refusal : (await restart())?.text;
+    if (refusal != null) onRefused?.call(LocalizedMessage('backend.model_load_refused', refusal));
     return true;
   }
 
@@ -151,8 +153,11 @@ class BackendFacade {
 
   Future<Map<String, dynamic>> modelCard(String repoId) async => (await _models.fetchModelCard(repoId)).toJson();
 
-  Future<Map<String, dynamic>> modelFiles(String repoId) async =>
-      HfFilesView.toJson(await _models.listModelFiles(repoId), vramMb: _hardware?.hardwareInfo?.vramMb ?? 0, contextSize: _storage.backendSettings.contextSize);
+  Future<Map<String, dynamic>> modelFiles(String repoId) async => HfFilesView.toJson(
+    await _models.listModelFiles(repoId),
+    vramMb: _hardware?.hardwareInfo?.vramMb ?? 0,
+    contextSize: _storage.backendSettings.contextSize,
+  );
 
   Future<String?> queueDownload(String repoId, String filename) async {
     final quants = HfQuant.group(await _models.getModelFiles(repoId));
@@ -215,7 +220,11 @@ class BackendFacade {
     }
     final stored = _storage.backendSettings.remoteApiUrl;
     if (isLocalRemoteUrl(stored)) {
-      await ReasoningSupportResolver.instance.resolveLmStudio(apiUrl: stored, modelName: model, apiKey: apiKey ?? _storage.backendSettings.remoteApiKey);
+      await ReasoningSupportResolver.instance.resolveLmStudio(
+        apiUrl: stored,
+        modelName: model,
+        apiKey: apiKey ?? _storage.backendSettings.remoteApiKey,
+      );
       return {
         'efforts': reasoningEffortChipsFor(model),
         'mandatory': reasoningEffortIsMandatory(model),
@@ -230,17 +239,21 @@ class BackendFacade {
     return {'efforts': reasoningEffortChipsFor(model), 'mandatory': reasoningEffortIsMandatory(model)};
   }
 
-  Future<String> testRemoteConnection({String? apiUrl, String? apiKey}) async {
+  Future<RemotePingResult> testRemoteConnection({String? apiUrl, String? apiKey}) async {
     final c = _remoteCreds(apiUrl, apiKey);
     if (c == null) {
-      return 'Connection refused: URL is not a public http(s) address.';
+      return const RemotePingResult(
+        ok: false,
+        message: 'Connection refused: URL is not a public http(s) address.',
+        code: 'backend.url_refused',
+      );
     }
     final svc = OpenRouterService(apiUrl: c.url, apiKey: c.key);
-    final message = await svc.testConnection();
-    if (svc.reachability == RemoteReachability.reachable) {
+    final result = await svc.testConnectionResult();
+    if (result.ok) {
       _llm.openRouterService.noteReachable(apiUrl: c.url, apiKey: c.key);
     }
-    return message;
+    return result;
   }
 
   bool pauseDownload(String taskId) => _models.downloadManager.pauseDownload(taskId);

@@ -40,7 +40,8 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   final OpenRouterClients _clients = OpenRouterClients();
 
   http.Client Function()? get httpClientFactory => _health.httpClientFactory;
-  set httpClientFactory(http.Client Function()? factory) => _health.httpClientFactory = factory;
+  set httpClientFactory(http.Client Function()? factory) =>
+      _health.httpClientFactory = factory;
 
   @override
   String get apiUrl => _apiUrl;
@@ -53,9 +54,15 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   bool get _isLocalUrl => isLocalRemoteUrl(_apiUrl);
 
   bool _thinkingOffRejected(int status, GenerationParams params, String err) =>
-      openRouterThinkingOffRejected(modelName: modelName, status: status, params: params, err: err);
+      openRouterThinkingOffRejected(
+        modelName: modelName,
+        status: status,
+        params: params,
+        err: err,
+      );
 
-  bool get isConfigured => _modelName.isNotEmpty && (_apiKey.isNotEmpty || _isLocalUrl);
+  bool get isConfigured =>
+      _modelName.isNotEmpty && (_apiKey.isNotEmpty || _isLocalUrl);
 
   @override
   bool get isReady {
@@ -67,10 +74,13 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   @override
   String get backendName => 'Remote API';
 
-  OpenRouterService({String apiUrl = 'https://openrouter.ai/api/v1', String apiKey = '', String modelName = ''})
-    : _apiUrl = apiUrl,
-      _apiKey = apiKey,
-      _modelName = modelName {
+  OpenRouterService({
+    String apiUrl = 'https://openrouter.ai/api/v1',
+    String apiKey = '',
+    String modelName = '',
+  }) : _apiUrl = apiUrl,
+       _apiKey = apiKey,
+       _modelName = modelName {
     _health.onChanged = _emit;
   }
 
@@ -102,21 +112,51 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
     return changed;
   }
 
-  Future<void> refreshReachability() => _health.ping(apiUrl: _apiUrl, apiKey: _apiKey);
+  Future<void> refreshReachability() =>
+      _health.ping(apiUrl: _apiUrl, apiKey: _apiKey);
 
   void noteReachable({required String apiUrl, required String apiKey}) {
     if (apiUrl == _apiUrl && apiKey == _apiKey) _health.markReachable();
   }
 
-  Future<String> testConnection({String? apiUrl, String? apiKey}) => _health.testConnection(liveUrl: _apiUrl, liveKey: _apiKey, apiUrl: apiUrl, apiKey: apiKey);
+  Future<String> testConnection({String? apiUrl, String? apiKey}) =>
+      _health.testConnection(
+        liveUrl: _apiUrl,
+        liveKey: _apiKey,
+        apiUrl: apiUrl,
+        apiKey: apiKey,
+      );
 
-  Future<List<RemoteModelInfo>> fetchAvailableModels({String? apiUrl, String? apiKey}) =>
-      fetchOpenAiModelCatalog(url: apiUrl ?? _apiUrl, key: apiKey ?? _apiKey, clientFactory: httpClientFactory, onReachable: noteReachable);
+  Future<RemotePingResult> testConnectionResult({
+    String? apiUrl,
+    String? apiKey,
+  }) => _health.testConnectionResult(
+    liveUrl: _apiUrl,
+    liveKey: _apiKey,
+    apiUrl: apiUrl,
+    apiKey: apiKey,
+  );
 
-  Future<LlmToolResponse?> generateStructuredJson(GenerationParams params, List<Map<String, dynamic>> tools) => generateWithTools(params, tools);
+  Future<List<RemoteModelInfo>> fetchAvailableModels({
+    String? apiUrl,
+    String? apiKey,
+  }) => fetchOpenAiModelCatalog(
+    url: apiUrl ?? _apiUrl,
+    key: apiKey ?? _apiKey,
+    clientFactory: httpClientFactory,
+    onReachable: noteReachable,
+  );
+
+  Future<LlmToolResponse?> generateStructuredJson(
+    GenerationParams params,
+    List<Map<String, dynamic>> tools,
+  ) => generateWithTools(params, tools);
 
   @override
-  Future<LlmToolResponse?> generateWithTools(GenerationParams params, List<Map<String, dynamic>> tools) async {
+  Future<LlmToolResponse?> generateWithTools(
+    GenerationParams params,
+    List<Map<String, dynamic>> tools,
+  ) async {
     if (!isReady) return null;
     return sendOpenRouterToolCall(
       params: params,
@@ -133,10 +173,18 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   }
 
   @visibleForTesting
-  Map<String, dynamic> chatRequestPayload(GenerationParams params) => _chatPayload(params, stream: true);
+  Map<String, dynamic> chatRequestPayload(GenerationParams params) =>
+      _chatPayload(params, stream: true);
 
-  Map<String, dynamic> _chatPayload(GenerationParams params, {required bool stream}) =>
-      openRouterChatPayload(params, apiUrl: _apiUrl, modelName: _modelName, stream: stream);
+  Map<String, dynamic> _chatPayload(
+    GenerationParams params, {
+    required bool stream,
+  }) => openRouterChatPayload(
+    params,
+    apiUrl: _apiUrl,
+    modelName: _modelName,
+    stream: stream,
+  );
 
   Map<String, String> get _chatHeaders => {
     'Content-Type': 'application/json',
@@ -148,9 +196,14 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   Map<String, String> get chatRequestHeaders => _chatHeaders;
 
   @override
-  Stream<String> generateStream(GenerationParams params, {int payloadRetries = 0}) async* {
+  Stream<String> generateStream(
+    GenerationParams params, {
+    int payloadRetries = 0,
+  }) async* {
     if (!isReady) {
-      throw Exception('Remote API not configured. Please set API key and model.');
+      throw Exception(
+        'Remote API not configured. Please set API key and model.',
+      );
     }
 
     if (isRememberedCompletionsOnlyModel(_modelName)) {
@@ -158,14 +211,20 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       return;
     }
 
-    final request = http.Request('POST', Uri.parse('$_apiUrl/chat/completions'));
+    final request = http.Request(
+      'POST',
+      Uri.parse('$_apiUrl/chat/completions'),
+    );
     request.headers.addAll(_chatHeaders);
     request.body = jsonEncode(_chatPayload(params, stream: true));
 
     final client = httpClientFactory?.call() ?? http.Client();
     final owned = httpClientFactory == null;
     _clients.add(client, params);
-    final wrapper = ReasoningIngest(wrap: params.reasoningEnabled, salvage: params.salvageReasoning);
+    final wrapper = ReasoningIngest(
+      wrap: params.reasoningEnabled,
+      salvage: params.salvageReasoning,
+    );
 
     try {
       final response = await client.send(request);
@@ -173,7 +232,8 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       if (response.statusCode != 200) {
         final body = await response.stream.bytesToString();
         final errorMsg = openRouterApiErrorMessage(body, response.statusCode);
-        if (payloadRetries < 1 && _thinkingOffRejected(response.statusCode, params, errorMsg)) {
+        if (payloadRetries < 1 &&
+            _thinkingOffRejected(response.statusCode, params, errorMsg)) {
           rememberMandatoryReasoning(modelName);
           debugPrint(
             '[RemoteAPI] $modelName cannot disable reasoning â€” retrying with '
@@ -182,7 +242,12 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
           yield* generateStream(params, payloadRetries: payloadRetries + 1);
           return;
         }
-        if (payloadRetries < 1 && learnReasoningEffortFromError(model: modelName, errorMessage: errorMsg, body: body)) {
+        if (payloadRetries < 1 &&
+            learnReasoningEffortFromError(
+              model: modelName,
+              errorMessage: errorMsg,
+              body: body,
+            )) {
           debugPrint(
             '[RemoteAPI] $modelName rejected reasoning.effort '
             '"${params.reasoningEffort}" â€” retrying with '
@@ -253,7 +318,9 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
           }
           if (!line.startsWith('data:')) continue;
 
-          final data = line.startsWith('data: ') ? line.substring(6) : line.substring(5);
+          final data = line.startsWith('data: ')
+              ? line.substring(6)
+              : line.substring(5);
           try {
             final json = jsonDecode(data);
             for (final out in ingestChoice(json['choices']?[0])) {
@@ -267,7 +334,9 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
 
       final remaining = buffer.trim();
       if (remaining.isNotEmpty && remaining.startsWith('data:')) {
-        final data = remaining.startsWith('data: ') ? remaining.substring(6) : remaining.substring(5);
+        final data = remaining.startsWith('data: ')
+            ? remaining.substring(6)
+            : remaining.substring(5);
         if (data != '[DONE]') {
           try {
             final json = jsonDecode(data);
@@ -283,7 +352,10 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
       final tail = wrapper.finish();
       if (tail.isNotEmpty) yield tail;
 
-      final askedOff = askedToDisableThinking(reasoningEnabled: params.reasoningEnabled, reasoningMaxTokens: params.reasoningMaxTokens);
+      final askedOff = askedToDisableThinking(
+        reasoningEnabled: params.reasoningEnabled,
+        reasoningMaxTokens: params.reasoningMaxTokens,
+      );
       final silentStarve = isSilentMandatoryReasoningStarve(
         finishReasonLength: finishReasonLength,
         emittedContent: emittedContent,
@@ -316,14 +388,25 @@ class OpenRouterService extends LLMService implements LlmApiEndpoint {
   }
 
   Stream<String> _generateCompletionsStream(GenerationParams params) async* {
-    final payload = openAiCompletionsPayload(params, modelName: _modelName, stream: true);
+    final payload = openAiCompletionsPayload(
+      params,
+      modelName: _modelName,
+      stream: true,
+    );
     final client = http.Client();
     _clients.add(client, params);
     try {
-      final response = await postOpenAiCompletions(apiUrl: _apiUrl, headers: _chatHeaders, payload: payload, client: client);
+      final response = await postOpenAiCompletions(
+        apiUrl: _apiUrl,
+        headers: _chatHeaders,
+        payload: payload,
+        client: client,
+      );
       if (response.statusCode != 200) {
         final body = await response.stream.bytesToString();
-        throw Exception('API error: ${openRouterApiErrorMessage(body, response.statusCode)}');
+        throw Exception(
+          'API error: ${openRouterApiErrorMessage(body, response.statusCode)}',
+        );
       }
       yield* parseCompletionsSse(response.stream);
     } finally {

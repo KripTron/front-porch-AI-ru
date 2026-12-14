@@ -5,13 +5,17 @@
 // in an HttpOnly cookie, so every request sends credentials; we never handle a
 // token in JS.
 
+import { metadataOf, normalizeMetadata, type MessageMetadata } from './localization';
+
 export class ApiError extends Error {
   status: number;
   payload: Record<string, unknown>;
+  i18n: MessageMetadata;
   constructor(status: number, message: string, payload: Record<string, unknown>) {
     super(message);
     this.status = status;
     this.payload = payload;
+    this.i18n = metadataOf(payload);
   }
 }
 
@@ -46,7 +50,7 @@ async function handle<T>(res: Response): Promise<T> {
   if (!res.ok) {
     throw parseApiErrorBody(text, res.status);
   }
-  return data as T;
+  return normalizeMetadata(data) as T;
 }
 
 const READ_TIMEOUT_MS = 30_000;

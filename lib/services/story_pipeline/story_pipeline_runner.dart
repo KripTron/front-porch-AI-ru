@@ -20,6 +20,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/story/story.dart';
 import 'package:front_porch_ai/services/story_pipeline/story_pipeline.dart';
 
@@ -59,6 +60,7 @@ class StoryPipelineRunner {
     if (!_ctx.isRunning || _ctx.stopRequested) return;
     _ctx.stopRequested = true;
     _ctx.statusMessage = 'Stopping…';
+    _ctx.localizedStatus = LocalizedMessage('story.stopping', _ctx.statusMessage);
     _ctx.llmService.abortGeneration();
     _ctx.lanes?.worker()?.abortGeneration();
     _ctx.notify();
@@ -72,6 +74,7 @@ class StoryPipelineRunner {
       if (_ctx.depth > 1) rethrow;
       _ctx.currentStep = 'Stopped';
       _ctx.statusMessage = 'Stopped. Everything written so far is saved.';
+      _ctx.localizedStatus = LocalizedMessage('story.stopped', _ctx.statusMessage);
     } finally {
       _ctx.depth--;
       if (_ctx.depth == 0) {
@@ -87,7 +90,8 @@ class StoryPipelineRunner {
 
   Future<void> runChatDistiller(StoryProject project) => guard(() => distiller.run(project));
 
-  Future<void> runStoryArchitect(StoryProject project) => guard(() => _studio(project) ? bible.bible(project) : quickPlanning.architect(project));
+  Future<void> runStoryArchitect(StoryProject project) =>
+      guard(() => _studio(project) ? bible.bible(project) : quickPlanning.architect(project));
 
   Future<void> runActStructurer(StoryProject project) => guard(() async {
     if (!_studio(project)) return quickPlanning.acts(project);
@@ -108,8 +112,9 @@ class StoryPipelineRunner {
       guard(() => _studio(project) ? structure.beats(project, actIndex, sceneIndex) : quickPlanning.beats(project, actIndex, sceneIndex));
 
   Future<void> runDraftAndEdit(StoryProject project, int actIndex, int sceneIndex, int beatIndex) => guard(
-    () =>
-        _studio(project) ? studioProse.writeBeat(project, actIndex, sceneIndex, beatIndex) : quickProse.draftAndEdit(project, actIndex, sceneIndex, beatIndex),
+    () => _studio(project)
+        ? studioProse.writeBeat(project, actIndex, sceneIndex, beatIndex)
+        : quickProse.draftAndEdit(project, actIndex, sceneIndex, beatIndex),
   );
 
   Future<void> rewriteBeat(StoryProject project, int actIndex, int sceneIndex, int beatIndex, {String directive = ''}) => guard(() async {
@@ -121,8 +126,10 @@ class StoryPipelineRunner {
     }
   });
 
-  Future<void> autoWriteScene(StoryProject project, int actIndex, int sceneIndex) =>
-      guard(() => _studio(project) ? studioProse.writeScene(project, actIndex, sceneIndex) : quickProse.autoWriteScene(project, actIndex, sceneIndex));
+  Future<void> autoWriteScene(StoryProject project, int actIndex, int sceneIndex) => guard(
+    () =>
+        _studio(project) ? studioProse.writeScene(project, actIndex, sceneIndex) : quickProse.autoWriteScene(project, actIndex, sceneIndex),
+  );
 
   Future<void> generateFullAct(StoryProject project, int actIndex) =>
       guard(() => _studio(project) ? structure.fullAct(project, actIndex) : quickActs.fullAct(project, actIndex));
@@ -132,14 +139,14 @@ class StoryPipelineRunner {
       return quickActs.regenerateScene(project, actIndex, sceneIndex);
     }
     _ctx.running = true;
-    _ctx.setStatus('Rewriting', 'Rewriting scene ${sceneIndex + 1}…');
+    _ctx.setLocalizedStatus('Rewriting', 'Rewriting scene ${sceneIndex + 1}…', 'story.rewriting_scene', {'scene': sceneIndex + 1});
     try {
       StoryStructure.clearSceneProse(project, actIndex, sceneIndex);
       await _ctx.repository.saveProject(project);
       await studioProse.writeScene(project, actIndex, sceneIndex);
-      _ctx.setStatus('Complete', 'Scene rewrite finished!');
+      _ctx.setLocalizedStatus('Complete', 'Scene rewrite finished!', 'story.scene_rewrite_complete');
     } catch (e) {
-      _ctx.setStatus('Error', 'Scene rewrite failed: $e');
+      _ctx.setLocalizedStatus('Error', 'Scene rewrite failed: $e', 'story.scene_rewrite_failed');
       rethrow;
     } finally {
       _ctx.running = false;
@@ -186,19 +193,26 @@ class StoryPipelineRunner {
         next = _nextUnfinished(project);
       }
       if (next == null) {
-        _ctx.setStatus('Complete', 'The whole story is written.');
+        _ctx.setLocalizedStatus('Complete', 'The whole story is written.', 'story.written');
         return;
       }
       final key = StoryProjectShape.sceneKey(next.act, next.index);
       if (project.beats[key]?.isEmpty ?? true) {
         await (_studio(project) ? structure.beats(project, next.act, next.index) : quickPlanning.beats(project, next.act, next.index));
       }
-      await (_studio(project) ? studioProse.writeScene(project, next.act, next.index) : quickProse.autoWriteScene(project, next.act, next.index));
+      await (_studio(project)
+          ? studioProse.writeScene(project, next.act, next.index)
+          : quickProse.autoWriteScene(project, next.act, next.index));
       if (_studio(project)) {
         await memory.sequenceSummary(project, next.scene.sequence);
       }
       wrote = true;
-      _ctx.setStatus('Scene ${project.sceneLabel(next.act, next.index)}', '"${next.scene.title}" is written.');
+      _ctx.setLocalizedStatus(
+        'Scene ${project.sceneLabel(next.act, next.index)}',
+        '"${next.scene.title}" is written.',
+        'story.scene_written',
+        {'title': next.scene.title},
+      );
     });
     return wrote;
   }
@@ -227,9 +241,9 @@ class StoryPipelineRunner {
         if (_ctx.stopRequested) break;
       }
 
-      _ctx.setStatus('Complete', 'Story generation finished!');
+      _ctx.setLocalizedStatus('Complete', 'Story generation finished!', 'story.generation_complete');
     } catch (e) {
-      _ctx.setStatus('Error', 'Pipeline failed: $e');
+      _ctx.setLocalizedStatus('Error', 'Pipeline failed: $e', 'story.generation_failed');
       rethrow;
     }
   }

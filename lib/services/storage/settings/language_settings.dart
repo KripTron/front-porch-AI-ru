@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import 'package:flutter/foundation.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'settings_base.dart';
 
@@ -22,8 +23,15 @@ class LanguageSettings with SettingsBase {
     'speechRecognitionLanguage': speechRecognitionLanguage,
   };
 
-  static String? validateUpdate(Object? value) {
-    if (value is! Map) return 'languageSettings must be an object';
+  static String? validateUpdate(Object? value) => validateMessage(value)?.text;
+
+  static LocalizedMessage? validateMessage(Object? value) {
+    if (value is! Map) {
+      return LocalizedMessage(
+        'settings.language_object_required',
+        'languageSettings must be an object',
+      );
+    }
     const allowed = {
       'interfaceLanguage': {'en', 'ru'},
       'generatedContentLanguage': {'en', 'ru'},
@@ -34,7 +42,10 @@ class LanguageSettings with SettingsBase {
       if (options == null ||
           entry.value is! String ||
           !options.contains(entry.value)) {
-        return 'Invalid languageSettings field: ${entry.key}';
+        return LocalizedMessage(
+          'settings.invalid_language_field',
+          'Invalid languageSettings field: ${entry.key}',
+        );
       }
     }
     return null;

@@ -20,6 +20,7 @@ import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/chat/doors/cast/cast_door.dart';
 import 'package:front_porch_ai/services/chat/doors/session/session_store.dart';
 import 'package:front_porch_ai/services/llm_provider.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'send_spine.dart';
 
@@ -57,21 +58,23 @@ class SendGates {
     return command ? null : words;
   }
 
-  String? get busyReason {
+  String? get busyReason => busyMessage?.text;
+
+  LocalizedMessage? get busyMessage {
     if (_session.activeCharacter == null && _session.activeGroup == null) {
-      return 'No chat is open.';
+      return LocalizedMessage('chat.busy_no_chat', 'No chat is open.');
     }
     if (_isLoadingSession || _chatSwitches > 0) {
-      return 'The chat is still opening.';
+      return LocalizedMessage('chat.busy_opening', 'The chat is still opening.');
     }
-    if (isImporting) return 'A chat import is still running.';
+    if (isImporting) return LocalizedMessage('chat.busy_importing', 'A chat import is still running.');
     if (_entrancesInFlight || _sceneGuest.busy) {
-      return 'A character is still joining the scene.';
+      return LocalizedMessage('chat.busy_character_joining', 'A character is still joining the scene.');
     }
-    if (isPhotoTurnInFlight) return 'The last photo is still being read.';
-    if (_isGenerating) return 'A reply is still being written.';
-    if (_narrating) return 'The narrator is still setting the scene.';
-    if (skipAsked) return kSkipAskPending;
+    if (isPhotoTurnInFlight) return LocalizedMessage('chat.busy_reading_photo', 'The last photo is still being read.');
+    if (_isGenerating) return LocalizedMessage('chat.busy_generating', 'A reply is still being written.');
+    if (_narrating) return LocalizedMessage('chat.busy_narrating', 'The narrator is still setting the scene.');
+    if (skipAsked) return LocalizedMessage('chat.busy_skip_confirmation', kSkipAskPending);
     return null;
   }
 

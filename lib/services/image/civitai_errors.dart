@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Front Porch AI
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import 'package:front_porch_ai/services/localized_message.dart';
+
 enum CivitaiFailure {
   keyMissing,
   keyRefused,
@@ -33,6 +35,9 @@ class CivitaiDownloadException implements Exception {
 
   final String? folder;
 
+  LocalizedMessage localizedMessage([String? fallback]) =>
+      LocalizedMessage('civitai.$code', fallback ?? message);
+
   String get code => switch (kind) {
     CivitaiFailure.keyMissing => 'key_missing',
     CivitaiFailure.keyRefused => 'key_refused',
@@ -57,30 +62,42 @@ class CivitaiDownloadException implements Exception {
   };
 
   String get message => switch (kind) {
-    CivitaiFailure.keyMissing => 'Paste an API key. CivitAI will not send the file without one.',
-    CivitaiFailure.keyRefused => 'CivitAI refused the API key. Paste a valid key and try again.',
-    CivitaiFailure.locked => 'CivitAI will not send this file. It may need an account with access.',
+    CivitaiFailure.keyMissing =>
+      'Paste an API key. CivitAI will not send the file without one.',
+    CivitaiFailure.keyRefused =>
+      'CivitAI refused the API key. Paste a valid key and try again.',
+    CivitaiFailure.locked =>
+      'CivitAI will not send this file. It may need an account with access.',
     CivitaiFailure.notFound => 'CivitAI no longer has this file.',
-    CivitaiFailure.stalled => 'The download stalled and was stopped. Try again.',
-    CivitaiFailure.short => 'The download ended before the whole file arrived. Try again.',
-    CivitaiFailure.sizeMismatch => 'The file CivitAI sent is not the size it listed, so it was discarded.',
+    CivitaiFailure.stalled =>
+      'The download stalled and was stopped. Try again.',
+    CivitaiFailure.short =>
+      'The download ended before the whole file arrived. Try again.',
+    CivitaiFailure.sizeMismatch =>
+      'The file CivitAI sent is not the size it listed, so it was discarded.',
     CivitaiFailure.tooLarge => 'This file is larger than the download limit.',
-    CivitaiFailure.diskFull => 'There is not enough free disk space for this file.',
-    CivitaiFailure.hashMismatch => "The file did not match CivitAI's checksum, so it was deleted.",
+    CivitaiFailure.diskFull =>
+      'There is not enough free disk space for this file.',
+    CivitaiFailure.hashMismatch =>
+      "The file did not match CivitAI's checksum, so it was deleted.",
     CivitaiFailure.exists => 'That file is already in your models folder.',
     CivitaiFailure.nameTaken =>
       'A different file with that name is already in your models folder. '
           'Rename or remove it, then download again.',
     CivitaiFailure.busy => 'That file is already downloading.',
-    CivitaiFailure.tooMany => 'Too many downloads are running. Wait for one to finish.',
+    CivitaiFailure.tooMany =>
+      'Too many downloads are running. Wait for one to finish.',
     CivitaiFailure.cancelled => 'Download cancelled.',
-    CivitaiFailure.redirect => 'CivitAI sent the download somewhere it is not allowed to go.',
-    CivitaiFailure.unsafe => detail.isEmpty ? "That file can't be saved." : detail,
+    CivitaiFailure.redirect =>
+      'CivitAI sent the download somewhere it is not allowed to go.',
+    CivitaiFailure.unsafe =>
+      detail.isEmpty ? "That file can't be saved." : detail,
     CivitaiFailure.adultBlocked =>
       'This model is rated adult. Turn on adult models in Settings to '
           'download it.',
     CivitaiFailure.network => 'Could not reach CivitAI.',
-    CivitaiFailure.http => detail.isEmpty ? 'CivitAI could not send the file.' : detail,
+    CivitaiFailure.http =>
+      detail.isEmpty ? 'CivitAI could not send the file.' : detail,
   };
 
   @override

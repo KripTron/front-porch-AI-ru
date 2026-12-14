@@ -19,6 +19,7 @@
 import 'dart:convert';
 
 import 'package:shelf/shelf.dart' as shelf;
+import 'package:front_porch_ai/services/localized_message.dart';
 
 class JsonResponse {
   const JsonResponse._();
@@ -29,19 +30,34 @@ class JsonResponse {
     return shelf.Response.ok(jsonEncode(data), headers: _merge(extraHeaders));
   }
 
-  static shelf.Response error(int status, String message, {Map<String, Object?> extra = const {}, Map<String, String>? extraHeaders}) {
-    return shelf.Response(status, body: jsonEncode({'error': message, ...extra}), headers: _merge(extraHeaders));
+  static shelf.Response error(
+    int status,
+    String message, {
+    Map<String, Object?> extra = const {},
+    Map<String, String>? extraHeaders,
+    LocalizedMessage? localized,
+  }) {
+    return shelf.Response(
+      status,
+      body: jsonEncode({
+        'error': message,
+        ...extra,
+        if (localized != null) 'i18n': {if (extra['i18n'] is Map) ...(extra['i18n'] as Map), ...localized.forField('error')},
+      }),
+      headers: _merge(extraHeaders),
+    );
   }
 
   static shelf.Response unauthorized(String message) => error(401, message);
   static shelf.Response forbidden(String message) => error(403, message);
   static shelf.Response badRequest(String message) => error(400, message);
-  static shelf.Response tooManyRequests(String message, {int? retryAfterSeconds}) {
+  static shelf.Response tooManyRequests(String message, {int? retryAfterSeconds, LocalizedMessage? localized}) {
     return error(
       429,
       message,
       extra: retryAfterSeconds != null ? {'retryAfter': retryAfterSeconds} : const {},
       extraHeaders: retryAfterSeconds != null ? {'Retry-After': '$retryAfterSeconds'} : null,
+      localized: localized,
     );
   }
 

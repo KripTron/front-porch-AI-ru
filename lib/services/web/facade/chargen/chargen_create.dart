@@ -105,7 +105,11 @@ class ChargenCreate {
     String? reported;
     try {
       final i = chargenInputsFromFields(name, fields);
-      final gen = CharacterGenService(svc);
+      final gen = CharacterGenService(
+        svc,
+        onLocalizedStatus: (message) =>
+            _hub?.broadcast({'event': 'chargen_status', 'data': message.text, 'i18n': message.forField('data')}),
+      );
       final card = await gen.generateCharacter(
         name: i.name,
         concept: i.concept,
@@ -138,7 +142,7 @@ class ChargenCreate {
       );
       await saveGenerated(card, gen, i, fields, mode: fields['mode']?.toString() ?? '', failure: reported);
     } catch (e) {
-      _hub?.broadcast(chargenErrorEvent('$e'));
+      _hub?.broadcast(chargenErrorEvent('$e', 'creator.generation_failed'));
     } finally {
       creating = false;
     }
@@ -154,10 +158,18 @@ class ChargenCreate {
     Future<void> Function()? beforeDone,
   }) async {
     if (card == null) {
-      _hub?.broadcast(chargenErrorEvent(chargenFailure(gen, failure, 'generation produced no card')));
+      _hub?.broadcast(chargenErrorEvent(chargenFailure(gen, failure, 'generation produced no card'), 'creator.card_generation_failed'));
       return null;
     }
-    stampCreatorInputs(card, inputs, mode, imagePrompt: gen.generatedImagePrompt, artStyle: inputs.artStyle, age: inputs.age, sex: inputs.sex);
+    stampCreatorInputs(
+      card,
+      inputs,
+      mode,
+      imagePrompt: gen.generatedImagePrompt,
+      artStyle: inputs.artStyle,
+      age: inputs.age,
+      sex: inputs.sex,
+    );
     stampOutfitSource(card);
     final realismOn = realismStartsOn?.call();
     if (realismOn != null) {
@@ -171,7 +183,7 @@ class ChargenCreate {
     final portrait = personaPortrait == null ? await renderPortrait(inputs.name, gen.generatedImagePrompt) : null;
     final saved = await _characters.persistNewCard(card, portraitBytes: portrait, portraitPath: personaPortrait);
     if (saved == null) {
-      _hub?.broadcast(chargenErrorEvent('failed to save the generated character'));
+      _hub?.broadcast(chargenErrorEvent('failed to save the generated character', 'creator.card_save_failed'));
       return null;
     }
     final id = saved['id']?.toString();

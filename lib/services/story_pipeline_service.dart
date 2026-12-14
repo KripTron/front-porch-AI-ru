@@ -19,6 +19,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/embedding_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/story/story.dart';
 import 'package:front_porch_ai/services/story_pipeline/story_pipeline.dart';
 import 'package:front_porch_ai/services/story_repository.dart';
@@ -27,10 +28,12 @@ import 'package:front_porch_ai/services/memory_service.dart';
 import 'package:front_porch_ai/database/database.dart' hide StoryProject;
 
 export 'package:front_porch_ai/services/story_pipeline/story_lanes.dart';
-export 'package:front_porch_ai/services/story_pipeline/story_studio_bible.dart' show StoryPipelineStudioBible;
+export 'package:front_porch_ai/services/story_pipeline/story_studio_bible.dart'
+    show StoryPipelineStudioBible;
 
 class StoryPipelineService extends ChangeNotifier {
-  final MemoryService _memoryService; // ignore: unused_field - Reserved for future story RAG / memory injection
+  final MemoryService
+  _memoryService; // ignore: unused_field - Reserved for future story RAG / memory injection
 
   final StoryStudioStore store;
   late final StoryPipelineContext _ctx;
@@ -40,6 +43,7 @@ class StoryPipelineService extends ChangeNotifier {
   bool get stopRequested => _ctx.stopRequested;
   String get currentStep => _ctx.currentStep;
   String get statusMessage => _ctx.statusMessage;
+  LocalizedMessage? get localizedStatus => _ctx.localizedStatus;
   String get streamingText => _ctx.streamingText;
   int get tokenCount => _ctx.tokenCount;
 
@@ -73,80 +77,159 @@ class StoryPipelineService extends ChangeNotifier {
     _ctx.db = db;
   }
 
-  Future<List<String>> getChatPreviewMessages(StoryProject project) => _run.history.previewMessages(project);
+  Future<List<String>> getChatPreviewMessages(StoryProject project) =>
+      _run.history.previewMessages(project);
 
   Future<List<StoryChatSourceRow>> chatSources() => _run.history.chatSources();
 
-  Future<List<StoryChatMember>> groupRoster(String groupId, {String? groupsDir}) => _run.history.groupRoster(groupId, groupsDir: groupsDir);
+  Future<List<StoryChatMember>> groupRoster(
+    String groupId, {
+    String? groupsDir,
+  }) => _run.history.groupRoster(groupId, groupsDir: groupsDir);
 
   Future<void> restoreLaneHosts() => _run.llm.restoreLaneHosts();
 
   StoryWorldBrief worldBriefFor(String placeId) => _ctx.briefFor(placeId);
 
-  Future<String?> chatSettingId(String sessionId) async => (await _ctx.db.getChatWorldAttachments(sessionId)).primaryId;
+  Future<String?> chatSettingId(String sessionId) async =>
+      (await _ctx.db.getChatWorldAttachments(sessionId)).primaryId;
 
-  Future<void> runChatDistiller(StoryProject project) => _run.runChatDistiller(project);
+  Future<void> runChatDistiller(StoryProject project) =>
+      _run.runChatDistiller(project);
 
-  Future<void> runStoryArchitect(StoryProject project) => _run.runStoryArchitect(project);
+  Future<void> runStoryArchitect(StoryProject project) =>
+      _run.runStoryArchitect(project);
 
-  Future<void> runActStructurer(StoryProject project) => _run.runActStructurer(project);
+  Future<void> runActStructurer(StoryProject project) =>
+      _run.runActStructurer(project);
 
-  Future<void> runSceneWeaver(StoryProject project, int actIndex) => _run.runSceneWeaver(project, actIndex);
+  Future<void> runSceneWeaver(StoryProject project, int actIndex) =>
+      _run.runSceneWeaver(project, actIndex);
 
-  Future<void> runBeatDirector(StoryProject project, int actIndex, int sceneIndex) => _run.runBeatDirector(project, actIndex, sceneIndex);
+  Future<void> runBeatDirector(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+  ) => _run.runBeatDirector(project, actIndex, sceneIndex);
 
-  Future<void> runDraftAndEdit(StoryProject project, int actIndex, int sceneIndex, int beatIndex) =>
-      _run.runDraftAndEdit(project, actIndex, sceneIndex, beatIndex);
+  Future<void> runDraftAndEdit(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+    int beatIndex,
+  ) => _run.runDraftAndEdit(project, actIndex, sceneIndex, beatIndex);
 
-  Future<void> rewriteBeat(StoryProject project, int actIndex, int sceneIndex, int beatIndex, {String directive = ''}) =>
-      _run.rewriteBeat(project, actIndex, sceneIndex, beatIndex, directive: directive);
+  Future<void> rewriteBeat(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+    int beatIndex, {
+    String directive = '',
+  }) => _run.rewriteBeat(
+    project,
+    actIndex,
+    sceneIndex,
+    beatIndex,
+    directive: directive,
+  );
 
-  Future<void> autoWriteScene(StoryProject project, int actIndex, int sceneIndex) => _run.autoWriteScene(project, actIndex, sceneIndex);
+  Future<void> autoWriteScene(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+  ) => _run.autoWriteScene(project, actIndex, sceneIndex);
 
-  Future<void> generateFullAct(StoryProject project, int actIndex) => _run.generateFullAct(project, actIndex);
+  Future<void> generateFullAct(StoryProject project, int actIndex) =>
+      _run.generateFullAct(project, actIndex);
 
-  Future<void> regenerateSceneProse(StoryProject project, int actIndex, int sceneIndex) => _run.regenerateSceneProse(project, actIndex, sceneIndex);
+  Future<void> regenerateSceneProse(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+  ) => _run.regenerateSceneProse(project, actIndex, sceneIndex);
 
   Future<void> runAutopilot(StoryProject project) => _run.runAutopilot(project);
 
-  Future<bool> writeNextScene(StoryProject project) => _run.writeNextScene(project);
+  Future<bool> writeNextScene(StoryProject project) =>
+      _run.writeNextScene(project);
 
   Future<void> runStoryArc(StoryProject project) => _run.runStoryArc(project);
 
-  Future<void> runCharacterInterview(StoryProject project, String name) => _run.runCharacterInterview(project, name);
+  Future<void> runCharacterInterview(StoryProject project, String name) =>
+      _run.runCharacterInterview(project, name);
 
-  Future<void> planSequenceScenes(StoryProject project, int number) => _run.planSequenceScenes(project, number);
+  Future<void> planSequenceScenes(StoryProject project, int number) =>
+      _run.planSequenceScenes(project, number);
 
-  Future<bool> runBeatValidator(StoryProject project, int actIndex, int sceneIndex, int beatIndex) =>
-      _run.quickProse.runBeatValidator(project, actIndex, sceneIndex, beatIndex);
+  Future<bool> runBeatValidator(
+    StoryProject project,
+    int actIndex,
+    int sceneIndex,
+    int beatIndex,
+  ) => _run.quickProse.runBeatValidator(
+    project,
+    actIndex,
+    sceneIndex,
+    beatIndex,
+  );
 
-  Future<void> undoContinuityFix(StoryProject project, int act, int index, int beat) => _run.studioProse.undoContinuityFix(project, act, index, beat);
+  Future<void> undoContinuityFix(
+    StoryProject project,
+    int act,
+    int index,
+    int beat,
+  ) => _run.studioProse.undoContinuityFix(project, act, index, beat);
 
-  Future<void> runDirectorPlan(StoryProject project, String directive, {required bool protectWrittenProse, String refinement = ''}) =>
-      _run.runDirectorPlan(project, directive, protectWrittenProse: protectWrittenProse, refinement: refinement);
+  Future<void> runDirectorPlan(
+    StoryProject project,
+    String directive, {
+    required bool protectWrittenProse,
+    String refinement = '',
+  }) => _run.runDirectorPlan(
+    project,
+    directive,
+    protectWrittenProse: protectWrittenProse,
+    refinement: refinement,
+  );
 
-  Future<void> applyDirectorPlan(StoryProject project) => _run.applyDirectorPlan(project);
+  Future<void> applyDirectorPlan(StoryProject project) =>
+      _run.applyDirectorPlan(project);
 
-  Future<void> setDirectorProtection(StoryProject project, bool protect) => _run.director.setProtection(project, protect);
+  Future<void> setDirectorProtection(StoryProject project, bool protect) =>
+      _run.director.setProtection(project, protect);
 
-  Future<void> setDirectorActionEnabled(StoryProject project, int index, bool enabled) => _run.director.setActionEnabled(project, index, enabled);
+  Future<void> setDirectorActionEnabled(
+    StoryProject project,
+    int index,
+    bool enabled,
+  ) => _run.director.setActionEnabled(project, index, enabled);
 
-  Future<void> discardDirectorPlan(StoryProject project) => _run.director.discard(project);
+  Future<void> discardDirectorPlan(StoryProject project) =>
+      _run.director.discard(project);
 
-  Future<bool> undoDirectorPlan(StoryProject project) => _run.director.undo(project);
+  Future<bool> undoDirectorPlan(StoryProject project) =>
+      _run.director.undo(project);
 
-  Future<int> addLoreDocument(StoryProject project, String name, String text) => _run.memory.addLoreDocument(project, name, text);
+  Future<int> addLoreDocument(StoryProject project, String name, String text) =>
+      _run.memory.addLoreDocument(project, name, text);
 
-  Future<List<LoreHit>> searchLore(StoryProject project, String query, {int? act, int? index}) =>
-      _run.memory.searchLore(project, query, act: act, index: index);
+  Future<List<LoreHit>> searchLore(
+    StoryProject project,
+    String query, {
+    int? act,
+    int? index,
+  }) => _run.memory.searchLore(project, query, act: act, index: index);
 
   bool get loreSearchIsSemantic => _run.memory.loreSearchIsSemantic;
 
-  static List<Map<String, String>> generateArchetypes({int count = 10}) => StoryArchetypes.generate(count: count);
+  static List<Map<String, String>> generateArchetypes({int count = 10}) =>
+      StoryArchetypes.generate(count: count);
 
-  static Map<String, dynamic>? parseJson(String raw) => StoryJson.parseJson(raw);
+  static Map<String, dynamic>? parseJson(String raw) =>
+      StoryJson.parseJson(raw);
 
   String exportAsText(StoryProject project) => StoryContext.exportText(project);
 
-  String exportAsMarkdown(StoryProject project) => StoryContext.exportMarkdown(project);
+  String exportAsMarkdown(StoryProject project) =>
+      StoryContext.exportMarkdown(project);
 }

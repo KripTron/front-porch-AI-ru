@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/reasoning_effort.dart';
 import 'package:front_porch_ai/services/world_from_wiki/world_craft_mechanics.dart';
 import 'package:front_porch_ai/services/world_from_wiki/world_from_wiki_budget.dart';
@@ -31,6 +32,7 @@ class WorldFromWikiEngine {
     WorldSource? source,
     required this.llm,
     this.onProgress,
+    this.onLocalizedProgress,
     this.contextTokens = kWorldWikiContextFloor,
     this.depth = kWorldWikiDepthDefault,
     this.moment = '',
@@ -48,6 +50,16 @@ class WorldFromWikiEngine {
 
   final LLMService llm;
   final void Function(String message)? onProgress;
+  final void Function(LocalizedMessage message)? onLocalizedProgress;
+
+  void _report(LocalizedMessage message) {
+    final localized = onLocalizedProgress;
+    if (localized != null) {
+      localized(message);
+    } else {
+      onProgress?.call(message.text);
+    }
+  }
 
   final int contextTokens;
 
@@ -60,7 +72,11 @@ class WorldFromWikiEngine {
   int? _writeConcurrency;
 
   int get writeConcurrency =>
-      _writeConcurrency ?? (llm is LlmApiEndpoint && !isLocalRemoteUrl((llm as LlmApiEndpoint).apiUrl) ? kWorldWriteConcurrencyRemote : 1);
+      _writeConcurrency ??
+      (llm is LlmApiEndpoint &&
+              !isLocalRemoteUrl((llm as LlmApiEndpoint).apiUrl)
+          ? kWorldWriteConcurrencyRemote
+          : 1);
   set writeConcurrency(int value) => _writeConcurrency = value;
 
   Duration callTimeout = kWorldToolCallTimeout;
@@ -86,8 +102,14 @@ class WorldFromWikiEngine {
     debugPrint('[World] abort');
   }
 
-  void bindSource() =>
-      source.bind(llm: llm, budget: budget, onProgress: onProgress, callTimeout: callTimeout, retryPause: retryPause, isAborted: () => _aborted);
+  void bindSource() => source.bind(
+    llm: llm,
+    budget: budget,
+    onProgress: onProgress,
+    callTimeout: callTimeout,
+    retryPause: retryPause,
+    isAborted: () => _aborted,
+  );
 
   String get sourceLabel => mode == null ? 'ARTICLES:' : 'SOURCE LINES:';
 
@@ -103,24 +125,57 @@ class WorldFromWikiEngine {
     return catalog;
   }
 
-  Future<WorldScoutResult> scout({required String worldName, required String premise}) async {
+  Future<WorldScoutResult> scout({
+    required String worldName,
+    required String premise,
+  }) async {
     _aborted = false;
-    onProgress?.call(worldProgressRummaging());
-    final catalog = await scan(seedQuery: [worldName.trim(), premise.trim()].where((s) => s.isNotEmpty).join(' '));
+    _report(LocalizedMessage('world_wiki.rummaging', worldProgressRummaging()));
+    final catalog = await scan(
+      seedQuery: [
+        worldName.trim(),
+        premise.trim(),
+      ].where((s) => s.isNotEmpty).join(' '),
+    );
     if (_aborted) {
       return WorldScoutResult(catalog: catalog, proposed: const []);
     }
-    onProgress?.call(worldProgressCatalog(catalog.titles.length, ranked: catalog.ranked));
-    final runner = WorldScoutRunner(llm: llm, budget: budget, depth: depth, moment: moment, onProgress: onProgress, isAborted: () => _aborted)
-      ..callTimeout = callTimeout
-      ..concurrency = writeConcurrency
-      ..retryPause = retryPause
-      ..mode = mode
-      ..cardTargetOverride = source.cardTarget(depth)
-      ..scoutRangeOverride = source.scoutRange(depth);
-    final scouted = await runner.run(titles: catalog.titles, tags: lastCatalogTags, worldName: worldName, premise: premise);
+    _report(
+      LocalizedMessage(
+        'world_wiki.catalog_found',
+        worldProgressCatalog(catalog.titles.length, ranked: catalog.ranked),
+        args: {'pages': catalog.titles.length, 'ranked': catalog.ranked},
+      ),
+    );
+    final runner =
+        WorldScoutRunner(
+            llm: llm,
+            budget: budget,
+            depth: depth,
+            moment: moment,
+            onProgress: onProgress,
+            isAborted: () => _aborted,
+          )
+          ..callTimeout = callTimeout
+          ..concurrency = writeConcurrency
+          ..retryPause = retryPause
+          ..mode = mode
+          ..cardTargetOverride = source.cardTarget(depth)
+          ..scoutRangeOverride = source.scoutRange(depth);
+    final scouted = await runner.run(
+      titles: catalog.titles,
+      tags: lastCatalogTags,
+      worldName: worldName,
+      premise: premise,
+    );
     final proposed = scouted.cards;
-    onProgress?.call(worldProgressShelfReady(proposed.length, scouted.places.length));
+    _report(
+      LocalizedMessage(
+        'world_wiki.shelf_ready',
+        worldProgressShelfReady(proposed.length, scouted.places.length),
+        args: {'cards': proposed.length, 'places': scouted.places.length},
+      ),
+    );
     debugPrint(
       '[World] scout titles=${catalog.titles.length} proposed=${proposed.length} '
       'places=${scouted.places.length} context=$contextTokens '
@@ -168,22 +223,53 @@ class WorldFromWikiEngine {
     final batches = planWorldWriteBatches(
       pending,
       budget: budget,
-      headerTokens: worldWikiEstimateTokens(writeHeader(worldName: worldName, premise: premise, extraLore: extraLore)),
+      headerTokens: worldWikiEstimateTokens(
+        writeHeader(
+          worldName: worldName,
+          premise: premise,
+          extraLore: extraLore,
+        ),
+      ),
       articleFor: articleForCard,
       onMiss: noteMiss,
       stop: () => _aborted,
     );
-    onProgress?.call(worldProgressReading(k));
+    _report(
+      LocalizedMessage(
+        'world_wiki.reading',
+        worldProgressReading(k),
+        args: {'cards': k},
+      ),
+    );
     final planned = await batches.toList();
-    final written = await forEachLimited(planned, writeConcurrency, (i, batch) async {
+    final written = await forEachLimited(planned, writeConcurrency, (
+      i,
+      batch,
+    ) async {
       if (_aborted) return const <WorldCraftDraft>[];
       done += batch.cards.length;
       debugPrint(
         '[World] write batch ${i + 1}/${planned.length} '
         'names=${batch.cards.map((c) => c.name).join(', ')}',
       );
-      onProgress?.call(worldProgressWriting(done - batch.cards.length + 1, done, k));
-      final generated = await writeBatch(cards: batch.cards, articles: batch.articles, worldName: worldName, premise: premise, extraLore: extraLore);
+      _report(
+        LocalizedMessage(
+          'world_wiki.writing',
+          worldProgressWriting(done - batch.cards.length + 1, done, k),
+          args: {
+            'firstCard': done - batch.cards.length + 1,
+            'lastCard': done,
+            'totalCards': k,
+          },
+        ),
+      );
+      final generated = await writeBatch(
+        cards: batch.cards,
+        articles: batch.articles,
+        worldName: worldName,
+        premise: premise,
+        extraLore: extraLore,
+      );
       return reviewBatch(
         cards: batch.cards,
         articles: batch.articles,
@@ -198,17 +284,29 @@ class WorldFromWikiEngine {
       drafts.addAll(r);
     }
     if (climateEnabled && !_aborted) {
-      final climate = await _writeClimate(worldName: worldName, premise: premise);
+      final climate = await _writeClimate(
+        worldName: worldName,
+        premise: premise,
+      );
       if (climate != null) {
         biome = climate.biome;
-        onProgress?.call(worldProgressWeatherDone('${climate.biome['displayName'] ?? ''}'));
+        onProgress?.call(
+          worldProgressWeatherDone('${climate.biome['displayName'] ?? ''}'),
+        );
         debugPrint(
           '[World] climate biome=${climate.biome['displayName']} '
           'lore=${climate.lore.length}',
         );
         for (final w in climate.lore) {
           if (!_written.add(w.name.toLowerCase())) continue;
-          drafts.add(WorldCraftDraft(name: w.name, keys: w.keys, content: w.content, role: WorldCraftRole.hub));
+          drafts.add(
+            WorldCraftDraft(
+              name: w.name,
+              keys: w.keys,
+              content: w.content,
+              role: WorldCraftRole.hub,
+            ),
+          );
         }
       }
     }
@@ -216,7 +314,11 @@ class WorldFromWikiEngine {
       entries.clear();
       return List<LorebookEntry>.unmodifiable(entries);
     }
-    entries.addAll(applyWorldCraftMechanics(polishWorldDrafts(drafts, allNames: pending.map((c) => c.name))));
+    entries.addAll(
+      applyWorldCraftMechanics(
+        polishWorldDrafts(drafts, allNames: pending.map((c) => c.name)),
+      ),
+    );
     return List<LorebookEntry>.unmodifiable(entries);
   }
 
@@ -237,7 +339,9 @@ class WorldFromWikiEngine {
     required String extraLore,
     bool split = true,
   }) async {
-    final buf = StringBuffer(writeHeader(worldName: worldName, premise: premise, extraLore: extraLore));
+    final buf = StringBuffer(
+      writeHeader(worldName: worldName, premise: premise, extraLore: extraLore),
+    );
     for (var i = 0; i < cards.length; i++) {
       final card = cards[i];
       final aliases = card.keys.isEmpty ? card.name : card.keys.join(', ');
@@ -283,7 +387,9 @@ class WorldFromWikiEngine {
     );
     if (resp != null) return parseWorldLoreBatchCalls(resp.calls);
     if (!split || cards.length < 2) {
-      debugPrint('[World] write batch miss for ${cards.map((c) => c.name).join(', ')}');
+      debugPrint(
+        '[World] write batch miss for ${cards.map((c) => c.name).join(', ')}',
+      );
       return const [];
     }
     final mid = (cards.length + 1) ~/ 2;
@@ -311,16 +417,25 @@ class WorldFromWikiEngine {
     ];
   }
 
-  Future<WorldClimateWrite?> _writeClimate({required String worldName, required String premise}) async {
+  Future<WorldClimateWrite?> _writeClimate({
+    required String worldName,
+    required String premise,
+  }) async {
     onProgress?.call(worldProgressClimate());
     bindSource();
-    final titles = await source.climateTitles(allowGuess: mode?.guessesClimate ?? false);
+    final titles = await source.climateTitles(
+      allowGuess: mode?.guessesClimate ?? false,
+    );
     if (titles.isEmpty) {
       debugPrint('[World] climate miss no titles');
       if (mode != null) onProgress?.call(worldProgressNoWeather());
       return null;
     }
-    final article = budget.clipForReply(await joinSources(titles), want: kWorldClimateReplyWant, fixedTokens: 512);
+    final article = budget.clipForReply(
+      await joinSources(titles),
+      want: kWorldClimateReplyWant,
+      fixedTokens: 512,
+    );
     if (article.isEmpty) return null;
     final prompt =
         'World: ${worldName.trim().isEmpty ? 'Untitled' : worldName.trim()}\n'

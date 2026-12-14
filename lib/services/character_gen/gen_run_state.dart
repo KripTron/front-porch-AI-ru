@@ -4,11 +4,23 @@
 import 'package:front_porch_ai/services/chargen/chargen.dart';
 import 'package:front_porch_ai/services/character_gen/greeting_recipe.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 class GenRunState {
-  GenRunState(this.llm, {Duration Function(int attempt)? retryDelay}) : retryDelay = retryDelay ?? defaultRetryDelay;
+  GenRunState(this.llm, {Duration Function(int attempt)? retryDelay, this.onLocalizedStatus})
+    : retryDelay = retryDelay ?? defaultRetryDelay;
 
   final LLMService llm;
+  final void Function(LocalizedMessage)? onLocalizedStatus;
+
+  void reportStatus(void Function(String)? legacy, String code, String text, [Map<String, Object> args = const {}]) {
+    final listener = onLocalizedStatus;
+    if (listener == null) {
+      legacy?.call(text);
+    } else {
+      listener(LocalizedMessage(code, text, args: args));
+    }
+  }
 
   final Duration Function(int attempt) retryDelay;
 

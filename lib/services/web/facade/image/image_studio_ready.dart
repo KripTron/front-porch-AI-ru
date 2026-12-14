@@ -32,10 +32,19 @@ class ImageStudioReady {
 
   final ComfyUrlFinder? Function() _comfyFinder;
 
-  void setExistingLoaderSupport({required String comfyUrl, required bool confirmed}) {
+  void setExistingLoaderSupport({
+    required String comfyUrl,
+    required bool confirmed,
+  }) {
     final settings = _storage.imageGenSettings;
-    if (settings.imageGenBackend != 'comfyui' || comfyUrl != settings.comfyUiUrl) {
-      throw const DeskRefused('stale_server', 'The ComfyUI address changed. Check again.');
+    if (settings.imageGenBackend != 'comfyui' ||
+        comfyUrl != settings.comfyUiUrl) {
+      throw const DeskRefused(
+        'stale_server',
+        'The ComfyUI address changed. Check again.',
+        400,
+        'image.stale_server',
+      );
     }
     City96Gate.instance.setExistingSupport(comfyUrl, confirmed: confirmed);
     settings.notify();
@@ -44,7 +53,13 @@ class ImageStudioReady {
   Future<Map<String, dynamic>> localCatalog({String model = ''}) async {
     final settings = _storage.imageGenSettings;
     if (settings.imageGenBackend != 'drawthings') {
-      return {'models': const <String>[], 'loras': const <String>[], 'loraFacts': const <Map<String, Object>>[], 'diffusionCount': 0, 'loraCount': 0};
+      return {
+        'models': const <String>[],
+        'loras': const <String>[],
+        'loraFacts': const <Map<String, Object>>[],
+        'diffusionCount': 0,
+        'loraCount': 0,
+      };
     }
     final url = '${settings.drawThingsGrpcHost}:${settings.drawThingsGrpcPort}';
     final models = await _image.fetchDrawThingsModels(url);
@@ -52,7 +67,13 @@ class ImageStudioReady {
     final wanted = model.trim();
     final shown = wanted.isEmpty
         ? loras
-        : drawThingsLorasForModel(loras, modelVersion: drawThingsVersionForModel(wanted, await _image.fetchDrawThingsModelVersions(url)));
+        : drawThingsLorasForModel(
+            loras,
+            modelVersion: drawThingsVersionForModel(
+              wanted,
+              await _image.fetchDrawThingsModelVersions(url),
+            ),
+          );
     return {
       'models': models,
       'loras': [for (final row in shown) row.name],
@@ -65,12 +86,20 @@ class ImageStudioReady {
   Future<Map<String, dynamic>> studioReady({required bool edit}) async {
     final settings = _storage.imageGenSettings;
     final backend = settings.imageGenBackend;
-    final redial = backend == 'comfyui' ? await redialComfy(settings, finder: _comfyFinder()) : null;
-    final comfy = backend == 'comfyui' ? ComfyUiService(baseUrl: settings.comfyUiUrl) : null;
+    final redial = backend == 'comfyui'
+        ? await redialComfy(settings, finder: _comfyFinder())
+        : null;
+    final comfy = backend == 'comfyui'
+        ? ComfyUiService(baseUrl: settings.comfyUiUrl)
+        : null;
     final primary = studioPrimaryFor(settings, edit: edit);
     final loras = await deskLoraChecks(settings: settings, comfy: comfy);
     final family = ImageModelFamily.detectFromName(primary);
-    final override = settings.prefs?.getString(settings.k('image_studio_lora_override_family')) ?? '';
+    final override =
+        settings.prefs?.getString(
+          settings.k('image_studio_lora_override_family'),
+        ) ??
+        '';
     final report = await checkStudioReady(
       settings: settings,
       edit: edit,
@@ -82,7 +111,11 @@ class ImageStudioReady {
     final up = backend == 'comfyui'
         ? info != null
         : backend == 'a1111' || backend == 'drawthings'
-        ? await _image.testLocalConnection(backend == 'a1111' ? settings.localImageGenUrl : settings.drawThingsGrpcHost)
+        ? await _image.testLocalConnection(
+            backend == 'a1111'
+                ? settings.localImageGenUrl
+                : settings.drawThingsGrpcHost,
+          )
         : false;
     var diffusionCount = 0;
     var loraCount = 0;
@@ -109,7 +142,11 @@ class ImageStudioReady {
       'kind': ready.kind.name,
       if (ready.message != null) 'message': ready.message,
       if (ready.missingClass != null) 'missingClass': ready.missingClass,
-      'line': studioNotReadyLine(readiness: ready, backendName: studioBackendName(backend), primaryFile: primary),
+      'line': studioNotReadyLine(
+        readiness: ready,
+        backendName: studioBackendName(backend),
+        primaryFile: primary,
+      ),
       'primary': primary,
       'blockedLora': deskLoraBlocker(primary, loras),
       'loraFamily': family.name,
@@ -122,21 +159,38 @@ class ImageStudioReady {
       'mode': edit ? 'edit' : 'create',
       'workflowId': report.workflowId,
       'canUpdateLoader': ready.canUpdateLoader,
-      'loaderSupportConfirmed': City96Gate.instance.hasExistingSupport(settings.comfyUiUrl),
+      'loaderSupportConfirmed': City96Gate.instance.hasExistingSupport(
+        settings.comfyUiUrl,
+      ),
       'slots': [
         for (final slot in ready.slots)
           {
             'token': slot.token,
             'label': slot.label,
-            'file': (edit ? settings.comfyEditModelChoices : settings.comfyCreateModelChoices)['${report.workflowId}/${slot.token}'] ?? '',
+            'file':
+                (edit
+                    ? settings.comfyEditModelChoices
+                    : settings
+                          .comfyCreateModelChoices)['${report.workflowId}/${slot.token}'] ??
+                '',
           },
       ],
-      'uploadedTitle': edit ? settings.comfyEditUploadedTitle : settings.comfyCreateUploadedTitle,
-      'uploadedNodes': workflowNodeCount(edit ? settings.comfyEditUploadedWorkflow : settings.comfyCreateUploadedWorkflow),
+      'uploadedTitle': edit
+          ? settings.comfyEditUploadedTitle
+          : settings.comfyCreateUploadedTitle,
+      'uploadedNodes': workflowNodeCount(
+        edit
+            ? settings.comfyEditUploadedWorkflow
+            : settings.comfyCreateUploadedWorkflow,
+      ),
     };
   }
 
-  Future<Map<String, Object?>> installedChoice({required String workflowId, required String file, required bool lora}) async {
+  Future<Map<String, Object?>> installedChoice({
+    required String workflowId,
+    required String file,
+    required bool lora,
+  }) async {
     final settings = _storage.imageGenSettings;
     final backend = settings.imageGenBackend;
     var checkpoints = const <String>[];
@@ -154,7 +208,9 @@ class ImageStudioReady {
         debugPrint('studio installed catalog failed: ${e.runtimeType}');
       }
     }
-    final slotFiles = [for (final slot in settings.imageGenLoraSlots) slot.file];
+    final slotFiles = [
+      for (final slot in settings.imageGenLoraSlots) slot.file,
+    ];
     final onDisk = await mergeCivitaiDisk(
       backend: backend,
       file: file,
@@ -180,7 +236,10 @@ class ImageStudioReady {
     if (choice.accept && choice.kind == 'lora') {
       json['loras'] = [
         for (var i = 0; i < settings.imageGenLoraSlots.length; i++)
-          {'file': i == choice.slot ? file : slotFiles[i], 'weight': settings.imageGenLoraSlots[i].weight},
+          {
+            'file': i == choice.slot ? file : slotFiles[i],
+            'weight': settings.imageGenLoraSlots[i].weight,
+          },
       ];
     }
     return json;

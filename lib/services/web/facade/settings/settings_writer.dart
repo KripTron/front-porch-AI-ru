@@ -17,6 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show ChaosFrequency;
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/storage/settings/language_settings.dart';
@@ -49,6 +50,11 @@ class SettingsWriter {
           : null) ??
       _presetRefusal(body) ??
       _intelMacRefusal(body);
+
+  LocalizedMessage? languageRefusal(Map<String, dynamic> body) =>
+      body.containsKey('languageSettings')
+      ? LanguageSettings.validateMessage(body['languageSettings'])
+      : null;
 
   String? _presetRefusal(Map<String, dynamic> body) {
     final b = _storage.backendSettings;

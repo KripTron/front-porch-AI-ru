@@ -22,6 +22,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:front_porch_ai/database/database.dart';
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 
 class CharacterImporter {
@@ -33,7 +34,13 @@ class CharacterImporter {
 
   final UserPersonaService? _personas;
 
-  Future<Map<String, dynamic>?> importBytes(List<int> bytes, String filename, {String collision = 'keepBoth', String? replaceId, String? persona}) async {
+  Future<Map<String, dynamic>?> importBytes(
+    List<int> bytes,
+    String filename, {
+    String collision = 'keepBoth',
+    String? replaceId,
+    String? persona,
+  }) async {
     final repo = _repo;
     final ext = p.extension(filename).isNotEmpty ? p.extension(filename) : '.png';
     final tmp = File(p.join(Directory.systemTemp.path, 'fpa_import_${DateTime.now().microsecondsSinceEpoch}$ext'));
@@ -62,6 +69,7 @@ class CharacterImporter {
           if (collision == 'ask') {
             return {
               'status': 'name_collision',
+              'i18n': LocalizedMessage('import.name_collision', 'name_collision').forField('status'),
               'name': name,
               'existing': [
                 for (final c in existing) {'id': c.dbId, 'name': c.name},
@@ -100,7 +108,13 @@ class CharacterImporter {
     }
   }
 
-  Future<Map<String, dynamic>?> _importByafFile(File tmp, String filename, {required String collision, String? replaceId, String? persona}) async {
+  Future<Map<String, dynamic>?> _importByafFile(
+    File tmp,
+    String filename, {
+    required String collision,
+    String? replaceId,
+    String? persona,
+  }) async {
     final repo = _repo;
     final byaf = ByafService();
     ByafImportPreview? preview;
@@ -119,6 +133,7 @@ class CharacterImporter {
             deleteByafTempImages(preview.galleryImagePaths);
             return {
               'status': 'name_collision',
+              'i18n': LocalizedMessage('import.name_collision', 'name_collision').forField('status'),
               'name': name,
               'existing': [
                 for (final c in existing) {'id': c.dbId, 'name': c.name},
@@ -148,6 +163,7 @@ class CharacterImporter {
           deleteByafTempImages(preview.galleryImagePaths);
           return {
             'status': 'persona_pick',
+            'i18n': LocalizedMessage('import.persona_pick', 'persona_pick').forField('status'),
             'name': name,
             'recommendedPersonaId': recommendByafPersonaId(preview.messages, personas.personas, defaultId: personas.defaultPersonaId),
           };
@@ -169,8 +185,21 @@ class CharacterImporter {
         importGalleryImages: true,
         replaceExistingLooks: forceReplace != null || stableMatch != null,
       );
-      final chats = await byaf.importSession(_db, preview, imported, includeMessages: true, genSettings: byaf.toGenerationSettings(preview), persona: speaker);
-      return {'id': imported.dbId, 'name': imported.name, if (forceReplace != null) 'replaced': true, 'looksImported': looksImported, 'chats': chats};
+      final chats = await byaf.importSession(
+        _db,
+        preview,
+        imported,
+        includeMessages: true,
+        genSettings: byaf.toGenerationSettings(preview),
+        persona: speaker,
+      );
+      return {
+        'id': imported.dbId,
+        'name': imported.name,
+        if (forceReplace != null) 'replaced': true,
+        'looksImported': looksImported,
+        'chats': chats,
+      };
     } catch (_) {
       if (preview != null) deleteByafTempImages(preview.galleryImagePaths);
       return null;

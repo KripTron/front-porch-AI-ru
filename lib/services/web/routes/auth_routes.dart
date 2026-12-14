@@ -20,6 +20,7 @@ import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:front_porch_ai/app_version.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/auth/auth_service.dart';
 import 'package:front_porch_ai/services/web/auth/session_store.dart';
 import 'package:front_porch_ai/services/web/auth/setup_gate.dart';
@@ -46,6 +47,9 @@ class WebAuthRoutes {
   AuthService get _auth => _deps.auth;
 
   int get _cookieMaxAge => SessionStore.sessionTtl.inSeconds;
+
+  shelf.Response _invalidBody() =>
+      JsonResponse.error(400, 'Invalid request body', localized: LocalizedMessage('request.invalid_body', 'Invalid request body'));
 
   Future<shelf.Response> _health(shelf.Request request) async {
     final setupRequired = await _auth.isSetupRequired();
@@ -74,17 +78,17 @@ class WebAuthRoutes {
 
   Future<shelf.Response> _setup(shelf.Request request) async {
     if (!_isFirstPartyRequest(request)) {
-      return JsonResponse.forbidden(
-        'This setup request came from another website, so it was refused. '
-        'Open the Front Porch AI web page yourself and create the account '
-        'there.',
-      );
+      const message =
+          'This setup request came from another website, so it was refused. '
+          'Open the Front Porch AI web page yourself and create the account '
+          'there.';
+      return JsonResponse.error(403, message, localized: LocalizedMessage('auth.setup_cross_origin', message));
     }
     final Map<String, dynamic> body;
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final username = (body['username'] ?? '').toString();
     final password = (body['password'] ?? '').toString();
@@ -97,20 +101,40 @@ class WebAuthRoutes {
     );
     switch (status) {
       case SetupStatus.alreadyConfigured:
-        return JsonResponse.forbidden('Account already configured');
+        return JsonResponse.error(
+          403,
+          'Account already configured',
+          localized: LocalizedMessage('auth.already_configured', 'Account already configured'),
+        );
       case SetupStatus.rateLimited:
-        return JsonResponse.tooManyRequests('Too many setup attempts, try again later');
+        return JsonResponse.tooManyRequests(
+          'Too many setup attempts, try again later',
+          localized: LocalizedMessage('auth.setup_rate_limited', 'Too many setup attempts, try again later'),
+        );
       case SetupStatus.tokenRequired:
         return JsonResponse.error(
           403,
           'Setup requires the one-time code from the desktop app '
           '(Settings → Web Server)',
           extra: const {'setupTokenRequired': true},
+          localized: LocalizedMessage(
+            'auth.setup_token_required',
+            'Setup requires the one-time code from the desktop app (Settings → Web Server)',
+          ),
         );
       case SetupStatus.invalidToken:
-        return JsonResponse.error(403, 'Invalid setup code — check Settings → Web Server on the desktop', extra: const {'setupTokenRequired': true});
+        return JsonResponse.error(
+          403,
+          'Invalid setup code — check Settings → Web Server on the desktop',
+          extra: const {'setupTokenRequired': true},
+          localized: LocalizedMessage('auth.setup_token_invalid', 'Invalid setup code — check Settings → Web Server on the desktop'),
+        );
       case SetupStatus.invalidInput:
-        return JsonResponse.badRequest('Username required and password must be at least 8 characters');
+        return JsonResponse.error(
+          400,
+          'Username required and password must be at least 8 characters',
+          localized: LocalizedMessage('auth.setup_invalid_input', 'Username required and password must be at least 8 characters'),
+        );
       case SetupStatus.success:
         break;
     }
@@ -126,7 +150,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final result = await _auth.login(
       (body['username'] ?? '').toString(),
@@ -139,14 +163,36 @@ class WebAuthRoutes {
       case LoginStatus.success:
         return JsonResponse.ok({'ok': true}, extraHeaders: {'Set-Cookie': _setCookie(request, result.token!)});
       case LoginStatus.totpRequired:
-        return JsonResponse.error(401, 'Two-factor code required', extra: const {'totpRequired': true});
+        return JsonResponse.error(
+          401,
+          'Two-factor code required',
+          extra: const {'totpRequired': true},
+          localized: LocalizedMessage('auth.totp_required', 'Two-factor code required'),
+        );
       case LoginStatus.lockedOut:
       case LoginStatus.rateLimited:
-        return JsonResponse.tooManyRequests('Too many attempts, try again later', retryAfterSeconds: result.retryAfterSeconds);
+        return JsonResponse.tooManyRequests(
+          'Too many attempts, try again later',
+          retryAfterSeconds: result.retryAfterSeconds,
+          localized: LocalizedMessage(
+            'auth.rate_limited',
+            'Too many attempts, try again later',
+            args: {if (result.retryAfterSeconds != null) 'retryAfterSeconds': result.retryAfterSeconds!},
+          ),
+        );
       case LoginStatus.notSetUp:
-        return JsonResponse.error(409, 'Account not configured', extra: const {'setupRequired': true});
+        return JsonResponse.error(
+          409,
+          'Account not configured',
+          extra: const {'setupRequired': true},
+          localized: LocalizedMessage('auth.not_configured', 'Account not configured'),
+        );
       case LoginStatus.invalidCredentials:
-        return JsonResponse.unauthorized('Invalid credentials');
+        return JsonResponse.error(
+          401,
+          'Invalid credentials',
+          localized: LocalizedMessage('auth.invalid_credentials', 'Invalid credentials'),
+        );
     }
   }
 
@@ -162,7 +208,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final newPassword = body['newPassword']?.toString() ?? '';
     final status = await _auth.changeCredentials(
@@ -193,7 +239,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     if (body['all'] == true) {
       await _auth.sessions.revokeAllFor(userId);
@@ -210,7 +256,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final result = await _auth.beginTotpEnrollment(
       currentPassword: body['currentPassword']?.toString() ?? '',
@@ -228,7 +274,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final result = await _auth.confirmTotpEnrollment(
       currentPassword: body['currentPassword']?.toString() ?? '',
@@ -240,7 +286,11 @@ class WebAuthRoutes {
       return JsonResponse.ok({'recoveryCodes': result.recoveryCodes});
     }
     if (result.status == CredentialChangeStatus.invalidInput) {
-      return JsonResponse.badRequest('Invalid or expired code');
+      return JsonResponse.error(
+        400,
+        'Invalid or expired code',
+        localized: LocalizedMessage('auth.code_invalid_or_expired', 'Invalid or expired code'),
+      );
     }
     return _credentialChangeResponse(result.status);
   }
@@ -250,7 +300,7 @@ class WebAuthRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid request body');
+      return _invalidBody();
     }
     final status = await _auth.disableTotp(
       currentPassword: body['currentPassword']?.toString() ?? '',
@@ -265,23 +315,52 @@ class WebAuthRoutes {
       case CredentialChangeStatus.success:
         return JsonResponse.ok({'ok': true});
       case CredentialChangeStatus.invalidCurrentPassword:
-        return JsonResponse.unauthorized('Current password is incorrect');
+        return JsonResponse.error(
+          401,
+          'Current password is incorrect',
+          localized: LocalizedMessage('auth.current_password_invalid', 'Current password is incorrect'),
+        );
       case CredentialChangeStatus.totpRequired:
-        return JsonResponse.error(401, 'Two-factor code required', extra: const {'totpRequired': true});
+        return JsonResponse.error(
+          401,
+          'Two-factor code required',
+          extra: const {'totpRequired': true},
+          localized: LocalizedMessage('auth.totp_required', 'Two-factor code required'),
+        );
       case CredentialChangeStatus.lockedOut:
-        return JsonResponse.tooManyRequests('Too many attempts, try again later');
+        return JsonResponse.tooManyRequests(
+          'Too many attempts, try again later',
+          localized: LocalizedMessage('auth.rate_limited', 'Too many attempts, try again later'),
+        );
       case CredentialChangeStatus.notSetUp:
-        return JsonResponse.error(409, 'Account not configured');
+        return JsonResponse.error(
+          409,
+          'Account not configured',
+          localized: LocalizedMessage('auth.not_configured', 'Account not configured'),
+        );
       case CredentialChangeStatus.alreadyEnabled:
-        return JsonResponse.error(409, 'Two-factor authentication is already enabled', extra: const {'alreadyEnabled': true});
+        return JsonResponse.error(
+          409,
+          'Two-factor authentication is already enabled',
+          extra: const {'alreadyEnabled': true},
+          localized: LocalizedMessage('auth.totp_already_enabled', 'Two-factor authentication is already enabled'),
+        );
       case CredentialChangeStatus.invalidInput:
-        return JsonResponse.badRequest('Provide a new username or a new password of at least 8 characters');
+        return JsonResponse.error(
+          400,
+          'Provide a new username or a new password of at least 8 characters',
+          localized: LocalizedMessage(
+            'auth.credentials_invalid_input',
+            'Provide a new username or a new password of at least 8 characters',
+          ),
+        );
     }
   }
 
   String _userId(shelf.Request request) => request.context[kAuthUserIdContextKey] as String;
 
-  String _setCookie(shelf.Request request, String token) => Cookies.setSession(token, secure: _deps.isSecure(request), maxAgeSeconds: _cookieMaxAge);
+  String _setCookie(shelf.Request request, String token) =>
+      Cookies.setSession(token, secure: _deps.isSecure(request), maxAgeSeconds: _cookieMaxAge);
 
   bool _isFirstPartyRequest(shelf.Request request) {
     final site = request.headers['sec-fetch-site'];

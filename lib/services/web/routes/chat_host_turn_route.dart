@@ -11,13 +11,15 @@
 import 'package:shelf/shelf.dart' as shelf;
 
 import 'package:front_porch_ai/services/chat_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/chat_facade.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 
 shelf.Response handleHostTurn(ChatFacade facade, shelf.Request request) {
   final chat = facade.chat;
   if (!chat.isGroupMode) {
-    return JsonResponse.error(409, 'This chat is not a group, so there is no turn to advance.');
+    const message = 'This chat is not a group, so there is no turn to advance.';
+    return JsonResponse.error(409, message, localized: LocalizedMessage('chat.group_turn_unavailable', message));
   }
   chat.triggerNextCharacter();
   return JsonResponse.ok({'status': 'ok'});

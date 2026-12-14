@@ -26,6 +26,7 @@ import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'package:front_porch_ai/services/backporch/backporch.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/web/facade/facades.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 
@@ -42,13 +43,28 @@ class WebStoopRoutes {
 
     router.get('/api/stoop/me', _tokenCall('GET', '/auth/me'));
     router.delete('/api/stoop/me', _tokenCall('DELETE', '/auth/me'));
-    router.post('/api/stoop/me/accept-policy', _tokenCall('POST', '/auth/accept-policy'));
-    router.post('/api/stoop/me/display-name', _tokenCall('POST', '/auth/display-name'));
+    router.post(
+      '/api/stoop/me/accept-policy',
+      _tokenCall('POST', '/auth/accept-policy'),
+    );
+    router.post(
+      '/api/stoop/me/display-name',
+      _tokenCall('POST', '/auth/display-name'),
+    );
     router.post('/api/stoop/me/nsfw', _tokenCall('POST', '/auth/nsfw'));
     router.post('/api/stoop/me/profile', _tokenCall('POST', '/me/profile'));
-    router.post('/api/stoop/me/email', _tokenCall('POST', '/auth/change-email'));
-    router.delete('/api/stoop/me/email', _tokenCall('DELETE', '/auth/change-email'));
-    router.post('/api/stoop/me/resend-verification', _tokenCall('POST', '/auth/resend-verification'));
+    router.post(
+      '/api/stoop/me/email',
+      _tokenCall('POST', '/auth/change-email'),
+    );
+    router.delete(
+      '/api/stoop/me/email',
+      _tokenCall('DELETE', '/auth/change-email'),
+    );
+    router.post(
+      '/api/stoop/me/resend-verification',
+      _tokenCall('POST', '/auth/resend-verification'),
+    );
     router.post('/api/stoop/me/avatar', _avatarUpload);
     router.delete('/api/stoop/me/avatar', _tokenCall('DELETE', '/me/avatar'));
     router.post('/api/stoop/2fa/setup', _tokenCall('POST', '/2fa/setup'));
@@ -62,13 +78,31 @@ class WebStoopRoutes {
     router.post('/api/stoop/cards/<id>/download', _download);
     router.post('/api/stoop/cards/<id>/report', _report);
     router.get('/api/stoop/cards/<id>/comments', _cardCall('GET', '/comments'));
-    router.post('/api/stoop/cards/<id>/comments', _cardCall('POST', '/comments'));
+    router.post(
+      '/api/stoop/cards/<id>/comments',
+      _cardCall('POST', '/comments'),
+    );
     router.post('/api/stoop/cards/<id>/comment-flags', _commentFlags);
-    router.delete('/api/stoop/cards/<id>/comments/<cid>', _commentCall('DELETE', ''));
-    router.post('/api/stoop/cards/<id>/comments/<cid>/report', _commentCall('POST', '/report'));
-    router.post('/api/stoop/cards/<id>/comments/<cid>/reply', _commentCall('POST', '/reply'));
-    router.delete('/api/stoop/cards/<id>/comments/<cid>/reply', _commentCall('DELETE', '/reply'));
-    router.post('/api/stoop/cards/<id>/comments/<cid>/reply/report', _commentCall('POST', '/reply/report'));
+    router.delete(
+      '/api/stoop/cards/<id>/comments/<cid>',
+      _commentCall('DELETE', ''),
+    );
+    router.post(
+      '/api/stoop/cards/<id>/comments/<cid>/report',
+      _commentCall('POST', '/report'),
+    );
+    router.post(
+      '/api/stoop/cards/<id>/comments/<cid>/reply',
+      _commentCall('POST', '/reply'),
+    );
+    router.delete(
+      '/api/stoop/cards/<id>/comments/<cid>/reply',
+      _commentCall('DELETE', '/reply'),
+    );
+    router.post(
+      '/api/stoop/cards/<id>/comments/<cid>/reply/report',
+      _commentCall('POST', '/reply/report'),
+    );
     router.get('/api/stoop/creators/<id>', _creatorCall('GET', ''));
     router.post('/api/stoop/creators/<id>/follow', _follow);
 
@@ -76,8 +110,14 @@ class WebStoopRoutes {
     router.get('/api/stoop/me/characters', _tokenCall('GET', '/me/characters'));
     router.get('/api/stoop/me/downloads', _tokenCall('GET', '/me/downloads'));
     router.get('/api/stoop/me/messages', _tokenCall('GET', '/me/messages'));
-    router.get('/api/stoop/me/messages/unread', _tokenCall('GET', '/me/messages/unread'));
-    router.post('/api/stoop/me/messages/read', _tokenCall('POST', '/me/messages/read'));
+    router.get(
+      '/api/stoop/me/messages/unread',
+      _tokenCall('GET', '/me/messages/unread'),
+    );
+    router.post(
+      '/api/stoop/me/messages/read',
+      _tokenCall('POST', '/me/messages/read'),
+    );
     router.post('/api/stoop/me/messages', _tokenCall('POST', '/me/messages'));
 
     router.get('/api/stoop/assets/<id>', _asset);
@@ -87,7 +127,8 @@ class WebStoopRoutes {
   final StoopFacade _facade;
   late final shelf.Handler _wsHandler;
 
-  static String? _token(shelf.Request request) => request.headers['x-stoop-token'];
+  static String? _token(shelf.Request request) =>
+      request.headers['x-stoop-token'];
 
   static Future<Map<String, dynamic>?> _jsonBody(shelf.Request request) async {
     final raw = await RequestBody.readString(request);
@@ -110,7 +151,14 @@ class WebStoopRoutes {
   }) async {
     final token = _token(request);
     if (tokenRequired && (token == null || token.isEmpty)) {
-      return JsonResponse.error(401, 'stoop_not_signed_in');
+      return JsonResponse.error(
+        401,
+        'stoop_not_signed_in',
+        localized: LocalizedMessage(
+          'stoop.not_signed_in',
+          'stoop_not_signed_in',
+        ),
+      );
     }
     Map<String, dynamic>? body = bodyOverride;
     if (body == null && method != 'GET') {
@@ -126,14 +174,23 @@ class WebStoopRoutes {
         webSession: Cookies.sessionToken(request),
         jsonBody: body,
       );
-      return shelf.Response(res.status, body: res.body, headers: {'Content-Type': 'application/json; charset=utf-8'});
+      return shelf.Response(
+        res.status,
+        body: res.body,
+        headers: {'Content-Type': 'application/json; charset=utf-8'},
+      );
     } catch (_) {
-      return JsonResponse.error(502, 'stoop_unreachable');
+      return JsonResponse.error(
+        502,
+        'stoop_unreachable',
+        localized: LocalizedMessage('stoop.unreachable', 'stoop_unreachable'),
+      );
     }
   }
 
   shelf.Handler _authCall(String upstreamPath) =>
-      (shelf.Request request) => _relay(request, 'POST', upstreamPath, tokenRequired: false);
+      (shelf.Request request) =>
+          _relay(request, 'POST', upstreamPath, tokenRequired: false);
 
   Future<shelf.Response> _stoopLogout(shelf.Request request) {
     _facade.clearAssetToken(Cookies.sessionToken(request));
@@ -141,20 +198,47 @@ class WebStoopRoutes {
   }
 
   shelf.Handler _tokenCall(String method, String upstreamPath) =>
-      (shelf.Request request) => _relay(request, method, upstreamPath, query: method == 'GET' ? request.url.query : null);
+      (shelf.Request request) => _relay(
+        request,
+        method,
+        upstreamPath,
+        query: method == 'GET' ? request.url.query : null,
+      );
 
-  Future<shelf.Response> Function(shelf.Request, String) _cardCall(String method, String suffix) =>
-      (shelf.Request request, String id) =>
-          _relay(request, method, '/characters/${Uri.encodeComponent(id)}$suffix', query: method == 'GET' ? request.url.query : null);
+  Future<shelf.Response> Function(shelf.Request, String) _cardCall(
+    String method,
+    String suffix,
+  ) =>
+      (shelf.Request request, String id) => _relay(
+        request,
+        method,
+        '/characters/${Uri.encodeComponent(id)}$suffix',
+        query: method == 'GET' ? request.url.query : null,
+      );
 
-  Future<shelf.Response> Function(shelf.Request, String, String) _commentCall(String method, String suffix) =>
-      (request, id, cid) => _relay(request, method, '/characters/${Uri.encodeComponent(id)}/comments/${Uri.encodeComponent(cid)}$suffix');
+  Future<shelf.Response> Function(shelf.Request, String, String) _commentCall(
+    String method,
+    String suffix,
+  ) =>
+      (request, id, cid) => _relay(
+        request,
+        method,
+        '/characters/${Uri.encodeComponent(id)}/comments/${Uri.encodeComponent(cid)}$suffix',
+      );
 
-  Future<shelf.Response> _commentFlags(shelf.Request request, String id) => _relay(request, 'PATCH', '/characters/${Uri.encodeComponent(id)}');
+  Future<shelf.Response> _commentFlags(shelf.Request request, String id) =>
+      _relay(request, 'PATCH', '/characters/${Uri.encodeComponent(id)}');
 
-  Future<shelf.Response> Function(shelf.Request, String) _creatorCall(String method, String suffix) =>
-      (shelf.Request request, String id) =>
-          _relay(request, method, '/creators/${Uri.encodeComponent(id)}$suffix', query: method == 'GET' ? request.url.query : null);
+  Future<shelf.Response> Function(shelf.Request, String) _creatorCall(
+    String method,
+    String suffix,
+  ) =>
+      (shelf.Request request, String id) => _relay(
+        request,
+        method,
+        '/creators/${Uri.encodeComponent(id)}$suffix',
+        query: method == 'GET' ? request.url.query : null,
+      );
 
   shelf.Response _aup(shelf.Request request) => JsonResponse.ok({
     'id': kStoopAupId,
@@ -164,15 +248,30 @@ class WebStoopRoutes {
     ],
   });
 
-  Future<shelf.Response> _browse(shelf.Request request) => _relay(request, 'GET', '/characters', query: request.url.query);
+  Future<shelf.Response> _browse(shelf.Request request) =>
+      _relay(request, 'GET', '/characters', query: request.url.query);
 
   Future<shelf.Response> _download(shelf.Request request, String id) async {
     final token = _token(request);
     if (token == null || token.isEmpty) {
-      return JsonResponse.error(401, 'stoop_not_signed_in');
+      return JsonResponse.error(
+        401,
+        'stoop_not_signed_in',
+        localized: LocalizedMessage(
+          'stoop.not_signed_in',
+          'stoop_not_signed_in',
+        ),
+      );
     }
     if (!_facade.canImport) {
-      return JsonResponse.error(503, 'library_unavailable');
+      return JsonResponse.error(
+        503,
+        'library_unavailable',
+        localized: LocalizedMessage(
+          'stoop.library_unavailable',
+          'library_unavailable',
+        ),
+      );
     }
     try {
       final body = await _jsonBody(request);
@@ -190,7 +289,11 @@ class WebStoopRoutes {
     } on BackporchApiException catch (e) {
       return JsonResponse.error(e.statusCode, e.code);
     } catch (_) {
-      return JsonResponse.error(502, 'stoop_unreachable');
+      return JsonResponse.error(
+        502,
+        'stoop_unreachable',
+        localized: LocalizedMessage('stoop.unreachable', 'stoop_unreachable'),
+      );
     }
   }
 
@@ -199,21 +302,48 @@ class WebStoopRoutes {
     if (body == null) return JsonResponse.badRequest('Invalid JSON body');
     final reason = '${body['reason'] ?? ''}';
     if (!stoopReportReasonOk(reason)) {
-      return JsonResponse.error(400, 'reason_required');
+      return JsonResponse.error(
+        400,
+        'reason_required',
+        localized: LocalizedMessage('stoop.reason_required', 'reason_required'),
+      );
     }
-    return _relay(request, 'POST', '/reports', bodyOverride: {'characterId': id, 'category': '${body['category'] ?? 'OTHER'}', 'reason': reason});
+    return _relay(
+      request,
+      'POST',
+      '/reports',
+      bodyOverride: {
+        'characterId': id,
+        'category': '${body['category'] ?? 'OTHER'}',
+        'reason': reason,
+      },
+    );
   }
 
   Future<shelf.Response> _avatarUpload(shelf.Request request) async {
     final token = _token(request);
     if (token == null || token.isEmpty) {
-      return JsonResponse.error(401, 'stoop_not_signed_in');
+      return JsonResponse.error(
+        401,
+        'stoop_not_signed_in',
+        localized: LocalizedMessage(
+          'stoop.not_signed_in',
+          'stoop_not_signed_in',
+        ),
+      );
     }
     final builder = BytesBuilder(copy: false);
     await for (final chunk in request.read()) {
       builder.add(chunk);
       if (builder.length > 12 * 1024 * 1024) {
-        return JsonResponse.error(413, 'payload_too_large');
+        return JsonResponse.error(
+          413,
+          'payload_too_large',
+          localized: LocalizedMessage(
+            'stoop.payload_too_large',
+            'payload_too_large',
+          ),
+        );
       }
     }
     if (builder.isEmpty) return JsonResponse.badRequest('Empty body');
@@ -221,12 +351,21 @@ class WebStoopRoutes {
       final res = await _facade.forwardAvatarUpload(
         token: token,
         bytes: builder.takeBytes(),
-        contentType: request.headers['content-type'] ?? 'application/octet-stream',
+        contentType:
+            request.headers['content-type'] ?? 'application/octet-stream',
         webSession: Cookies.sessionToken(request),
       );
-      return shelf.Response(res.status, body: res.body, headers: {'Content-Type': 'application/json; charset=utf-8'});
+      return shelf.Response(
+        res.status,
+        body: res.body,
+        headers: {'Content-Type': 'application/json; charset=utf-8'},
+      );
     } catch (_) {
-      return JsonResponse.error(502, 'stoop_unreachable');
+      return JsonResponse.error(
+        502,
+        'stoop_unreachable',
+        localized: LocalizedMessage('stoop.unreachable', 'stoop_unreachable'),
+      );
     }
   }
 
@@ -234,7 +373,12 @@ class WebStoopRoutes {
     final body = await _jsonBody(request);
     if (body == null) return JsonResponse.badRequest('Invalid JSON body');
     final want = body['follow'] == true;
-    return _relay(request, want ? 'POST' : 'DELETE', '/creators/${Uri.encodeComponent(id)}/follow', bodyOverride: const {});
+    return _relay(
+      request,
+      want ? 'POST' : 'DELETE',
+      '/creators/${Uri.encodeComponent(id)}/follow',
+      bodyOverride: const {},
+    );
   }
 
   Future<shelf.Response> _asset(shelf.Request request, String id) async {
@@ -245,14 +389,33 @@ class WebStoopRoutes {
         webSession: Cookies.sessionToken(request),
         thumb: request.url.queryParameters['v'] == 'thumb',
       );
-      if (asset == null) return JsonResponse.error(401, 'stoop_not_signed_in');
+      if (asset == null) {
+        return JsonResponse.error(
+          401,
+          'stoop_not_signed_in',
+          localized: LocalizedMessage(
+            'stoop.not_signed_in',
+            'stoop_not_signed_in',
+          ),
+        );
+      }
       final (status, bytes, contentType) = asset;
       if (status < 200 || status >= 300) {
         return JsonResponse.error(status, 'asset_$status');
       }
-      return shelf.Response.ok(bytes, headers: {'Content-Type': contentType, 'Cache-Control': 'private, max-age=3600'});
+      return shelf.Response.ok(
+        bytes,
+        headers: {
+          'Content-Type': contentType,
+          'Cache-Control': 'private, max-age=3600',
+        },
+      );
     } catch (_) {
-      return JsonResponse.error(502, 'stoop_unreachable');
+      return JsonResponse.error(
+        502,
+        'stoop_unreachable',
+        localized: LocalizedMessage('stoop.unreachable', 'stoop_unreachable'),
+      );
     }
   }
 
@@ -301,12 +464,24 @@ class WebStoopRoutes {
           shutDown();
           return;
         }
-        final up = WebSocketChannel.connect(Uri.parse(_facade.messageSocketUrl));
-        up.sink.add(jsonEncode({'type': 'auth', 'token': token, if (thread.isNotEmpty) 'thread': thread}));
+        final up = WebSocketChannel.connect(
+          Uri.parse(_facade.messageSocketUrl),
+        );
+        up.sink.add(
+          jsonEncode({
+            'type': 'auth',
+            'token': token,
+            if (thread.isNotEmpty) 'thread': thread,
+          }),
+        );
         upstream = up;
         up.ready.then((_) {
           if (closed) return;
-          up.stream.listen(browser.sink.add, onDone: shutDown, onError: (_) => shutDown());
+          up.stream.listen(
+            browser.sink.add,
+            onDone: shutDown,
+            onError: (_) => shutDown(),
+          );
         }, onError: (_) => shutDown());
       },
       onDone: shutDown,

@@ -21,6 +21,7 @@ import 'dart:typed_data';
 
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/tts/zonos_voice_catalog.dart';
 import 'package:front_porch_ai/services/web/facade/voice_facade.dart';
@@ -28,6 +29,8 @@ import 'package:front_porch_ai/services/web/facade/character/character_card_edit
 import 'package:front_porch_ai/services/web/util/util.dart';
 
 class WebVoiceRoutes {
+  static shelf.Response _error(int status, String code, String message, [Map<String, Object> args = const {}]) =>
+      JsonResponse.error(status, message, localized: LocalizedMessage(code, message, args: args));
   WebVoiceRoutes(this._facade, Router router) {
     router.get('/api/voice/status', _status);
     router.post('/api/voice/settings', _settings);
@@ -57,14 +60,14 @@ class WebVoiceRoutes {
 
   shelf.Response _onnxDownload(shelf.Request r) {
     if (!_facade.media.startOnnxDownload()) {
-      return JsonResponse.error(503, 'The expression model is not available');
+      return _error(503, 'voice.expression_model_unavailable', 'The expression model is not available');
     }
     return JsonResponse.ok(_facade.status());
   }
 
   shelf.Response _photoCancel(shelf.Request r) {
     if (!_facade.media.cancelPhotoDownload()) {
-      return JsonResponse.error(503, 'Photo understanding is not available');
+      return _error(503, 'voice.photo_understanding_unavailable', 'Photo understanding is not available');
     }
     return JsonResponse.ok(_facade.status());
   }
@@ -72,10 +75,10 @@ class WebVoiceRoutes {
   Future<shelf.Response> _photoRemove(shelf.Request r) async {
     final removed = await _facade.media.removePhotoHelper();
     if (removed == null) {
-      return JsonResponse.error(409, 'A photo is being described right now');
+      return _error(409, 'voice.photo_busy', 'A photo is being described right now');
     }
     if (!removed) {
-      return JsonResponse.error(503, 'Photo understanding is not available');
+      return _error(503, 'voice.photo_understanding_unavailable', 'Photo understanding is not available');
     }
     return JsonResponse.ok(_facade.status());
   }
@@ -84,14 +87,16 @@ class WebVoiceRoutes {
     final origin = r.headers['origin'];
     final site = r.headers['sec-fetch-site'];
     if ((origin != null && !wsOriginAllowed(r, origin)) || (site != null && site != 'same-origin' && site != 'none')) {
-      return JsonResponse.error(403, 'Download models from this host’s settings.');
+      return _error(403, 'voice.install_origin_refused', 'Download models from this host’s settings.');
     }
-    return _facade.installZonos() ? JsonResponse.ok(_facade.status()) : JsonResponse.error(503, 'ZONOS3 is unavailable on this host');
+    return _facade.installZonos()
+        ? JsonResponse.ok(_facade.status())
+        : _error(503, 'voice.zonos_unavailable', 'ZONOS3 is unavailable on this host');
   }
 
   Future<shelf.Response> _streamZonos(String text, String? ref, String? voice) async {
     if (!_facade.canStreamZonos || !await _facade.zonosReady) {
-      return JsonResponse.error(503, 'Enable ZONOS3 and install the verified model pack on the host.');
+      return _error(503, 'voice.zonos_pack_required', 'Enable ZONOS3 and install the verified model pack on the host.');
     }
     final rate = _facade.zonosRate;
     final Stream<List<int>> pcm;
@@ -104,19 +109,19 @@ class WebVoiceRoutes {
   }
 
   Future<shelf.Response> _importZonos(shelf.Request request) async {
-    if (!_facade.canStreamZonos) return JsonResponse.error(503, 'Enable ZONOS3 and install the model pack on the host.');
+    if (!_facade.canStreamZonos) return _error(503, 'voice.zonos_pack_required', 'Enable ZONOS3 and install the model pack on the host.');
     final name = request.url.queryParameters['filename'] ?? '';
     if (!name.toLowerCase().endsWith('.wav') || name.contains('/') || name.contains(r'\')) {
-      return JsonResponse.badRequest('Choose a WAV reference');
+      return _error(400, 'voice.wav_reference_required', 'Choose a WAV reference');
     }
     try {
       final bytes = await RequestBody.readBytes(request, maxBytes: zonosReferenceMaxBytes);
       final voice = await _facade.importZonosVoice(name.substring(0, name.length - 4), Uint8List.fromList(bytes));
-      return voice == null ? JsonResponse.error(409, 'The voice import was interrupted') : JsonResponse.ok(voice);
+      return voice == null ? _error(409, 'voice.import_interrupted', 'The voice import was interrupted') : JsonResponse.ok(voice);
     } on BodyTooLarge {
-      return JsonResponse.error(413, 'Choose a WAV reference under 6 MB');
+      return _error(413, 'voice.wav_reference_too_large', 'Choose a WAV reference under 6 MB', {'limitBytes': zonosReferenceMaxBytes});
     } on FormatException catch (error) {
-      return JsonResponse.badRequest(error.message);
+      return JsonResponse.error(400, error.message, localized: error is LocalizedFormatException ? error.localizedMessage : null);
     } on StateError catch (error) {
       return JsonResponse.error(503, error.message);
     }
@@ -127,24 +132,26 @@ class WebVoiceRoutes {
       final body = await RequestBody.readJsonMap(r);
       final accent = validateZonosAccent(body);
       if (!_facade.canStreamZonos || !await _facade.zonosReady) {
-        return JsonResponse.error(503, 'Enable ZONOS3 and install the verified model pack on the host.');
+        return _error(503, 'voice.zonos_pack_required', 'Enable ZONOS3 and install the verified model pack on the host.');
       }
       final voice = body['voiceKey'];
-      if (voice != null && voice is! String) return JsonResponse.badRequest('Invalid voice');
+      if (voice != null && voice is! String) return _error(400, 'voice.invalid_voice', 'Invalid voice');
       if (_wantsPcm(r)) {
         final rate = _facade.zonosRate;
         return _pcmResponse(_facade.zonosPreview(voice as String?, accent, rate), rate);
       }
       return _audioResponse(await _facade.zonosWavPreview(voice as String?, accent));
     } on FormatException catch (error) {
-      return JsonResponse.badRequest(error.message);
+      return JsonResponse.error(400, error.message, localized: error is LocalizedFormatException ? error.localizedMessage : null);
     }
   }
 
   bool _wantsPcm(shelf.Request r) => (r.headers['accept'] ?? '').contains('application/x-front-porch-pcm');
 
-  shelf.Response _pcmResponse(Stream<List<int>> pcm, int rate) =>
-      shelf.Response.ok(pcm, headers: {'Content-Type': 'application/x-front-porch-pcm', 'X-Sample-Rate': '$rate', 'Cache-Control': 'no-store'});
+  shelf.Response _pcmResponse(Stream<List<int>> pcm, int rate) => shelf.Response.ok(
+    pcm,
+    headers: {'Content-Type': 'application/x-front-porch-pcm', 'X-Sample-Rate': '$rate', 'Cache-Control': 'no-store'},
+  );
 
   Future<shelf.Response> _speak(shelf.Request r) async {
     Map<String, dynamic> body;
@@ -154,14 +161,14 @@ class WebVoiceRoutes {
       body = const {};
     }
     final text = body['text']?.toString() ?? '';
-    if (text.trim().isEmpty) return JsonResponse.badRequest('text is required');
+    if (text.trim().isEmpty) return _error(400, 'voice.text_required', 'text is required');
     if (_facade.usesZonos && (utf8.encode(text).length > 8192 || text.contains('\u0000'))) {
-      return JsonResponse.badRequest('ZONOS3 needs speech text within 8 KB');
+      return _error(400, 'voice.invalid_speech_text', 'ZONOS3 needs speech text within 8 KB', {'limitBytes': 8192});
     }
     final voiceKey = body['voiceKey']?.toString();
     final index = body['messageIndex'];
     final ref = body['speechRef'];
-    if (ref != null && ref is! String) return JsonResponse.badRequest('Invalid speech reference');
+    if (ref != null && ref is! String) return _error(400, 'voice.invalid_speech_reference', 'Invalid speech reference');
     if (_facade.usesZonos && _wantsPcm(r)) {
       return _streamZonos(text, ref as String?, voiceKey);
     }
@@ -176,7 +183,7 @@ class WebVoiceRoutes {
 
   shelf.Response _audioResponse(AudioPayload? audio) {
     if (audio == null) {
-      return JsonResponse.error(503, 'TTS is off or produced no audio');
+      return _error(503, 'voice.audio_unavailable', 'TTS is off or produced no audio');
     }
     return shelf.Response.ok(audio.bytes, headers: {'Content-Type': audio.contentType, 'Cache-Control': 'no-store'});
   }
@@ -186,13 +193,13 @@ class WebVoiceRoutes {
     try {
       bytes = await RequestBody.readBytes(r, maxBytes: RequestBody.uploadMaxBytes);
     } on BodyTooLarge {
-      return JsonResponse.error(413, 'Audio file too large');
+      return _error(413, 'voice.audio_too_large', 'Audio file too large', {'limitBytes': RequestBody.uploadMaxBytes});
     }
-    if (bytes.isEmpty) return JsonResponse.badRequest('audio body is required');
+    if (bytes.isEmpty) return _error(400, 'voice.audio_required', 'audio body is required');
     final ext = r.url.queryParameters['ext'];
     final text = await _facade.transcribe(bytes, ext: ext);
     if (text == null || text.isEmpty) {
-      return JsonResponse.error(422, 'No speech detected or STT unavailable');
+      return _error(422, 'voice.transcription_unavailable', 'No speech detected or STT unavailable');
     }
     return JsonResponse.ok({'text': text});
   }

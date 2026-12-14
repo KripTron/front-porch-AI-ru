@@ -19,6 +19,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/llm_service.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/chargen/chargen.dart';
 import 'package:front_porch_ai/services/character_gen/character_gen.dart';
 
@@ -29,11 +30,14 @@ export 'package:front_porch_ai/services/character_gen/gen_run_inputs.dart';
 export 'package:front_porch_ai/services/character_gen/greeting_recipe.dart';
 
 class CharacterGenService {
-  CharacterGenService(this._llmService, {Duration Function(int attempt)? retryDelay}) : _retryDelay = retryDelay;
+  CharacterGenService(this._llmService, {Duration Function(int attempt)? retryDelay, void Function(LocalizedMessage)? onLocalizedStatus})
+    : _retryDelay = retryDelay,
+      _onLocalizedStatus = onLocalizedStatus;
 
   final LLMService _llmService;
   final Duration Function(int attempt)? _retryDelay;
-  late final GenRunState _state = GenRunState(_llmService, retryDelay: _retryDelay);
+  final void Function(LocalizedMessage)? _onLocalizedStatus;
+  late final GenRunState _state = GenRunState(_llmService, retryDelay: _retryDelay, onLocalizedStatus: _onLocalizedStatus);
   late final GenStages _stages = GenStages(_state);
   late final GenCharacterGenerator _generator = GenCharacterGenerator(_stages);
   late final GenEnhancer _enhancer = GenEnhancer(_stages);
@@ -175,7 +179,13 @@ class CharacterGenService {
     required String personality,
     required String scenario,
     bool abortInFlight = true,
-  }) => _profile.rereadIdentityFacts(paused: paused, description: description, personality: personality, scenario: scenario, abortInFlight: abortInFlight);
+  }) => _profile.rereadIdentityFacts(
+    paused: paused,
+    description: description,
+    personality: personality,
+    scenario: scenario,
+    abortInFlight: abortInFlight,
+  );
 
   Future<String?> regenerateExampleDialogue({
     required CharacterCard card,
@@ -183,7 +193,13 @@ class CharacterGenService {
     String direction = '',
     bool abortInFlight = true,
     void Function(String accumulated)? onProgress,
-  }) => _review.regenerateExampleDialogue(card: card, recipe: recipe, direction: direction, abortInFlight: abortInFlight, onProgress: onProgress);
+  }) => _review.regenerateExampleDialogue(
+    card: card,
+    recipe: recipe,
+    direction: direction,
+    abortInFlight: abortInFlight,
+    onProgress: onProgress,
+  );
 
   Future<Lorebook?> rewriteLorebook({
     required CharacterCard card,
@@ -244,8 +260,18 @@ class CharacterGenService {
     GreetingRecipe recipe = const GreetingRecipe(),
     bool abortInFlight = true,
     void Function(String accumulated)? onProgress,
-  }) => _greetings.regenerateGreeting(card: card, index: index, direction: direction, recipe: recipe, abortInFlight: abortInFlight, onProgress: onProgress);
+  }) => _greetings.regenerateGreeting(
+    card: card,
+    index: index,
+    direction: direction,
+    recipe: recipe,
+    abortInFlight: abortInFlight,
+    onProgress: onProgress,
+  );
 
-  Future<PorchLifeIdentity?> rereadOpeningWardrobe({required CharacterCard card, GreetingRecipe recipe = const GreetingRecipe(), bool abortInFlight = true}) =>
-      _greetings.rereadOpeningWardrobe(card: card, recipe: recipe, abortInFlight: abortInFlight);
+  Future<PorchLifeIdentity?> rereadOpeningWardrobe({
+    required CharacterCard card,
+    GreetingRecipe recipe = const GreetingRecipe(),
+    bool abortInFlight = true,
+  }) => _greetings.rereadOpeningWardrobe(card: card, recipe: recipe, abortInFlight: abortInFlight);
 }

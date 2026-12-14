@@ -14,7 +14,8 @@ import 'civitai_fetch.dart';
 enum CivitaiJobState { running, done, failed, cancelled }
 
 class CivitaiJob {
-  CivitaiJob({required this.id, required this.account, required this.name}) : cancel = CivitaiCancel();
+  CivitaiJob({required this.id, required this.account, required this.name})
+    : cancel = CivitaiCancel();
 
   final String id;
   final String account;
@@ -45,21 +46,44 @@ class CivitaiJob {
       'percent': percent,
       if (kind != null) 'code': CivitaiDownloadException(kind).code,
       if (kind != null) 'error': CivitaiDownloadException(kind).message,
+      if (kind != null)
+        'i18n': CivitaiDownloadException(
+          kind,
+        ).localizedMessage().forField('error'),
     };
   }
 }
 
 typedef CivitaiRunner =
-    Future<String> Function(CivitaiDownloadPlan plan, {void Function(int received, int? total)? onProgress, CivitaiCancel? cancel, VoidCallback? onStarted});
+    Future<String> Function(
+      CivitaiDownloadPlan plan, {
+      void Function(int received, int? total)? onProgress,
+      CivitaiCancel? cancel,
+      VoidCallback? onStarted,
+    });
 
-Future<String> _realRunner(CivitaiDownloadPlan plan, {void Function(int received, int? total)? onProgress, CivitaiCancel? cancel, VoidCallback? onStarted}) {
-  return downloadCivitaiPlan(plan, onProgress: onProgress, cancel: cancel, onStarted: onStarted);
+Future<String> _realRunner(
+  CivitaiDownloadPlan plan, {
+  void Function(int received, int? total)? onProgress,
+  CivitaiCancel? cancel,
+  VoidCallback? onStarted,
+}) {
+  return downloadCivitaiPlan(
+    plan,
+    onProgress: onProgress,
+    cancel: cancel,
+    onStarted: onStarted,
+  );
 }
 
 class CivitaiDownloads {
-  CivitaiDownloads({CivitaiRunner? run, this.keepFinished = const Duration(minutes: 10), this.maxKept = 50, Random? random})
-    : _run = run ?? _realRunner,
-      _random = random ?? Random.secure();
+  CivitaiDownloads({
+    CivitaiRunner? run,
+    this.keepFinished = const Duration(minutes: 10),
+    this.maxKept = 50,
+    Random? random,
+  }) : _run = run ?? _realRunner,
+       _random = random ?? Random.secure();
 
   final CivitaiRunner _run;
   final Duration keepFinished;
@@ -74,7 +98,11 @@ class CivitaiDownloads {
 
   Future<CivitaiJob> start(String account, CivitaiDownloadPlan plan) {
     _purge();
-    final job = CivitaiJob(id: _newId(), account: account, name: p.basename(plan.path ?? ''));
+    final job = CivitaiJob(
+      id: _newId(),
+      account: account,
+      name: p.basename(plan.path ?? ''),
+    );
     final ready = Completer<CivitaiJob>();
     _jobs[job.id] = job;
     unawaited(
@@ -94,9 +122,13 @@ class CivitaiDownloads {
           job.finishedAt = DateTime.now();
         },
         onError: (Object error) {
-          final kind = error is CivitaiDownloadException ? error.kind : CivitaiFailure.network;
+          final kind = error is CivitaiDownloadException
+              ? error.kind
+              : CivitaiFailure.network;
           job.failure = kind;
-          job.state = kind == CivitaiFailure.cancelled ? CivitaiJobState.cancelled : CivitaiJobState.failed;
+          job.state = kind == CivitaiFailure.cancelled
+              ? CivitaiJobState.cancelled
+              : CivitaiJobState.failed;
           job.finishedAt = DateTime.now();
           if (!ready.isCompleted) {
             _jobs.remove(job.id);
@@ -129,7 +161,9 @@ class CivitaiDownloads {
       return done != null && now.difference(done) > keepFinished;
     });
     while (_jobs.length > maxKept) {
-      final finished = _jobs.entries.where((e) => e.value.finishedAt != null).map((e) => e.key);
+      final finished = _jobs.entries
+          .where((e) => e.value.finishedAt != null)
+          .map((e) => e.key);
       if (finished.isEmpty) break;
       _jobs.remove(finished.first);
     }

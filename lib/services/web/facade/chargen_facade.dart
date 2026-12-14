@@ -46,7 +46,13 @@ class ChargenFacade {
     ..onSaved = ((id, recipe) => _greetings.rememberRecipe(id, recipe))
     ..realismStartsOn = _storage == null ? null : () => _storage.realismSettings.realismDefault;
 
-  late final ChargenOutfit _outfit = ChargenOutfit(_llm, _characters, _hub, busyReason: () => _busyReason(outfit: false), recipeFor: _greetings.recipeFor);
+  late final ChargenOutfit _outfit = ChargenOutfit(
+    _llm,
+    _characters,
+    _hub,
+    busyReason: () => _busyReason(outfit: false),
+    recipeFor: _greetings.recipeFor,
+  );
 
   late final ChargenGreetings _greetings = ChargenGreetings(_llm, _characters, _hub, busyReason: () => _busyReason(greetings: false));
 
@@ -212,7 +218,11 @@ class ChargenFacade {
           },
         ),
       );
-      final gen = CharacterGenService(svc);
+      final gen = CharacterGenService(
+        svc,
+        onLocalizedStatus: (message) =>
+            _hub?.broadcast({'event': 'chargen_status', 'data': message.text, 'i18n': message.forField('data')}),
+      );
       final result = await gen.enhanceCharacter(
         source: card,
         selection: selection,

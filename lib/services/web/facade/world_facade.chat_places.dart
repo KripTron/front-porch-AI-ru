@@ -17,6 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/chat/weather_biomes.dart';
 import 'package:front_porch_ai/services/world_chain.dart';
@@ -24,6 +25,11 @@ import 'package:front_porch_ai/utils/utils.dart';
 import 'package:front_porch_ai/services/web/facade/world_facade.locations.dart';
 
 class WorldChatPlacesRelay {
+  Map<String, dynamic> _refusal(String code, String message) => {
+    'ok': false,
+    'error': message,
+    'i18n': LocalizedMessage(code, message).forField('error'),
+  };
   WorldChatPlacesRelay(this.worlds, this._chat, this.locations);
 
   final WorldRepository worlds;
@@ -60,16 +66,23 @@ class WorldChatPlacesRelay {
         'name': w.name,
         'role': role,
         'climateEnabled': w.climateEnabled,
-        if (w.climateEnabled) 'biomeId': w.biomeJson != null ? 'custom' : (w.biomeId ?? 'temperate'),
+        if (w.climateEnabled)
+          'biomeId': w.biomeJson != null
+              ? 'custom'
+              : (w.biomeId ?? 'temperate'),
         'hasCustomClimate': w.climateEnabled && w.biomeJson != null,
         'description': w.description,
         'parentWorldId': parentId,
-        'parentName': parentId == null || parentId.isEmpty ? null : worlds.resolveWorld(parentId)?.name,
+        'parentName': parentId == null || parentId.isEmpty
+            ? null
+            : worlds.resolveWorld(parentId)?.name,
       };
     }
 
     Map<String, dynamic>? primaryPlace;
-    final primaryWorld = primaryId == null ? null : worlds.resolveWorld(primaryId);
+    final primaryWorld = primaryId == null
+        ? null
+        : worlds.resolveWorld(primaryId);
     if (primaryWorld != null) {
       primaryPlace = placeJson(primaryWorld, role: 'primary');
     }
@@ -83,9 +96,13 @@ class WorldChatPlacesRelay {
 
     final places = <Map<String, dynamic>>[?primaryPlace, ...lorePlaces];
 
-    final climateAuthor = primaryId == null ? null : worlds.climateAuthorFor(primaryId);
+    final climateAuthor = primaryId == null
+        ? null
+        : worlds.climateAuthorFor(primaryId);
     final climateAuthors = climateAuthor != null;
-    final String? weatherOff = primaryId == null ? 'no_setting' : (!climateAuthors ? 'setting_lore_only' : null);
+    final String? weatherOff = primaryId == null
+        ? 'no_setting'
+        : (!climateAuthors ? 'setting_lore_only' : null);
 
     final climate = chat.activeChatBiome;
     return {
@@ -96,7 +113,9 @@ class WorldChatPlacesRelay {
       'lorePlaces': lorePlaces,
       'climateAuthors': climateAuthors,
       'climateAuthorName': climateAuthor?.name,
-      'weatherOffWorldName': primaryId == null ? null : weatherOffRootOf(worlds.chainFor(primaryId))?.name,
+      'weatherOffWorldName': primaryId == null
+          ? null
+          : weatherOffRootOf(worlds.chainFor(primaryId))?.name,
       'reachable': locations.reachable(primaryId),
       'weatherOff': ?weatherOff,
       'climateId': climate.id,
@@ -105,18 +124,27 @@ class WorldChatPlacesRelay {
       'dayCount': chat.timeService.dayCount,
       'climateOptions': [
         if (climateAuthors) ...[
-          for (final b in Biome.builtIns) {'id': b.id, 'displayName': b.displayName},
-          if (climateAuthor.biomeJson != null && Biome.tryParse(climateAuthor.biomeJson) != null)
-            {'id': 'world:${climateAuthor.id}', 'displayName': '${climateAuthor.name} (custom)'},
+          for (final b in Biome.builtIns)
+            {'id': b.id, 'displayName': b.displayName},
+          if (climateAuthor.biomeJson != null &&
+              Biome.tryParse(climateAuthor.biomeJson) != null)
+            {
+              'id': 'world:${climateAuthor.id}',
+              'displayName': '${climateAuthor.name} (custom)',
+            },
         ],
       ],
     };
   }
 
-  Future<Map<String, dynamic>> setChatPlaces(List<String> worldIds, {String? primaryId, List<String>? loreIds}) async {
+  Future<Map<String, dynamic>> setChatPlaces(
+    List<String> worldIds, {
+    String? primaryId,
+    List<String>? loreIds,
+  }) async {
     final chat = _chat;
     if (chat == null || chat.currentSessionId == null) {
-      return {'ok': false, 'error': 'No active chat'};
+      return _refusal('world.no_active_chat', 'No active chat');
     }
 
     String? resolveRef(String ref) {
@@ -126,7 +154,9 @@ class WorldChatPlacesRelay {
     }
 
     if (primaryId != null || loreIds != null) {
-      final p = primaryId == null || primaryId.isEmpty ? null : resolveRef(primaryId);
+      final p = primaryId == null || primaryId.isEmpty
+          ? null
+          : resolveRef(primaryId);
       final lore = <String>[];
       for (final ref in loreIds ?? const <String>[]) {
         final id = resolveRef(ref);
@@ -148,12 +178,22 @@ class WorldChatPlacesRelay {
   Future<Map<String, dynamic>> setChatClimate(String biomeId) async {
     final chat = _chat;
     if (chat == null || chat.currentSessionId == null) {
-      return {'ok': false, 'error': 'No active chat'};
+      return _refusal('world.no_active_chat', 'No active chat');
     }
     final primaryId = chat.chatPrimaryWorldId;
-    final author = primaryId == null ? null : worlds.climateAuthorFor(primaryId);
+    final author = primaryId == null
+        ? null
+        : worlds.climateAuthorFor(primaryId);
     if (author == null) {
-      return {'ok': false, 'error': primaryId == null ? 'No setting — weather stays off' : 'This setting is lore-only — no weather'};
+      return primaryId == null
+          ? _refusal(
+              'world.no_setting_weather_off',
+              'No setting — weather stays off',
+            )
+          : _refusal(
+              'world.lore_only_weather_off',
+              'This setting is lore-only — no weather',
+            );
     }
     Biome? biome = Biome.builtInById(biomeId);
     if (biome == null && biomeId.startsWith('world:')) {
@@ -163,7 +203,7 @@ class WorldChatPlacesRelay {
       }
     }
     if (biome == null) {
-      return {'ok': false, 'error': 'Unknown climate: $biomeId'};
+      return _refusal('world.unknown_climate', 'Unknown climate: $biomeId');
     }
     await chat.setChatClimate(biome);
     return {'ok': true, ...chatPlaces()};

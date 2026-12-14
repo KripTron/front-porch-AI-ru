@@ -18,6 +18,7 @@
 
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/web/facade/story_export_facade.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
@@ -37,21 +38,37 @@ class WebStoryExportRoutes {
   Future<shelf.Response> _ebook(shelf.Request r, String id) async {
     final bytes = await _facade.epub(id);
     if (bytes == null) {
-      return JsonResponse.error(404, 'Story not found or has no content');
+      return JsonResponse.error(
+        404,
+        'Story not found or has no content',
+        localized: LocalizedMessage('story.ebook_unavailable', 'Story not found or has no content'),
+      );
     }
     return shelf.Response.ok(
       bytes,
-      headers: {'Content-Type': 'application/epub+zip', 'Content-Disposition': 'attachment; filename="story.epub"', 'Cache-Control': 'no-store'},
+      headers: {
+        'Content-Type': 'application/epub+zip',
+        'Content-Disposition': 'attachment; filename="story.epub"',
+        'Cache-Control': 'no-store',
+      },
     );
   }
 
   Future<shelf.Response> _startAudiobook(shelf.Request r, String id) async {
     if (!_facade.ttsAvailable) {
-      return JsonResponse.error(503, 'TTS is off — enable it to make audio');
+      return JsonResponse.error(
+        503,
+        'TTS is off — enable it to make audio',
+        localized: LocalizedMessage('audiobook.tts_disabled', 'TTS is off — enable it to make audio'),
+      );
     }
     final ok = await _facade.startAudiobook(id);
     if (!ok) {
-      return JsonResponse.error(409, 'Unknown story or an audiobook is already compiling');
+      return JsonResponse.error(
+        409,
+        'Unknown story or an audiobook is already compiling',
+        localized: LocalizedMessage('audiobook.start_refused', 'Unknown story or an audiobook is already compiling'),
+      );
     }
     return JsonResponse.ok({'status': 'started'});
   }
@@ -66,7 +83,7 @@ class WebStoryExportRoutes {
   Future<shelf.Response> _downloadAudiobook(shelf.Request r, String id) async {
     final file = _facade.audiobookFile(id);
     if (file == null) {
-      return JsonResponse.error(404, 'Audiobook not ready');
+      return JsonResponse.error(404, 'Audiobook not ready', localized: LocalizedMessage('audiobook.not_ready', 'Audiobook not ready'));
     }
     final bytes = await file.readAsBytes();
     return shelf.Response.ok(
@@ -77,7 +94,11 @@ class WebStoryExportRoutes {
 
   Future<shelf.Response> _narrate(shelf.Request r, String id) async {
     if (!_facade.ttsAvailable) {
-      return JsonResponse.error(503, 'TTS is off — enable it to read aloud');
+      return JsonResponse.error(
+        503,
+        'TTS is off — enable it to read aloud',
+        localized: LocalizedMessage('story.narration_tts_disabled', 'TTS is off — enable it to read aloud'),
+      );
     }
     Map<String, dynamic> body;
     try {
@@ -89,7 +110,11 @@ class WebStoryExportRoutes {
     final sceneIndex = body['sceneIndex'] is int ? body['sceneIndex'] as int : -1;
     final file = await _facade.narrateScene(id, actIndex, sceneIndex);
     if (file == null) {
-      return JsonResponse.error(404, 'No prose to read for that scene');
+      return JsonResponse.error(
+        404,
+        'No prose to read for that scene',
+        localized: LocalizedMessage('story.narration_unavailable', 'No prose to read for that scene'),
+      );
     }
     final bytes = await file.readAsBytes();
     return shelf.Response.ok(bytes, headers: {'Content-Type': 'audio/wav', 'Cache-Control': 'no-store'});

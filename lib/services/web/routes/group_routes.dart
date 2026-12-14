@@ -18,11 +18,15 @@
 
 import 'package:shelf/shelf.dart' as shelf;
 import 'package:shelf_router/shelf_router.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/web/facade/group_facade.dart';
 import 'package:front_porch_ai/services/web/util/util.dart';
 
 class WebGroupRoutes {
+  static shelf.Response _problem(int status, String code, String message) =>
+      JsonResponse.error(status, message, localized: LocalizedMessage(code, message));
+  static shelf.Response _notFound() => _problem(404, 'group.not_found', 'Group not found');
   WebGroupRoutes(this._facade, Router router, {required ThumbnailCache thumbnails}) : _thumbs = thumbnails {
     router.get('/api/groups', _list);
     router.post('/api/groups', _create);
@@ -53,22 +57,22 @@ class WebGroupRoutes {
   Future<shelf.Response> _draft(shelf.Request request, bool firstMessage) async {
     final opening = _facade.opening;
     if (opening == null) {
-      return JsonResponse.error(503, 'No model provider is set up.');
+      return _problem(503, 'group.model_provider_missing', 'No model provider is set up.');
     }
     Map<String, dynamic> body;
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON');
     }
     final r = await opening.generate(body, firstMessage: firstMessage);
-    if (r.error != null) return JsonResponse.error(r.status, r.error!);
+    if (r.error != null) return JsonResponse.error(r.status, r.error!, localized: r.localized);
     return JsonResponse.ok({'text': r.text ?? ''});
   }
 
   shelf.Response _worlds(shelf.Request request, String id) {
     final worlds = _facade.worldsOf(id);
-    if (worlds == null) return JsonResponse.error(404, 'Group not found');
+    if (worlds == null) return _notFound();
     return JsonResponse.ok(worlds);
   }
 
@@ -77,35 +81,35 @@ class WebGroupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON');
     }
     final Map<String, dynamic>? result;
     try {
       result = await _facade.createGroup(body);
     } on FormatException catch (error) {
-      return JsonResponse.badRequest(error.message);
+      return JsonResponse.error(400, error.message, localized: error is LocalizedFormatException ? error.localizedMessage : null);
     }
     if (result == null) {
-      return JsonResponse.badRequest('A group needs a name and at least 2 members');
+      return _problem(400, 'group.name_and_members_required', 'A group needs a name and at least 2 members');
     }
     return JsonResponse.ok(result);
   }
 
   Future<shelf.Response> _delete(shelf.Request request, String id) async {
     final ok = await _facade.delete(id);
-    if (!ok) return JsonResponse.error(404, 'Group not found');
+    if (!ok) return _notFound();
     return JsonResponse.ok({'status': 'deleted'});
   }
 
   Future<shelf.Response> _detail(shelf.Request request, String id) async {
     final d = await _facade.editor.detail(id);
-    if (d == null) return JsonResponse.error(404, 'Group not found');
+    if (d == null) return _notFound();
     return JsonResponse.ok(d);
   }
 
   Future<shelf.Response> _stats(shelf.Request request, String id) async {
     final d = await _facade.editor.stats(id);
-    if (d == null) return JsonResponse.error(404, 'Group not found');
+    if (d == null) return _notFound();
     return JsonResponse.ok(d);
   }
 
@@ -114,11 +118,11 @@ class WebGroupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON body');
     }
     final d = await _facade.editor.cast(id, body);
     if (d == null) {
-      return JsonResponse.badRequest('That cast change could not be made');
+      return _problem(400, 'group.cast_change_refused', 'That cast change could not be made');
     }
     return JsonResponse.ok(d);
   }
@@ -128,16 +132,16 @@ class WebGroupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON body');
     }
     final ok = await _facade.updateSettings(id, body);
-    if (!ok) return JsonResponse.error(404, 'Group not found');
+    if (!ok) return _notFound();
     return JsonResponse.ok({'status': 'ok'});
   }
 
   Future<shelf.Response> _memberDetail(shelf.Request request, String id, String memberId) async {
     final detail = await _facade.memberEdit?.detail(id, memberId);
-    if (detail == null) return JsonResponse.error(404, 'Member not found');
+    if (detail == null) return _problem(404, 'group.member_not_found', 'Member not found');
     return JsonResponse.ok(detail);
   }
 
@@ -146,22 +150,22 @@ class WebGroupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON body');
     }
     final edit = _facade.memberEdit;
     try {
       if (edit == null || !await edit.update(id, memberId, body)) {
-        return JsonResponse.error(404, 'Member not found');
+        return _problem(404, 'group.member_not_found', 'Member not found');
       }
       return JsonResponse.ok(await edit.detail(id, memberId) ?? const {});
     } on FormatException catch (error) {
-      return JsonResponse.badRequest(error.message);
+      return JsonResponse.error(400, error.message, localized: error is LocalizedFormatException ? error.localizedMessage : null);
     }
   }
 
   Future<shelf.Response> _newChats(shelf.Request request, String id) async {
     final state = await _facade.newChats.stateOf(id);
-    if (state == null) return JsonResponse.error(404, 'Group not found');
+    if (state == null) return _notFound();
     return JsonResponse.ok(state);
   }
 
@@ -170,10 +174,10 @@ class WebGroupRoutes {
     try {
       body = await RequestBody.readJsonMap(request);
     } catch (_) {
-      return JsonResponse.badRequest('Invalid JSON body');
+      return _problem(400, 'request.invalid_json', 'Invalid JSON body');
     }
     if (!await _facade.newChats.update(id, body)) {
-      return JsonResponse.error(404, 'Group not found');
+      return _notFound();
     }
     final state = await _facade.newChats.stateOf(id);
     return JsonResponse.ok(state ?? const {});
@@ -192,7 +196,7 @@ class WebGroupRoutes {
 
   Future<shelf.Response> _extract(shelf.Request request, String id) async {
     final extracted = await _facade.extractMembers(id);
-    if (extracted == null) return JsonResponse.error(404, 'Group not found');
+    if (extracted == null) return _notFound();
     return JsonResponse.ok({'extracted': extracted});
   }
 
@@ -202,14 +206,14 @@ class WebGroupRoutes {
   Future<shelf.Response> _memberLibrary(shelf.Request request, String id, String memberId) async {
     final lib = await _facade.memberLibrary(id, memberId);
     if (lib == null) {
-      return JsonResponse.error(404, 'No library character for this member');
+      return _problem(404, 'group.library_character_not_found', 'No library character for this member');
     }
     return JsonResponse.ok(lib);
   }
 
   Future<shelf.Response> _duplicate(shelf.Request request, String id) async {
     final copy = await _facade.duplicate(id);
-    if (copy == null) return JsonResponse.error(404, 'Group not found');
+    if (copy == null) return _notFound();
     return JsonResponse.ok(copy);
   }
 }

@@ -7,6 +7,7 @@
 
 import { useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
+import { matchesMessageCode } from '../api/localization';
 import { downloadBlob } from '../pages/story/storyUtil';
 import {
   chatExportFilename,
@@ -60,7 +61,7 @@ export function ChatPackageBar({
       setMismatch(null);
       onImported(importResultMessage(r));
     } catch (e) {
-      if (e instanceof ApiError && e.status === 409 && e.message === 'character_mismatch') {
+      if (e instanceof ApiError && e.status === 409 && matchesMessageCode(e.i18n, 'error', 'chat.character_mismatch', e.message === 'character_mismatch')) {
         setMismatch({
           file,
           packageName: String(e.payload.packageName ?? 'that character'),

@@ -20,6 +20,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:front_porch_ai/models/models.dart';
+import 'package:front_porch_ai/services/localized_message.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/story/story.dart';
 import 'package:front_porch_ai/services/web/facade/story_snapshot_builder.dart';
@@ -66,7 +67,10 @@ class StoryFacade {
   Future<List<Map<String, dynamic>>> list() async {
     await _ensureLoaded();
     return _repo.projects.map((p) {
-      final sceneCount = p.scenes.values.fold<int>(0, (sum, s) => sum + s.length);
+      final sceneCount = p.scenes.values.fold<int>(
+        0,
+        (sum, s) => sum + s.length,
+      );
       final proseCount = p.prose.values.where((b) => b.final_ != null).length;
       return {
         'id': p.dbId,
@@ -89,7 +93,12 @@ class StoryFacade {
         'worldName': p.worldName,
         'shelf': () {
           final st = storyShelfStatus(p);
-          return {'status': st.status, 'fraction': st.fraction, 'done': st.done, 'setup': st.setup};
+          return {
+            'status': st.status,
+            'fraction': st.fraction,
+            'done': st.done,
+            'setup': st.setup,
+          };
         }(),
       };
     }).toList();
@@ -103,7 +112,9 @@ class StoryFacade {
   }
 
   Future<Map<String, dynamic>> create(String title) async {
-    final p = await _repo.createProject(title: title.trim().isEmpty ? 'Untitled Story' : title.trim());
+    final p = await _repo.createProject(
+      title: title.trim().isEmpty ? 'Untitled Story' : title.trim(),
+    );
     _loaded = true; // createProject inserted into the in-memory list.
     return {'id': p.dbId, 'title': p.title};
   }
@@ -124,7 +135,9 @@ class StoryFacade {
         updated,
         requestRoles: roles,
         previous: previous,
-        members: groupId == null ? const [] : await _pipeline.groupRoster(groupId),
+        members: groupId == null
+            ? const []
+            : await _pipeline.groupRoster(groupId),
       );
     }
     await _repo.saveProject(updated);
@@ -132,7 +145,12 @@ class StoryFacade {
     return true;
   }
 
-  Future<bool> saveReadingPosition(String id, int? pageIndex, {String? mode, double? scroll}) async {
+  Future<bool> saveReadingPosition(
+    String id,
+    int? pageIndex, {
+    String? mode,
+    double? scroll,
+  }) async {
     await _ensureLoaded();
     final project = _repo.getById(id);
     if (project == null) return false;
@@ -159,12 +177,21 @@ class StoryFacade {
       'stopping': p.stopRequested,
       'step': p.currentStep,
       'status': p.statusMessage,
+      if (p.localizedStatus != null)
+        'i18n': p.localizedStatus!.forField('status'),
       'tokens': p.tokenCount,
       'streamingText': p.streamingText,
     };
   }
 
-  Future<bool> runStage(String id, String stage, {int? actIndex, int? sceneIndex, int? beatIndex, Map<String, dynamic> args = const {}}) async {
+  Future<bool> runStage(
+    String id,
+    String stage, {
+    int? actIndex,
+    int? sceneIndex,
+    int? beatIndex,
+    Map<String, dynamic> args = const {},
+  }) async {
     await _ensureLoaded();
     final p = _repo.getById(id);
     if (p == null) return false;
@@ -172,7 +199,8 @@ class StoryFacade {
     if (job == null) return false;
 
     final pipeline = _inFlight = _pipeline;
-    void onProgress() => _hub?.broadcast({'event': 'story_status', ...status(pipeline)});
+    void onProgress() =>
+        _hub?.broadcast({'event': 'story_status', ...status(pipeline)});
     pipeline.addListener(onProgress);
     unawaited(
       job
@@ -181,7 +209,15 @@ class StoryFacade {
             _hub?.broadcast({'event': 'story_updated', 'id': id});
           })
           .catchError((Object e) {
-            _hub?.broadcast({'event': 'story_error', 'id': id, 'error': '$e'});
+            _hub?.broadcast({
+              'event': 'story_error',
+              'id': id,
+              'error': '$e',
+              'i18n': LocalizedMessage(
+                'story.stage_failed',
+                '$e',
+              ).forField('error'),
+            });
           })
           .whenComplete(() {
             pipeline.removeListener(onProgress);
@@ -191,7 +227,14 @@ class StoryFacade {
     return true;
   }
 
-  Future<void>? _dispatch(StoryProject p, String stage, int? a, int? s, int? b, Map<String, dynamic> args) {
+  Future<void>? _dispatch(
+    StoryProject p,
+    String stage,
+    int? a,
+    int? s,
+    int? b,
+    Map<String, dynamic> args,
+  ) {
     String text(String key) => args[key]?.toString() ?? '';
     switch (stage) {
       case 'write-next':
@@ -200,13 +243,22 @@ class StoryFacade {
         final n = args['sequence'];
         return n is int ? _pipeline.planSequenceScenes(p, n) : null;
       case 'rewrite-beat':
-        return (a == null || s == null || b == null) ? null : _pipeline.rewriteBeat(p, a, s, b, directive: text('directive'));
+        return (a == null || s == null || b == null)
+            ? null
+            : _pipeline.rewriteBeat(p, a, s, b, directive: text('directive'));
       case 'interview':
-        return text('name').isEmpty ? null : _pipeline.runCharacterInterview(p, text('name'));
+        return text('name').isEmpty
+            ? null
+            : _pipeline.runCharacterInterview(p, text('name'));
       case 'director-plan':
         return text('directive').isEmpty
             ? null
-            : _pipeline.runDirectorPlan(p, text('directive'), protectWrittenProse: args['protect'] != false, refinement: text('refinement'));
+            : _pipeline.runDirectorPlan(
+                p,
+                text('directive'),
+                protectWrittenProse: args['protect'] != false,
+                refinement: text('refinement'),
+              );
       case 'director-apply':
         return _pipeline.applyDirectorPlan(p);
       case 'chat-distiller':
@@ -220,13 +272,21 @@ class StoryFacade {
       case 'scene-weaver':
         return a == null ? null : _pipeline.runSceneWeaver(p, a);
       case 'beat-director':
-        return (a == null || s == null) ? null : _pipeline.runBeatDirector(p, a, s);
+        return (a == null || s == null)
+            ? null
+            : _pipeline.runBeatDirector(p, a, s);
       case 'draft-edit':
-        return (a == null || s == null || b == null) ? null : _pipeline.runDraftAndEdit(p, a, s, b);
+        return (a == null || s == null || b == null)
+            ? null
+            : _pipeline.runDraftAndEdit(p, a, s, b);
       case 'auto-write-scene':
-        return (a == null || s == null) ? null : _pipeline.autoWriteScene(p, a, s);
+        return (a == null || s == null)
+            ? null
+            : _pipeline.autoWriteScene(p, a, s);
       case 'regenerate-scene':
-        return (a == null || s == null) ? null : _pipeline.regenerateSceneProse(p, a, s);
+        return (a == null || s == null)
+            ? null
+            : _pipeline.regenerateSceneProse(p, a, s);
       case 'full-act':
         return a == null ? null : _pipeline.generateFullAct(p, a);
       case 'autopilot':
@@ -240,7 +300,9 @@ class StoryFacade {
     await _ensureLoaded();
     final p = _repo.getById(id);
     if (p == null) return null;
-    return format == 'markdown' ? _pipeline.exportAsMarkdown(p) : _pipeline.exportAsText(p);
+    return format == 'markdown'
+        ? _pipeline.exportAsMarkdown(p)
+        : _pipeline.exportAsText(p);
   }
 
   Future<List<String>> chatPreview(String id) async {
@@ -253,12 +315,19 @@ class StoryFacade {
   List<Map<String, String>> voices() {
     final tts = _tts;
     if (tts == null) return const [];
-    return tts.activeVoices.map((v) => {'id': v.id, 'name': v.name, 'engine': v.engine}).toList();
+    return tts.activeVoices
+        .map((v) => {'id': v.id, 'name': v.name, 'engine': v.engine})
+        .toList();
   }
 
-  Future<List<Map<String, dynamic>>> chatSources() async => [for (final row in await _pipeline.chatSources()) row.toJson()];
+  Future<List<Map<String, dynamic>>> chatSources() async => [
+    for (final row in await _pipeline.chatSources()) row.toJson(),
+  ];
 
-  Future<Map<String, dynamic>> worldSummary({String? place, String? session}) async {
+  Future<Map<String, dynamic>> worldSummary({
+    String? place,
+    String? session,
+  }) async {
     var placeId = place?.trim() ?? '';
     if (placeId.isEmpty && session != null && session.trim().isNotEmpty) {
       placeId = await _pipeline.chatSettingId(session.trim()) ?? '';
@@ -267,9 +336,17 @@ class StoryFacade {
     return StoryWorldSummary.of(brief).toJson(brief);
   }
 
-  List<Map<String, String>> archetypes({int count = 6}) => StoryPipelineService.generateArchetypes(count: count);
+  List<Map<String, String>> archetypes({int count = 6}) =>
+      StoryPipelineService.generateArchetypes(count: count);
 
-  late final StoryStudio _studio = StoryStudio(_repo, pipeline: () => _pipeline, project: _project, imageGen: _imageGen, storage: _storage, llm: _llm);
+  late final StoryStudio _studio = StoryStudio(
+    _repo,
+    pipeline: () => _pipeline,
+    project: _project,
+    imageGen: _imageGen,
+    storage: _storage,
+    llm: _llm,
+  );
 
   Map<String, dynamic> stop() {
     (_inFlight ?? _pipeline).requestStop();
@@ -281,24 +358,39 @@ class StoryFacade {
     return _repo.getById(id);
   }
 
-  Future<bool> directorAction(String id, int index, bool enabled) => _studio.directorAction(id, index, enabled);
-  Future<bool> directorProtect(String id, bool protect) => _studio.directorProtect(id, protect);
+  Future<bool> directorAction(String id, int index, bool enabled) =>
+      _studio.directorAction(id, index, enabled);
+  Future<bool> directorProtect(String id, bool protect) =>
+      _studio.directorProtect(id, protect);
   Future<bool> directorDiscard(String id) => _studio.directorDiscard(id);
   Future<bool> directorUndo(String id) => _studio.directorUndo(id);
-  Future<bool> undoFix(String id, int act, int scene, int beat) => _studio.undoFix(id, act, scene, beat);
-  Future<int?> addLore(String id, String name, String text) => _studio.addLore(id, name, text);
-  Future<Map<String, dynamic>?> refreshWorld(String id) => _studio.refreshWorld(id);
-  Future<List<Map<String, dynamic>>?> searchLore(String id, String query, {int? act, int? scene}) => _studio.searchLore(id, query, act: act, scene: scene);
-  Future<bool> generatePortrait(String id, String name) => _studio.generatePortrait(id, name);
-  Future<File?> portraitFile(String id, String name) => _studio.portraitFile(id, name);
+  Future<bool> undoFix(String id, int act, int scene, int beat) =>
+      _studio.undoFix(id, act, scene, beat);
+  Future<int?> addLore(String id, String name, String text) =>
+      _studio.addLore(id, name, text);
+  Future<Map<String, dynamic>?> refreshWorld(String id) =>
+      _studio.refreshWorld(id);
+  Future<List<Map<String, dynamic>>?> searchLore(
+    String id,
+    String query, {
+    int? act,
+    int? scene,
+  }) => _studio.searchLore(id, query, act: act, scene: scene);
+  Future<bool> generatePortrait(String id, String name) =>
+      _studio.generatePortrait(id, name);
+  Future<File?> portraitFile(String id, String name) =>
+      _studio.portraitFile(id, name);
   Future<List<Map<String, dynamic>>> runLog(String id) => _studio.runLog(id);
   Future<void> clearRunLog(String id) => _studio.clearRunLog(id);
-  Map<String, dynamic> quality(String text, List<String> banned) => _studio.quality(text, banned);
+  Map<String, dynamic> quality(String text, List<String> banned) =>
+      _studio.quality(text, banned);
   List<Map<String, String>> lenses() => _studio.lenses();
   Map<String, dynamic> pacing(int targetWords) => _studio.pacing(targetWords);
   Map<String, dynamic> lanes() => _studio.lanes();
   String laneLabel(Map<String, dynamic> json) => _studio.laneLabel(json);
-  Future<List<Map<String, String>>> hostModels(String type, String url) => _studio.hostModels(type, url);
+  Future<List<Map<String, String>>> hostModels(String type, String url) =>
+      _studio.hostModels(type, url);
   Future<bool> rename(String id, String title) => _studio.rename(id, title);
-  Future<void> saveHostKey(String type, String url, String key) => _studio.saveHostKey(type, url, key);
+  Future<void> saveHostKey(String type, String url, String key) =>
+      _studio.saveHostKey(type, url, key);
 }

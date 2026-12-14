@@ -17,6 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:shelf/shelf.dart' as shelf;
+import 'package:front_porch_ai/services/localized_message.dart';
 
 import 'package:front_porch_ai/services/web/util/util.dart';
 import 'package:front_porch_ai/services/web/web_server_deps.dart';
@@ -28,7 +29,12 @@ class WebAuthMiddleware {
 
   final WebServerDeps _deps;
 
-  static const Set<String> _publicApiPaths = {'api/health', 'api/auth/state', 'api/auth/login', 'api/auth/setup'};
+  static const Set<String> _publicApiPaths = {
+    'api/health',
+    'api/auth/state',
+    'api/auth/login',
+    'api/auth/setup',
+  };
 
   shelf.Middleware get middleware => (shelf.Handler inner) {
     return (shelf.Request request) async {
@@ -39,9 +45,18 @@ class WebAuthMiddleware {
       }
 
       final token = Cookies.sessionToken(request);
-      final userId = token == null ? null : await _deps.auth.sessions.validate(token);
+      final userId = token == null
+          ? null
+          : await _deps.auth.sessions.validate(token);
       if (userId == null) {
-        return JsonResponse.unauthorized('Authentication required');
+        return JsonResponse.error(
+          401,
+          'Authentication required',
+          localized: LocalizedMessage(
+            'auth.authentication_required',
+            'Authentication required',
+          ),
+        );
       }
 
       final cb = _deps.onClientActive;
@@ -65,7 +80,14 @@ class WebAuthMiddleware {
       }
     }
     String os = '';
-    for (final o in const ['Android', 'iPhone', 'iPad', 'Windows', 'Mac', 'Linux']) {
+    for (final o in const [
+      'Android',
+      'iPhone',
+      'iPad',
+      'Windows',
+      'Mac',
+      'Linux',
+    ]) {
       if (ua.contains(o)) {
         os = o == 'Mac' ? 'macOS' : (o == 'iPhone' || o == 'iPad' ? 'iOS' : o);
         break;

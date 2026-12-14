@@ -9,6 +9,7 @@
 // Every call attaches the access token as an X-Stoop-Token header; on a 401 we
 // refresh once (single-flight) and retry, mirroring the desktop AuthState.
 
+import { metadataOf, type MessageMetadata } from '../api/localization';
 import type {
   StoopAup,
   StoopBrowsePage,
@@ -31,10 +32,12 @@ export class StoopError extends Error {
   status: number;
   /** Machine-readable upstream code (invalid_credentials, email_taken, …). */
   code: string;
-  constructor(status: number, code: string) {
+  i18n: MessageMetadata;
+  constructor(status: number, code: string, payload: unknown = {}) {
     super(code);
     this.status = status;
     this.code = code;
+    this.i18n = metadataOf(payload);
   }
 }
 
@@ -143,7 +146,7 @@ async function raw<T>(
     /* non-JSON body — fall through to the status check */
   }
   if (!res.ok) {
-    throw new StoopError(res.status, (data.error as string) || `http_${res.status}`);
+    throw new StoopError(res.status, (data.error as string) || `http_${res.status}`, data);
   }
   return data as T;
 }
