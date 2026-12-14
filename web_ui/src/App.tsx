@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
@@ -42,6 +43,8 @@ restoreSpellCheckLang();
 
 export function App() {
   const { loading, setupRequired, authenticated, unreachable } = useAuth();
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
 
   useEffect(() => {
     if (authenticated) void syncSpellCheckLang();
@@ -51,7 +54,7 @@ export function App() {
   if (loading) {
     return (
       <div className="centered">
-        <div className="spinner" aria-label="Loading" />
+        <div className="spinner" aria-label={message('loading')} />
       </div>
     );
   }

@@ -5,6 +5,7 @@
 // and the bulk-selection bar. Presentational — every action is a callback.
 
 import type { MouseEvent } from 'react';
+import { useIntl } from 'react-intl';
 import type { SearchScope } from '../../hooks/useLibrary';
 import { HomeModeToggle } from '../HomeModeToggle';
 
@@ -44,12 +45,14 @@ export function LibraryToolbar({
   onStartSelect: () => void;
   onStartOrganize: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div className="search-row">
       <HomeModeToggle mode="chats" />
       <input
         className="search"
-        placeholder="Search characters…"
+        placeholder={message('searchCharacters')}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
@@ -57,27 +60,27 @@ export function LibraryToolbar({
         className="sort-select"
         value={sort}
         onChange={(e) => setSort(e.target.value)}
-        aria-label="Sort characters"
+        aria-label={message('sortCharacters')}
       >
-        <option value="name">Name</option>
-        <option value="recent">Recent</option>
-        <option value="messages">Most messages</option>
-        <option value="importDate">Import date</option>
+        <option value="name">{message('sortName')}</option>
+        <option value="recent">{message('sortRecent')}</option>
+        <option value="messages">{message('sortMostMessages')}</option>
+        <option value="importDate">{message('sortImportDate')}</option>
       </select>
       {searching && (
         <select
           className="sort-select"
           value={scope}
           onChange={(e) => setScope(e.target.value as SearchScope)}
-          aria-label="Search scope"
-          title="Where to search"
+          aria-label={message('searchScope')}
+          title={message('whereToSearch')}
         >
-          <option value="currentFolder">This folder</option>
-          <option value="folderRecursive">+ Subfolders</option>
-          <option value="allCharacters">Everywhere</option>
+          <option value="currentFolder">{message('scopeThisFolder')}</option>
+          <option value="folderRecursive">{message('scopeSubfolders')}</option>
+          <option value="allCharacters">{message('scopeEverywhere')}</option>
         </select>
       )}
-      <label className="grid-size" title="Card size">
+      <label className="grid-size" title={message('cardSize')}>
         <span aria-hidden>🔍</span>
         <input
           type="range"
@@ -86,30 +89,30 @@ export function LibraryToolbar({
           step={10}
           value={gridMin}
           onChange={(e) => setGridMin(Number(e.target.value))}
-          aria-label="Card size"
+          aria-label={message('cardSize')}
         />
       </label>
       <button
         className="ghost import-btn"
         onClick={onRefresh}
-        title="Refresh character list (pick up external changes, e.g. Character Card Forge)"
+        title={message('refreshTooltip')}
       >
         ⟳
       </button>
       <button
         className="ghost import-btn"
         onClick={onStartSelect}
-        title="Multi-select characters (for organizing, moving, etc.)"
+        title={message('multiSelectTooltip')}
       >
         ☑
       </button>
-      <button className="ghost import-btn" onClick={onStartOrganize} title="Organize into folders">
+      <button className="ghost import-btn" onClick={onStartOrganize} title={message('organizeTooltip')}>
         📂
       </button>
       <button
         className="ghost import-btn"
         onClick={onNewFolder}
-        title={inFolder ? 'New Subfolder' : 'New Folder'}
+        title={message(inFolder ? 'newSubfolderCaps' : 'newFolderCaps')}
       >
         📁＋
       </button>
@@ -117,9 +120,9 @@ export function LibraryToolbar({
         className="ghost import-btn"
         disabled={importing}
         onClick={onImportMenu}
-        title="Import or discover characters"
+        title={message('importTooltip')}
       >
-        {importing ? 'Importing…' : '⬆ Import ▾'}
+        {importing ? message('importBusy') : message('importButton')}
       </button>
     </div>
   );
@@ -147,31 +150,33 @@ export function SelectionBar({
   onDelete: () => void;
   onCancel: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div className="selection-bar">
-      <button className="icon-btn" title="Cancel selection" aria-label="Cancel selection" onClick={onCancel}>
+      <button className="icon-btn" title={message('cancelSelection')} aria-label={message('cancelSelection')} onClick={onCancel}>
         ✕
       </button>
       <span className="sel-count" data-organizing={organizing || undefined}>
-        {count} selected
+        {message('selectedCount', { count })}
       </span>
       <button className="link-btn" onClick={onSelectAll}>
-        Select all
+        {message('selectAll')}
       </button>
       <button className="link-btn" disabled={count === 0} onClick={onSelectNone}>
-        Select none
+        {message('selectNone')}
       </button>
       <div className="sel-actions">
         <button className="ghost small" disabled={count === 0} onClick={onMove}>
-          📁 Move to folder
+          {message('moveButton')}
         </button>
         {onExport && (
           <button className="ghost small" disabled={count === 0 || exporting} onClick={onExport}>
-            {exporting ? 'Exporting…' : '⬇ Export'}
+            {exporting ? message('exportBusy') : message('exportButton')}
           </button>
         )}
         <button className="danger-btn small" disabled={count === 0} onClick={onDelete}>
-          🗑 Delete
+          {message('deleteButton')}
         </button>
       </div>
     </div>

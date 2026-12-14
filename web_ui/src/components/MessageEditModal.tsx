@@ -15,6 +15,7 @@ import {
   useState,
   type UIEvent,
 } from 'react';
+import { useIntl } from 'react-intl';
 import { useBackDismiss } from '../hooks/useBackDismiss';
 import { renderRpInline } from './rpText';
 import { joinMessageEdit, splitMessageForEdit } from './messageEdit';
@@ -39,6 +40,8 @@ export function MessageEditModal({
   /** Rejects with a user-facing message when the desktop didn't take it. */
   onSave: (text: string) => Promise<void>;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const initial = useMemo(() => splitMessageForEdit(initialText), [initialText]);
   const thinkingShown = showThinking || initial.thinking.length > 0;
   const [thinking, setThinking] = useState(initial.thinking);
@@ -100,7 +103,7 @@ export function MessageEditModal({
     () => onCancelRef.current(),
     () => {
       if (!dirtyRef.current) return true;
-      return window.confirm('Discard unsaved changes?');
+      return window.confirm(message('discardUnsaved'));
     },
   );
 
@@ -137,16 +140,16 @@ export function MessageEditModal({
       <div
         className="modal msg-edit-modal"
         role="dialog"
-        aria-label="Edit message"
+        aria-label={message('editMessageTooltip')}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="msg-edit-modal-head">
           <span className="msg-edit-modal-title">
-            <span aria-hidden="true">✎</span> Edit Message
+            <span aria-hidden="true">✎</span> {message('editMessageTitle')}
           </span>
           <div className="msg-edit-modal-actions">
             <button type="button" className="ghost" onClick={requestCancel}>
-              Cancel
+              {message('cancel')}
             </button>
             <button
               type="button"
@@ -154,13 +157,13 @@ export function MessageEditModal({
               disabled={saving}
               onClick={() => void save()}
             >
-              {saving ? 'Saving…' : 'Save'}
+              {saving ? message('saving') : message('save')}
             </button>
           </div>
         </div>
         {saveError && (
           <p className="error" role="alert">
-            ⚠️ {saveError} Your changes are still here.
+            ⚠️ {saveError} {message('editChangesKept')}
           </p>
         )}
 
@@ -170,11 +173,11 @@ export function MessageEditModal({
             className="msg-edit-think-toggle"
             onClick={() => setThinkingOpen((v) => !v)}
           >
-            <span>{thinkingOpen ? '▾' : '▸'} 💭 Thinking</span>
+            <span>{thinkingOpen ? '▾' : '▸'} {message('thinkingToggle')}</span>
             {thinking.trim() ? (
-              <span className="msg-edit-think-badge">{thinking.trim().length} chars</span>
+              <span className="msg-edit-think-badge">{message('charCountShort', { count: thinking.trim().length })}</span>
             ) : (
-              <span className="muted small">Edit model reasoning (no tags needed)</span>
+              <span className="muted small">{message('editReasoningLabel')}</span>
             )}
           </button>
         )}
@@ -184,13 +187,13 @@ export function MessageEditModal({
               className="msg-edit-thinking"
               value={thinking}
               onChange={(e) => setThinking(e.target.value)}
-              placeholder="Model reasoning / chain-of-thought…"
+              placeholder={message('reasoningPlaceholder')}
               rows={5}
               spellCheck
             />
           )}
 
-          <label className="msg-edit-body-label">Message</label>
+          <label className="msg-edit-body-label">{message('messageLabel')}</label>
           <div className="msg-edit-body-area">
             <div className="msg-edit-backdrop" ref={backdropRef} aria-hidden="true">
               {renderRpInline(body.endsWith('\n') ? body : `${body}\n`, 'edit', false)}
@@ -200,7 +203,7 @@ export function MessageEditModal({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               onScroll={syncScroll}
-              placeholder={'Message text…  "dialogue" and *actions* are highlighted'}
+              placeholder={message('messagePlaceholder')}
               autoFocus={!coarsePointer()}
               spellCheck
             />
@@ -209,10 +212,10 @@ export function MessageEditModal({
 
         <div className="msg-edit-modal-foot">
           <span className="muted small">
-            {charCount.toLocaleString()} characters
-            {dirty ? ' · Unsaved' : ''}
+            {message('charCountLong', { count: charCount })}
+            {dirty ? message('unsavedSuffix') : ''}
           </span>
-          <span className="muted small">Esc cancel · ⌘/Ctrl+Enter save</span>
+          <span className="muted small">{message('editFooter')}</span>
         </div>
       </div>
     </div>

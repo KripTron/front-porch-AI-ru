@@ -27,22 +27,22 @@ export function characterCardMenu(
   },
 ): CardMenuItem[] {
   return [
-    { label: 'Start New Chat', icon: '💬', onClick: a.onNewChat },
-    { label: 'Manage Chats', icon: '📂', onClick: a.onHistory },
-    { label: 'Edit Character', icon: '✏️', onClick: a.onEdit },
-    { label: 'AI Enhance', icon: '✨', onClick: a.onEnhance },
-    { label: 'Avatar Gallery', icon: '🖼', onClick: a.onAvatarGallery },
-    { label: 'Duplicate Character', icon: '⧉', onClick: a.onDuplicate },
+    { labelKey: 'menuStartNewChat', icon: '💬', onClick: a.onNewChat },
+    { labelKey: 'menuManageChats', icon: '📂', onClick: a.onHistory },
+    { labelKey: 'menuEditCharacter', icon: '✏️', onClick: a.onEdit },
+    { labelKey: 'menuAiEnhance', icon: '✨', onClick: a.onEnhance },
+    { labelKey: 'menuAvatarGallery', icon: '🖼', onClick: a.onAvatarGallery },
+    { labelKey: 'menuDuplicateCharacter', icon: '⧉', onClick: a.onDuplicate },
     ...(a.onUseAsPersona
-      ? [{ label: 'Use as Persona', icon: '🎭', onClick: a.onUseAsPersona }]
+      ? [{ labelKey: 'menuUseAsPersona', icon: '🎭', onClick: a.onUseAsPersona }]
       : []),
-    { label: 'Export PNG', icon: '🖼', onClick: a.onExportPng },
-    { label: 'Export JSON', icon: '📄', onClick: a.onExportJson },
-    { label: 'Move to Folder…', icon: '📁', onClick: a.onMove },
+    { labelKey: 'menuExportPng', icon: '🖼', onClick: a.onExportPng },
+    { labelKey: 'menuExportJson', icon: '📄', onClick: a.onExportJson },
+    { labelKey: 'menuMoveFolderEllipsis', icon: '📁', onClick: a.onMove },
     ...(a.inFolder
-      ? [{ label: 'Remove from Folder', icon: '📤', onClick: a.onRemoveFolder }]
+      ? [{ labelKey: 'menuRemoveFromFolder', icon: '📤', onClick: a.onRemoveFolder }]
       : []),
-    { label: 'Delete', icon: '🗑', danger: true, onClick: a.onDelete },
+    { labelKey: 'delete', icon: '🗑', danger: true, onClick: a.onDelete },
   ];
 }
 
@@ -62,17 +62,17 @@ export function groupCardMenu(
   },
 ): CardMenuItem[] {
   return [
-    { label: 'Start New Chat', icon: '💬', onClick: a.onNewChat },
-    { label: 'Manage Chats', icon: '📂', onClick: a.onHistory },
-    { label: 'Edit Group', icon: '✏️', onClick: a.onEdit },
-    { label: 'Duplicate Group', icon: '⧉', onClick: a.onDuplicate },
-    { label: 'Export PNG', icon: '🖼', onClick: a.onExportPng },
-    { label: 'Extract Characters', icon: '👥', onClick: a.onExtract },
-    { label: 'Move to Folder', icon: '📁', onClick: a.onMove },
+    { labelKey: 'menuStartNewChat', icon: '💬', onClick: a.onNewChat },
+    { labelKey: 'menuManageChats', icon: '📂', onClick: a.onHistory },
+    { labelKey: 'menuEditGroup', icon: '✏️', onClick: a.onEdit },
+    { labelKey: 'menuDuplicateGroup', icon: '⧉', onClick: a.onDuplicate },
+    { labelKey: 'menuExportPng', icon: '🖼', onClick: a.onExportPng },
+    { labelKey: 'menuExtract', icon: '👥', onClick: a.onExtract },
+    { labelKey: 'menuMoveFolder', icon: '📁', onClick: a.onMove },
     ...(a.inFolder
-      ? [{ label: 'Remove from Folder', icon: '📤', onClick: a.onRemoveFolder }]
+      ? [{ labelKey: 'menuRemoveFromFolder', icon: '📤', onClick: a.onRemoveFolder }]
       : []),
-    { label: 'Delete', icon: '🗑', danger: true, onClick: a.onDelete },
+    { labelKey: 'delete', icon: '🗑', danger: true, onClick: a.onDelete },
   ];
 }
 
@@ -86,9 +86,9 @@ export function folderCardMenu(
   },
 ): CardMenuItem[] {
   return [
-    { label: 'Rename Folder', icon: '✏️', onClick: a.onRename },
-    { label: 'New Subfolder', icon: '📂', onClick: a.onNewSubfolder },
-    { label: 'Delete Folder…', icon: '🗑', danger: true, onClick: a.onDelete },
+    { labelKey: 'menuRenameFolder', icon: '✏️', onClick: a.onRename },
+    { labelKey: 'newSubfolderCaps', icon: '📂', onClick: a.onNewSubfolder },
+    { labelKey: 'menuDeleteFolderEllipsis', icon: '🗑', danger: true, onClick: a.onDelete },
   ];
 }
 
@@ -100,15 +100,15 @@ export function importCardMenu(a: {
   onImportPorch?: () => void;
 }): CardMenuItem[] {
   return [
-    { label: 'Import Cards', icon: '🖼', onClick: a.onImportCards },
-    { label: 'Import Folder', icon: '📁', onClick: a.onImportFolder },
+    { labelKey: 'importMenuCards', icon: '🖼', onClick: a.onImportCards },
+    { labelKey: 'importMenuFolder', icon: '📁', onClick: a.onImportFolder },
     {
-      label: 'Import Backyard AI (.byaf)',
+      labelKey: 'importMenuByaf',
       icon: '📦',
       onClick: a.onImportByaf,
     },
     ...(a.onImportPorch
-      ? [{ label: 'Import .porch / .porchpack', icon: '🗂', onClick: a.onImportPorch }]
+      ? [{ labelKey: 'importMenuPorch', icon: '🗂', onClick: a.onImportPorch }]
       : []),
   ];
 }

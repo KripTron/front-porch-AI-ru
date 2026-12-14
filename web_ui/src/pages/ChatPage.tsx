@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { CastBar } from '../components/CastBar';
@@ -43,6 +44,8 @@ import { useUserMessageSide } from '../userMessageSide';
 import { resolveFocusedId } from '../chatFocus';
 
 export function ChatPage() {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const navigate = useNavigate();
   const { isDesktop, isPhone } = useLayout();
   const followStreamingReplies = useFollowStreamingReplies();
@@ -254,7 +257,7 @@ export function ChatPage() {
         <div className="page centered-col">
           <p className="muted">⚠️ {loadError}</p>
           <button className="primary" onClick={() => void refresh()}>
-            Try again
+            {message('tryAgain')}
           </button>
         </div>
       );
@@ -275,9 +278,9 @@ export function ChatPage() {
   if (cast.length === 0 && !state.character) {
     return (
       <div className="page centered-col">
-        <p className="muted">No character selected.</p>
+        <p className="muted">{message('noCharacterSelected')}</p>
         <button className="primary" onClick={() => navigate('/')}>
-          Choose a character
+          {message('chooseCharacter')}
         </button>
       </div>
     );
@@ -286,7 +289,7 @@ export function ChatPage() {
   const lastIndex = state.messages.length - 1;
   const multiCast = cast.length > 1;
   const focused = cast.find((c) => c.id === focusedId) ?? cast.find((c) => c.isHost) ?? cast[0];
-  const title = state.chatTitle || state.character?.name || 'Chat';
+  const title = state.chatTitle || state.character?.name || message('chatTitleFallback');
   const editId = !state.isGroupMode ? focused?.dbId ?? state.character?.id : undefined;
   const editPath = state.isGroupMode
     ? focused?.dbId && state.groupId

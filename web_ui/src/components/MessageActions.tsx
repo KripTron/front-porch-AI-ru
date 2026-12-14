@@ -14,6 +14,7 @@
 // logic.
 
 import { FormEvent, KeyboardEvent, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import { type Message } from './chatTypes';
 import { ContextBudgetModal } from './ContextBudgetModal';
@@ -95,6 +96,8 @@ export function MessageActions({
    *  `regenerableHostBelowGuestsIndex`). Its bubble gets the second ⟳. */
   regenerableHostBelowGuests?: number | null;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const count = m.swipeCount ?? 1;
   const idx = (m.swipeIndex ?? 0) + 1;
   const [picker, setPicker] = useState(false);
@@ -124,7 +127,7 @@ export function MessageActions({
     void api
       .post('/api/chat/select-variant', { messageIndex: 0, variantIndex: next })
       .then(() => onVariantPicked?.())
-      .catch((e) => onActionFailed?.('switch greetings', e));
+      .catch((e) => onActionFailed?.(message('whatSwitchGreetings'), e));
   };
   const openCritique = (main = false) => {
     setRegenMain(main);
@@ -165,23 +168,23 @@ export function MessageActions({
       <div className={`msg-actions${m.isUser ? ' user' : ''}`}>
       {/* Buried-host regen, first in the row as on desktop (legacy path). */}
       {!m.isUser && !isImage && regenerableHostBelowGuests === m.index && (
-        <button className="icon-btn" title="Regenerate main character (removes the NPC’s reply)" disabled={busy} onClick={() => openCritique(true)}>⟳</button>
+        <button className="icon-btn" title={message('regenMainTooltip')} disabled={busy} onClick={() => openCritique(true)}>⟳</button>
       )}
       {canSwipe && (
         <span className="swipe">
-          <button className="icon-btn" title="Previous" disabled={busy}
+          <button className="icon-btn" title={message('previous')} disabled={busy}
             onClick={() => isGreet ? cycleGreet(-1) : onSwipe(m.index, -1)}>◀</button>
           <span className="swipe-count">
             {isGreet ? `${greetingIndex + 1}/${greetCount}` : `${idx}/${Math.max(count, idx)}`}
           </span>
-          <button className="icon-btn" title={isGreet ? 'Next greet' : 'Next / new swipe'} disabled={busy}
+          <button className="icon-btn" title={isGreet ? message('nextGreet') : message('nextSwipe')} disabled={busy}
             onClick={() => isGreet ? cycleGreet(1) : onSwipe(m.index, 1)}>▶</button>
         </span>
       )}
       {showPicker && (
         <button
           className="icon-btn"
-          title={isGreet ? 'Select greet' : 'Select variant'}
+          title={isGreet ? message('selectGreet') : message('selectVariant')}
           disabled={busy}
           onClick={() => setPicker(true)}
         >
@@ -190,35 +193,35 @@ export function MessageActions({
       )}
       {!m.isUser && !isImage && isLast && m.index !== 0 && (
         <>
-          <button className="icon-btn" title="Regenerate" disabled={busy} onClick={() => openCritique()}>⟳</button>
-          <button className="icon-btn" title="Continue" disabled={busy} onClick={onContinue}>⏩</button>
+          <button className="icon-btn" title={message('regenerate')} disabled={busy} onClick={() => openCritique()}>⟳</button>
+          <button className="icon-btn" title={message('continueAction')} disabled={busy} onClick={onContinue}>⏩</button>
         </>
       )}
       {!m.isUser && !isImage && isLast && m.index === 0 && (
-        <button className="icon-btn" title="Continue" disabled={busy} onClick={onContinue}>⏩</button>
+        <button className="icon-btn" title={message('continueAction')} disabled={busy} onClick={onContinue}>⏩</button>
       )}
       {/* When the last message is the user's (e.g. the AI reply was deleted),
           offer a Generate-reply button — same backend regenerate() call, which
           now generates a fresh response from the trailing prompt. Desktop parity
           for #85. */}
       {m.isUser && isLast && (
-        <button className="icon-btn" title="Generate reply" disabled={busy} onClick={() => onRegenerate()}>⟳</button>
+        <button className="icon-btn" title={message('generateReply')} disabled={busy} onClick={() => onRegenerate()}>⟳</button>
       )}
       {/* Desktop parity: a System banner is not spoken (director notes are user rows). */}
       {canSpeak && !m.isUser && m.sender !== 'System' && m.text.trim() !== '' && (
         <SpeakButton text={m.text} messageIndex={m.index} speechRef={m.speechRef} />
       )}
       {!m.isUser && m.hasContext && (
-        <button className="icon-btn" title="Inspect prompt" onClick={() => setInspecting(true)}>📊</button>
+        <button className="icon-btn" title={message('inspectPromptTooltip')} onClick={() => setInspecting(true)}>📊</button>
       )}
       {!m.isUser && m.hasTokenAlts && (
-        <button className="icon-btn" title="Other words" onClick={() => setOtherWords(true)}>🔀</button>
+        <button className="icon-btn" title={message('otherWordsTooltip')} onClick={() => setOtherWords(true)}>🔀</button>
       )}
       {m.sender !== 'System' && (
         <button className="icon-btn" title="Fork from here" disabled={busy} onClick={onFork}>⑂</button>
       )}
-      <button className="icon-btn" title="Edit" disabled={busy} onClick={onEdit}>✎</button>
-      <button className="icon-btn" title="Delete" disabled={busy && isLast} onClick={onDelete}>🗑</button>
+      <button className="icon-btn" title={message('edit')} disabled={busy} onClick={onEdit}>✎</button>
+      <button className="icon-btn" title={message('delete')} disabled={busy && isLast} onClick={onDelete}>🗑</button>
       </div>
       {inspecting && (
         <ContextBudgetModal messageIndex={m.index} onClose={() => setInspecting(false)} />
@@ -246,12 +249,12 @@ export function MessageActions({
             onKeyDown={critiqueKey}
           >
             <div className="drawer-head">
-              <span>Regenerate</span>
-              <button type="button" className="link-btn" onClick={closeCritique} aria-label="Close">
+              <span>{message('regenerate')}</span>
+              <button type="button" className="link-btn" onClick={closeCritique} aria-label={message('close')}>
                 ×
               </button>
             </div>
-            <p className="muted small">Optional note for this swipe. Leave blank to just try again.</p>
+            <p className="muted small">{message('regenNote')}</p>
             <textarea
               className="regen-critique"
               data-testid="regen-critique-field"
@@ -260,19 +263,19 @@ export function MessageActions({
               autoFocus
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="why this take was wrong — optional"
+              placeholder={message('regenPlaceholder')}
             />
             {showLookup && (
               <div className="regen-lookup">
                 {lookupWeb ? (
-                  <div className="regen-lookup-toggle" role="group" aria-label="Where to look">
+                  <div className="regen-lookup-toggle" role="group" aria-label={message('whereToLook')}>
                     <button
                       type="button"
                       data-testid="regen-lookup-web"
                       aria-pressed={!lookupIsWiki}
                       onClick={() => setLookupIsWiki(false)}
                     >
-                      Web
+                      {message('webChip')}
                     </button>
                     <button
                       type="button"
@@ -281,11 +284,11 @@ export function MessageActions({
                       disabled={!lookupWiki}
                       onClick={() => lookupWiki && setLookupIsWiki(true)}
                     >
-                      Wiki
+                      {message('wikiChip')}
                     </button>
                   </div>
                 ) : (
-                  <span className="muted small" data-testid="regen-lookup-wiki">Wiki</span>
+                  <span className="muted small" data-testid="regen-lookup-wiki">{message('wikiChip')}</span>
                 )}
                 <input
                   className="regen-lookup-query"
@@ -293,14 +296,14 @@ export function MessageActions({
                   maxLength={256}
                   value={lookupQuery}
                   onChange={(e) => setLookupQuery(e.target.value)}
-                  placeholder="the exact words to look up — optional"
+                  placeholder={message('lookupPlaceholder')}
                 />
               </div>
             )}
             <div className="regen-critique-actions">
               <span className="muted small regen-critique-chord">⌘/Ctrl+Enter</span>
-              <button type="button" className="link-btn" onClick={closeCritique}>Cancel</button>
-              <button type="submit">Regenerate</button>
+              <button type="button" className="link-btn" onClick={closeCritique}>{message('cancel')}</button>
+              <button type="submit">{message('regenerate')}</button>
             </div>
           </form>
         </div>
@@ -333,6 +336,8 @@ export function BubbleActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const [inspecting, setInspecting] = useState(false);
   const [otherWords, setOtherWords] = useState(false);
   return (
@@ -341,16 +346,16 @@ export function BubbleActions({
         <SpeakButton text={m.text} messageIndex={m.index} speechRef={m.speechRef} icon={<IconSpeaker />} />
       )}
       {!m.isUser && m.hasContext && (
-        <button className="icon-btn" title="Inspect prompt" onClick={() => setInspecting(true)}><IconInspect /></button>
+        <button className="icon-btn" title={message('inspectPromptTooltip')} onClick={() => setInspecting(true)}><IconInspect /></button>
       )}
       {!m.isUser && m.hasTokenAlts && (
-        <button className="icon-btn" title="Other words" onClick={() => setOtherWords(true)}><IconShuffle /></button>
+        <button className="icon-btn" title={message('otherWordsTooltip')} onClick={() => setOtherWords(true)}><IconShuffle /></button>
       )}
-      <button className="icon-btn" title="Edit" disabled={busy} onClick={onEdit}><IconEdit /></button>
+      <button className="icon-btn" title={message('edit')} disabled={busy} onClick={onEdit}><IconEdit /></button>
       {m.sender !== 'System' && (
         <button className="icon-btn" title="Fork from here" disabled={busy} onClick={onFork}><IconFork /></button>
       )}
-      <button className="icon-btn" title="Delete" disabled={busy && isLast} onClick={onDelete}><IconTrash /></button>
+      <button className="icon-btn" title={message('delete')} disabled={busy && isLast} onClick={onDelete}><IconTrash /></button>
       {inspecting && (
         <ContextBudgetModal messageIndex={m.index} onClose={() => setInspecting(false)} />
       )}
@@ -398,6 +403,8 @@ export function ReplyActions({
    *  `regenerableHostBelowGuestsIndex`). Its bubble gets the second ⟳. */
   regenerableHostBelowGuests?: number | null;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const { count, isImage, hasSwipeVariants, isGreet, canSwipe } = swipeFacts(
     m,
     isLast,
@@ -418,7 +425,7 @@ export function ReplyActions({
     void api
       .post('/api/chat/select-variant', { messageIndex: 0, variantIndex: next })
       .then(() => onVariantPicked?.())
-      .catch((e) => onActionFailed?.('switch greetings', e));
+      .catch((e) => onActionFailed?.(message('whatSwitchGreetings'), e));
   };
   const openCritique = (main = false) => {
     setRegenMain(main);
@@ -462,7 +469,7 @@ export function ReplyActions({
       {!m.isUser && !isImage && regenerableHostBelowGuests === m.index && (
         <button
           className="icon-btn"
-          title="Regenerate main character (removes the NPC’s reply)"
+          title={message('regenMainTooltip')}
           disabled={busy}
           onClick={() => openCritique(true)}
         >
@@ -473,31 +480,31 @@ export function ReplyActions({
           continue, then the swipe pair, then the version picker. */}
       {!m.isUser && !isImage && isLast && m.index !== 0 && (
         <>
-          <button className="icon-btn" title="Regenerate" disabled={busy} onClick={() => openCritique()}><IconRegenerate /></button>
-          <button className="icon-btn" title="Continue" disabled={busy} onClick={onContinue}><IconContinue /></button>
+          <button className="icon-btn" title={message('regenerate')} disabled={busy} onClick={() => openCritique()}><IconRegenerate /></button>
+          <button className="icon-btn" title={message('continueAction')} disabled={busy} onClick={onContinue}><IconContinue /></button>
         </>
       )}
       {!m.isUser && !isImage && isLast && m.index === 0 && (
-        <button className="icon-btn" title="Continue" disabled={busy} onClick={onContinue}><IconContinue /></button>
+        <button className="icon-btn" title={message('continueAction')} disabled={busy} onClick={onContinue}><IconContinue /></button>
       )}
       {m.isUser && isLast && (
-        <button className="icon-btn" title="Generate reply" disabled={busy} onClick={() => onRegenerate()}><IconRegenerate /></button>
+        <button className="icon-btn" title={message('generateReply')} disabled={busy} onClick={() => onRegenerate()}><IconRegenerate /></button>
       )}
       {canSwipe && (
         <span className="swipe">
-          <button className="icon-btn" title="Previous" disabled={busy}
+          <button className="icon-btn" title={message('previous')} disabled={busy}
             onClick={() => isGreet ? cycleGreet(-1) : onSwipe(m.index, -1)}><IconChevronLeft /></button>
           <span className="swipe-count">
             {isGreet ? `${greetingIndex + 1}/${greetCount}` : `${idx}/${Math.max(count, idx)}`}
           </span>
-          <button className="icon-btn" title={isGreet ? 'Next greet' : 'Next / new swipe'} disabled={busy}
+          <button className="icon-btn" title={isGreet ? message('nextGreet') : message('nextSwipe')} disabled={busy}
             onClick={() => isGreet ? cycleGreet(1) : onSwipe(m.index, 1)}><IconChevronRight /></button>
         </span>
       )}
       {showPicker && (
         <button
           className="icon-btn"
-          title={isGreet ? 'Select greet' : 'Select variant'}
+          title={isGreet ? message('selectGreet') : message('selectVariant')}
           disabled={busy}
           onClick={() => setPicker(true)}
         >
@@ -559,6 +566,8 @@ function RegenCritiqueModal({
   onConfirm: (e?: FormEvent) => void;
   onKeyDown: (e: KeyboardEvent<HTMLFormElement>) => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <form
@@ -569,12 +578,12 @@ function RegenCritiqueModal({
         onKeyDown={onKeyDown}
       >
         <div className="drawer-head">
-          <span>Regenerate</span>
-          <button type="button" className="link-btn" onClick={onClose} aria-label="Close">
+          <span>{message('regenerate')}</span>
+          <button type="button" className="link-btn" onClick={onClose} aria-label={message('close')}>
             ×
           </button>
         </div>
-        <p className="muted small">Optional note for this swipe. Leave blank to just try again.</p>
+        <p className="muted small">{message('regenNote')}</p>
         <textarea
           className="regen-critique"
           data-testid="regen-critique-field"
@@ -583,19 +592,19 @@ function RegenCritiqueModal({
           autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="why this take was wrong — optional"
+          placeholder={message('regenPlaceholder')}
         />
         {showLookup && (
           <div className="regen-lookup">
             {lookupWeb ? (
-              <div className="regen-lookup-toggle" role="group" aria-label="Where to look">
+              <div className="regen-lookup-toggle" role="group" aria-label={message('whereToLook')}>
                 <button
                   type="button"
                   data-testid="regen-lookup-web"
                   aria-pressed={!lookupIsWiki}
                   onClick={() => setLookupIsWiki(false)}
                 >
-                  Web
+                  {message('webChip')}
                 </button>
                 <button
                   type="button"
@@ -604,11 +613,11 @@ function RegenCritiqueModal({
                   disabled={!lookupWiki}
                   onClick={() => lookupWiki && setLookupIsWiki(true)}
                 >
-                  Wiki
+                  {message('wikiChip')}
                 </button>
               </div>
             ) : (
-              <span className="muted small" data-testid="regen-lookup-wiki">Wiki</span>
+              <span className="muted small" data-testid="regen-lookup-wiki">{message('wikiChip')}</span>
             )}
             <input
               className="regen-lookup-query"
@@ -616,14 +625,14 @@ function RegenCritiqueModal({
               maxLength={256}
               value={lookupQuery}
               onChange={(e) => setLookupQuery(e.target.value)}
-              placeholder="the exact words to look up — optional"
+              placeholder={message('lookupPlaceholder')}
             />
           </div>
         )}
         <div className="regen-critique-actions">
           <span className="muted small regen-critique-chord">⌘/Ctrl+Enter</span>
-          <button type="button" className="link-btn" onClick={onClose}>Cancel</button>
-          <button type="submit">Regenerate</button>
+          <button type="button" className="link-btn" onClick={onClose}>{message('cancel')}</button>
+          <button type="submit">{message('regenerate')}</button>
         </div>
       </form>
     </div>

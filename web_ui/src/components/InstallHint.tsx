@@ -8,6 +8,7 @@
 // iOS (and anywhere without a real prompt) this renders nothing.
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -25,6 +26,8 @@ export function InstallHint() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [installed, setInstalled] = useState(isStandalone());
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
 
   useEffect(() => {
     const onPrompt = (e: Event) => {
@@ -51,14 +54,14 @@ export function InstallHint() {
   return (
     <div className="install-hint">
       <div className="install-hint-body">
-        <strong>Install Front Porch</strong>
+        <strong>{message('installHintTitle')}</strong>
         <p className="muted small">
-          Add it to your home screen for a full-screen, app-like experience.
+          {message('installHintBody')}
         </p>
       </div>
       <div className="install-hint-actions">
-        <button className="primary" onClick={install}>Install</button>
-        <button className="link-btn" onClick={() => setDismissed(true)}>Dismiss</button>
+        <button className="primary" onClick={install}>{message('installBtn')}</button>
+        <button className="link-btn" onClick={() => setDismissed(true)}>{message('dismiss')}</button>
       </div>
     </div>
   );

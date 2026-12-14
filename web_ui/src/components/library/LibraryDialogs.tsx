@@ -7,6 +7,7 @@
 // shell.
 
 import { useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
 import type { LibFolder } from '../../hooks/useLibrary';
 
 export function PromptDialog({
@@ -22,6 +23,8 @@ export function PromptDialog({
   onConfirm: (value: string) => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const [value, setValue] = useState(initial ?? '');
   const submit = () => {
     const v = value.trim();
@@ -35,7 +38,7 @@ export function PromptDialog({
         <div className="drawer-head">
           <span>{title}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {message('close')}
           </button>
         </div>
         <input
@@ -50,7 +53,7 @@ export function PromptDialog({
         />
         <div className="modal-actions">
           <button className="ghost" onClick={onClose}>
-            Cancel
+            {message('cancel')}
           </button>
           <button className="primary" disabled={!value.trim()} onClick={submit}>
             {confirmLabel}
@@ -65,7 +68,7 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel,
-  cancelLabel = 'Cancel',
+  cancelLabel,
   danger,
   onConfirm,
   onClose,
@@ -78,19 +81,22 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
+  const msg = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
+  const cancelText = cancelLabel ?? msg('cancel');
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
           <span>{title}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {msg('close')}
           </button>
         </div>
         <p className="muted dialog-msg">{message}</p>
         <div className="modal-actions">
           <button className="ghost" onClick={onClose}>
-            {cancelLabel}
+            {cancelText}
           </button>
           <button
             className={danger ? 'danger-btn' : 'primary'}
@@ -121,21 +127,23 @@ export function ImportNameCollisionDialog({
   onReplace: (id: string) => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const [selectedId, setSelectedId] = useState(existing[0]?.id ?? '');
   const multi = existing.length > 1;
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>Character already exists</span>
+          <span>{message('collisionTitle')}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {message('close')}
           </button>
         </div>
         <p className="muted dialog-msg">
           {multi
-            ? `You already have ${existing.length} characters named "${cardName}". Keep both (add another), or replace one — replacing keeps that card's chat history.`
-            : `You already have a character named "${cardName}". Keep both (add another copy), or replace the existing card and keep its chat history.`}
+            ? message('collisionMulti', { count: existing.length, name: cardName })
+            : message('collisionSingle', { name: cardName })}
         </p>
         {multi && (
           <div className="collision-pick" style={{ marginBottom: 12 }}>
@@ -157,16 +165,16 @@ export function ImportNameCollisionDialog({
         )}
         <div className="modal-actions">
           <button className="ghost" onClick={onClose}>
-            Cancel
+            {message('cancel')}
           </button>
           <button className="ghost" onClick={onKeepBoth}>
-            Keep both
+            {message('keepBoth')}
           </button>
           <button
             className="primary"
             onClick={() => onReplace(selectedId || existing[0]?.id)}
           >
-            Replace existing
+            {message('replaceExisting')}
           </button>
         </div>
       </div>
@@ -185,7 +193,7 @@ export function TypeConfirmDialog({
   title,
   message,
   confirmLabel,
-  keyword = 'DELETE',
+  keyword,
   onConfirm,
   onClose,
 }: {
@@ -196,25 +204,28 @@ export function TypeConfirmDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
+  const msg = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const [typed, setTyped] = useState('');
-  const matches = typed.trim() === keyword;
+  const kw = keyword ?? msg('deleteKeyword');
+  const matches = typed.trim() === kw;
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal danger-modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
           <span>⚠️ {title}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {msg('close')}
           </button>
         </div>
         <p className="muted dialog-msg">{message}</p>
         <label className="type-confirm-label">
-          Type {keyword} to confirm:
+          {msg('typeConfirmLabel', { keyword: kw })}
           <input
             className="search"
             autoFocus
             value={typed}
-            placeholder={keyword}
+            placeholder={kw}
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && matches) {
@@ -278,13 +289,15 @@ export function PersonaPickerDialog({
   title?: string;
   recommendedId?: string | null;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>{title ?? `Start a new chat with ${subject} as…`}</span>
+          <span>{title ?? message('personaPickTitle', { subject })}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {message('close')}
           </button>
         </div>
         <div className="move-list">
@@ -292,13 +305,13 @@ export function PersonaPickerDialog({
             <button key={p.id} className="move-row" onClick={() => onPick(p.id)}>
               <span aria-hidden>🧑</span> {p.label}
               {p.id === recommendedId && (
-                <span className="persona-current">Recommended</span>
+                <span className="persona-current">{message('badgeRecommended')}</span>
               )}
-              {p.default && <span className="persona-current">Default</span>}
+              {p.default && <span className="persona-current">{message('badgeDefault')}</span>}
             </button>
           ))}
           {personas.length === 0 && (
-            <p className="muted dialog-msg">No personas yet — your default will be used.</p>
+            <p className="muted dialog-msg">{message('noPersonas')}</p>
           )}
         </div>
       </div>
@@ -317,6 +330,8 @@ export function MoveToFolderDialog({
   onPick: (folderId: string | null) => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const rows = useMemo<FolderRow[]>(() => {
     const byParent = new Map<string | null, LibFolder[]>();
     for (const f of folders) {
@@ -343,14 +358,14 @@ export function MoveToFolderDialog({
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>Move to folder</span>
+          <span>{message('moveDialogTitle')}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {message('close')}
           </button>
         </div>
         <div className="move-list">
           <button className="move-row" onClick={() => onPick(null)}>
-            <span aria-hidden>🏠</span> No folder (root)
+            <span aria-hidden>🏠</span> {message('moveNoFolderRoot')}
           </button>
           {rows.map(({ folder, depth }) => (
             <button
@@ -362,7 +377,7 @@ export function MoveToFolderDialog({
               <span aria-hidden>📁</span> {folder.name}
             </button>
           ))}
-          {rows.length === 0 && <p className="muted dialog-msg">No folders yet. Create one first.</p>}
+          {rows.length === 0 && <p className="muted dialog-msg">{message('noFoldersYet')}</p>}
         </div>
       </div>
     </div>

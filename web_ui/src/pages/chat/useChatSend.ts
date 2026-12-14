@@ -10,6 +10,7 @@ import { type ChatThemeOverrides, type Message } from '../../components/chatType
 import { joinMessageEdit } from '../../components/messageEdit';
 import { postChatSend } from '../chatSend';
 import { describeActionFailure } from './chatActionError';
+import { translate } from '../../i18n/language';
 
 /** A transcript change waiting on the user's yes (see ChatOverlays). */
 export interface PendingConfirm {
@@ -68,7 +69,7 @@ export function useChatSend(refresh: () => Promise<void>) {
       );
       await refresh();
     } catch (e) {
-      failed('regenerate that reply', e);
+      failed(translate('whatRegenerate'), e);
     }
   }, [refresh, failed]);
   const continueGen = useCallback(async () => {
@@ -76,7 +77,7 @@ export function useChatSend(refresh: () => Promise<void>) {
       await api.post('/api/chat/continue');
       await refresh();
     } catch (e) {
-      failed('continue that reply', e);
+      failed(translate('whatContinue'), e);
     }
   }, [refresh, failed]);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
@@ -92,7 +93,7 @@ export function useChatSend(refresh: () => Promise<void>) {
       await api.post(kind === 'delete' ? '/api/chat/delete' : '/api/chat/fork', { index });
       await refresh();
     } catch (e) {
-      failed(kind === 'delete' ? 'delete that message' : 'branch the chat from there', e);
+      failed(kind === 'delete' ? translate('whatDeleteMessage') : 'branch the chat from there', e);
     }
   }, [pendingConfirm, refresh, failed]);
   const swipe = useCallback(async (
@@ -109,7 +110,7 @@ export function useChatSend(refresh: () => Promise<void>) {
       });
       await refresh();
     } catch (e) {
-      failed('swipe that reply', e);
+      failed(translate('whatSwipe'), e);
     }
   }, [refresh, failed]);
   const beginEdit = useCallback((m: Message) => {
@@ -121,7 +122,7 @@ export function useChatSend(refresh: () => Promise<void>) {
       await api.post('/api/chat/edit', { index: editTarget.index, text });
     } catch (e) {
       console.warn('[chat] edit failed', e);
-      throw new Error(describeActionFailure('save your edit', e));
+      throw new Error(describeActionFailure(translate('whatSaveEdit'), e));
     }
     setEditTarget(null);
     await refresh();

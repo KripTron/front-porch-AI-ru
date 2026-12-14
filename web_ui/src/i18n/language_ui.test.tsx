@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
 import { api } from '../api/client';
 import { LanguageSettings } from '../components/LanguageSettings';
-import { LanguageProvider, receiveLanguage } from './language';
+import { LanguageProvider, receiveLanguage, translate } from './language';
 
 test('live language changes and saves preserve other form drafts', async () => {
   const english = { interfaceLanguage: 'en', generatedContentLanguage: 'en', speechRecognitionLanguage: 'en' };
@@ -45,4 +45,37 @@ test('confirmed English settings are displayed without changing host choices', a
     expect(container.querySelectorAll('select')[2].value).toBe('auto');
     expect(document.documentElement.lang).toBe('en');
   } finally { act(() => root.unmount()); container.remove(); }
+});
+
+function TranslationProbe() {
+  return (
+    <>
+      <span data-probe="no-characters">{translate('noCharacters')}</span>
+      <span data-probe="extracted-count">{translate('extractedCount', { count: 1 })}</span>
+      <span data-probe="folder-choice">{translate('folderDeleteChoice', { name: 'Анна', chars: 2, groups: 5, hasGroups: true })}</span>
+      <span data-probe="nav-home">{translate('navHome')}</span>
+      <span data-probe="regenerate">{translate('regenerate')}</span>
+    </>
+  );
+}
+
+test('translate() serves RU catalog strings under a Russian interface language', async () => {
+  const russian = { interfaceLanguage: 'ru', generatedContentLanguage: 'en', speechRecognitionLanguage: 'en' };
+  receiveLanguage(russian);
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<LanguageProvider><TranslationProbe /></LanguageProvider>));
+    const probe = (id: string) => container.querySelector(`[data-probe="${id}"]`)!.textContent;
+    expect(probe('no-characters')).toBe('Здесь пока нет персонажей.');
+    expect(probe('extracted-count')).toBe('Извлечён 1 персонаж в библиотеку.');
+    expect(probe('nav-home')).toBe('Главная');
+    expect(probe('regenerate')).toBe('Перегенерировать');
+    expect(probe('folder-choice')).toBe('Удалить «Анна»?\n\n• Только папку: 2 персонажа и 5 групп вернутся на верхний уровень.\n• Папку и персонажей: БЕЗВОЗВРАТНО удалит папку И всех персонажей внутри неё (включая вложенные папки); группы сохраняются и возвращаются на верхний уровень.');
+    expect(document.documentElement.lang).toBe('ru');
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+  }
 });

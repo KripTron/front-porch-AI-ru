@@ -11,6 +11,7 @@
 
 import { SmartImg } from '../../components/ChatAvatar';
 import type { CastMember } from '../../components/CastBar';
+import { useIntl } from 'react-intl';
 
 /** Stack at most this many member circles, as the desktop window does. */
 const STACK_MAX = 6;
@@ -38,6 +39,8 @@ export function ChatHeader({
   onBack: () => void;
   onToggleSidebar: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const avatar =
     focused && isGroupMode ? (
       <span className="chat-header-avatar group" aria-hidden>
@@ -66,7 +69,7 @@ export function ChatHeader({
 
   return (
     <div className="chat-header chat-header-desktop">
-      <button className="chat-back-btn" aria-label="Back" title="Back" onClick={onBack}>
+      <button className="chat-back-btn" aria-label={message('back')} title={message('back')} onClick={onBack}>
         ←
       </button>
       <div className="chat-header-id">
@@ -92,8 +95,8 @@ export function ChatHeader({
       </div>
       <button
         className="chat-sidebar-toggle"
-        aria-label="Toggle sidebar"
-        title="Toggle sidebar"
+        aria-label={message('toggleSidebar')}
+        title={message('toggleSidebar')}
         onClick={onToggleSidebar}
       >
         {/* The window's panel icon: a rectangle with the sidebar column. */}

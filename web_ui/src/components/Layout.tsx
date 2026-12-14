@@ -8,25 +8,26 @@ import { api } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { useLayout } from '../hooks/useBreakpoint';
 
-const NAV: { to?: string; href?: string; label: string; icon: string; end?: boolean }[] = [
-  { to: '/', label: 'Home', icon: '🏠', end: true },
-  { to: '/images', label: 'Image Studio', icon: '🖼️' },
-  { to: '/stoop', label: 'The Stoop', icon: '🏘️' },
-  { to: '/create-ai', label: 'AI Character Creator', icon: '✨', end: true },
-  { to: '/create', label: 'Create Character', icon: '➕', end: true },
-  { to: '/create-group', label: 'Create Group Chat', icon: '👥', end: true },
-  { to: '/models', label: 'Manage Models', icon: '🧠' },
-  { to: '/settings', label: 'Settings', icon: '🎛️' },
-  { to: '/persona', label: 'User Persona', icon: '👤' },
-  { to: '/worlds', label: 'Worlds', icon: '🗺️' },
-  { to: '/backups', label: 'Backups & Restore', icon: '💾' },
-  { href: 'https://discord.gg/e4tET6rpdv', label: 'Join the Discord', icon: '💬' },
-  { href: 'https://ko-fi.com/sosukeaizen37411', label: 'Buy Me a Coffee ☕', icon: '☕' },
-  { to: '/account', label: 'Account', icon: '⚙️' },
+const NAV: { to?: string; href?: string; labelKey: string; icon: string; end?: boolean }[] = [
+  { to: '/', labelKey: 'navHome', icon: '🏠', end: true },
+  { to: '/images', labelKey: 'navImageStudio', icon: '🖼️' },
+  { to: '/stoop', labelKey: 'navStoop', icon: '🏘️' },
+  { to: '/create-ai', labelKey: 'navAiCreator', icon: '✨', end: true },
+  { to: '/create', labelKey: 'navCreateCharacter', icon: '➕', end: true },
+  { to: '/create-group', labelKey: 'navCreateGroup', icon: '👥', end: true },
+  { to: '/models', labelKey: 'navManageModels', icon: '🧠' },
+  { to: '/settings', labelKey: 'settings', icon: '🎛️' },
+  { to: '/persona', labelKey: 'navUserPersona', icon: '👤' },
+  { to: '/worlds', labelKey: 'navWorlds', icon: '🗺️' },
+  { to: '/backups', labelKey: 'navBackups', icon: '💾' },
+  { href: 'https://discord.gg/e4tET6rpdv', labelKey: 'navDiscord', icon: '💬' },
+  { href: 'https://ko-fi.com/sosukeaizen37411', labelKey: 'navCoffee', icon: '☕' },
+  { to: '/account', labelKey: 'navAccount', icon: '⚙️' },
 ];
 
 export function Layout({ children }: { children: ReactNode }) {
   const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const { setAuthenticated } = useAuth();
   const { wide, bp } = useLayout();
   const navigate = useNavigate();
@@ -56,12 +57,12 @@ export function Layout({ children }: { children: ReactNode }) {
         n.to ? (
           <NavLink key={n.to} to={n.to} end={n.end} className={navItem} onClick={onPick}>
             <span className="nav-icon" aria-hidden>{n.icon}</span>
-            <span className="nav-label">{n.to === '/settings' ? intl.formatMessage({ id: 'settings' }) : n.label}</span>
+            <span className="nav-label">{intl.formatMessage({ id: n.labelKey })}</span>
           </NavLink>
         ) : (
           <a key={n.href} className="nav-item" href={n.href} target="_blank" rel="noopener noreferrer" onClick={onPick}>
             <span className="nav-icon" aria-hidden>{n.icon}</span>
-            <span className="nav-label">{n.label}</span>
+            <span className="nav-label">{intl.formatMessage({ id: n.labelKey })}</span>
           </a>
         ),
       )}
@@ -70,7 +71,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const footer = (
     <div className="side-footer">
-      <button className="side-logout link-btn" onClick={logout}>Log out</button>
+      <button className="side-logout link-btn" onClick={logout}>{message('logout')}</button>
     </div>
   );
 
@@ -98,7 +99,7 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <button className="hamburger icon-btn" aria-label="Open menu" onClick={() => setDrawerOpen(true)}>
+        <button className="hamburger icon-btn" aria-label={message('openMenu')} onClick={() => setDrawerOpen(true)}>
           ☰
         </button>
         <Link to="/" className="app-title">Front Porch AI</Link>
@@ -109,7 +110,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <aside className="side-nav nav-drawer" onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
               <Link to="/" className="side-brand" onClick={() => setDrawerOpen(false)}>Front Porch AI</Link>
-              <button className="icon-btn" aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
+              <button className="icon-btn" aria-label={message('closeMenu')} onClick={() => setDrawerOpen(false)}>
                 ✕
               </button>
             </div>

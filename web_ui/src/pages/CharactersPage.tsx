@@ -9,12 +9,14 @@
 // data + actions live in useLibrary and the library/* components.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
 import { InstallHint } from '../components/InstallHint';
 import { useLayout } from '../hooks/useBreakpoint';
 import { useLibrary, type LibChar, type LibFolder, type LibGroup } from '../hooks/useLibrary';
 import { usePorchTransfer } from '../hooks/usePorchTransfer';
 import { useProgressiveList } from '../hooks/useProgressiveList';
+import { translate } from '../i18n/language';
 import { AvatarGalleryModal } from '../components/AvatarGalleryModal';
 import { CardMenu, type CardMenuItem, type MenuState } from '../components/library/CardMenu';
 import { CharacterCard, FolderCard, GroupCard } from '../components/library/LibraryCards';
@@ -44,15 +46,7 @@ import type { EnhanceProposal, EnhanceSelection } from '../components/aichargen/
 export function folderDeleteMessage(f: LibFolder): string {
   const chars = f.characterCount ?? 0;
   const groups = f.groupCount ?? 0;
-  const inside = `the ${chars} character${chars === 1 ? '' : 's'}${
-    groups > 0 ? ` and ${groups} group${groups === 1 ? '' : 's'}` : ''
-  } inside return to the top level.`;
-  return (
-    `Delete "${f.name}"?\n\n• Delete Folder Only: ${inside}\n` +
-    `• Delete Folder + Characters: PERMANENTLY deletes the folder AND every character inside it (including subfolders)${
-      groups > 0 ? '; groups are kept and return to the top level' : ''
-    }.`
-  );
+  return translate('folderDeleteChoice', { name: f.name, chars, groups, hasGroups: groups > 0 });
 }
 
 type Dialog =
@@ -77,6 +71,8 @@ type Dialog =
 
 export function CharactersPage() {
   const lib = useLibrary();
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const navigate = useNavigate();
   const { wide } = useLayout();
   const [menu, setMenu] = useState<MenuState | null>(null);
@@ -306,7 +302,7 @@ export function CharactersPage() {
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => dropOnFolder(null)}
           >
-            Home
+            {message('navHome')}
           </button>
           {lib.trail.map((f) => (
             <span key={f.id}>
@@ -335,7 +331,7 @@ export function CharactersPage() {
 
       {showGroups && (
         <>
-          <h3 className="section-label">Group chats</h3>
+          <h3 className="section-label">{message('groupChats')}</h3>
           <div className="lib-grid" style={gridStyle}>
             {visibleGroups.map((g) => (
               <GroupCard
@@ -360,9 +356,9 @@ export function CharactersPage() {
         </div>
       ) : (
         <>
-          {(showSubfolders || showGroups) && <h3 className="section-label">Characters</h3>}
+          {(showSubfolders || showGroups) && <h3 className="section-label">{message('characters')}</h3>}
           {lib.chars.length === 0 ? (
-            <p className="muted">No characters here.</p>
+            <p className="muted">{message('noCharacters')}</p>
           ) : (
             <>
               <div className="lib-grid" style={gridStyle}>
@@ -427,41 +423,41 @@ export function CharactersPage() {
 
       {dialog?.kind === 'newFolder' && (
         <PromptDialog
-          title={lib.folderId ? 'New subfolder' : 'New folder'}
-          confirmLabel="Create"
+          title={message(lib.folderId ? 'newSubfolderTitle' : 'newFolderTitle')}
+          confirmLabel={message('create')}
           onConfirm={(name) => lib.createFolder(name, lib.folderId)}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'newSubfolder' && (
         <PromptDialog
-          title={`New subfolder in "${dialog.folder.name}"`}
-          confirmLabel="Create"
+          title={message('newSubfolderIn', { folder: dialog.folder.name })}
+          confirmLabel={message('create')}
           onConfirm={(name) => lib.createFolder(name, dialog.folder.id)}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'renameFolder' && (
         <PromptDialog
-          title="Rename folder"
+          title={message('renameFolderTitle')}
           initial={dialog.folder.name}
-          confirmLabel="Rename"
+          confirmLabel={message('rename')}
           onConfirm={(name) => lib.renameFolder(dialog.folder.id, name)}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'deleteFolderChoice' && (
         <div className="drawer-backdrop center" onClick={() => setDialog(null)}>
-          <div className="modal" role="dialog" aria-label="Delete Folder" onClick={(e) => e.stopPropagation()}>
+          <div className="modal" role="dialog" aria-label={message('deleteFolderChoiceTitle')} onClick={(e) => e.stopPropagation()}>
             <div className="drawer-head">
-              <span>Delete Folder</span>
+              <span>{message('deleteFolderChoiceTitle')}</span>
             </div>
             <p className="muted dialog-msg" style={{ whiteSpace: 'pre-line' }}>
               {folderDeleteMessage(dialog.folder)}
             </p>
             <div className="modal-actions">
               <button className="ghost" onClick={() => setDialog(null)}>
-                Cancel
+                {message('cancel')}
               </button>
               <button
                 className="danger-btn"
@@ -470,14 +466,14 @@ export function CharactersPage() {
                   setDialog(null);
                 }}
               >
-                Delete Folder Only
+                {message('deleteFolderOnly')}
               </button>
               {(dialog.folder.characterCount ?? 1) > 0 && (
                 <button
                   className="danger-btn"
                   onClick={() => setDialog({ kind: 'deleteFolderDeep', folder: dialog.folder })}
                 >
-                  Delete Folder + Characters…
+                  {message('deleteFolderPlusChars')}
                 </button>
               )}
             </div>
@@ -486,9 +482,9 @@ export function CharactersPage() {
       )}
       {dialog?.kind === 'deleteFolder' && (
         <ConfirmDialog
-          title="Delete folder"
-          message={`Delete "${dialog.folder.name}"? Subfolders are also removed and the characters and groups inside move back to the root (the characters and groups themselves are kept).`}
-          confirmLabel="Delete folder"
+          title={message('deleteFolderTitle')}
+          message={message('deleteFolderMessage', { name: dialog.folder.name })}
+          confirmLabel={message('deleteFolderTitle')}
           danger
           onConfirm={() => lib.deleteFolder(dialog.folder.id)}
           onClose={() => setDialog(null)}
@@ -496,9 +492,9 @@ export function CharactersPage() {
       )}
       {dialog?.kind === 'deleteFolderDeep' && (
         <TypeConfirmDialog
-          title="Delete folder + characters"
-          message={`This will PERMANENTLY delete the folder "${dialog.folder.name}", its subfolders, and EVERY character inside them — cards, images, and chat histories. Group chats inside are kept and move back to the root. There is no undo and no recycle bin.`}
-          confirmLabel="Delete everything"
+          title={message('deleteFolderDeepTitle')}
+          message={message('deleteFolderDeepMessage', { name: dialog.folder.name })}
+          confirmLabel={message('deleteEverything')}
           onConfirm={() => lib.deleteFolderDeep(dialog.folder.id)}
           onClose={() => setDialog(null)}
         />
@@ -507,15 +503,15 @@ export function CharactersPage() {
         <UseAsPersonaDialog
           characterId={dialog.char.id}
           characterName={dialog.char.name}
-          onDone={(name) => setPersonaNotice(`"${name}" is now a persona. Pick it under your personas to play as it.`)}
+          onDone={(name) => setPersonaNotice(message('personaNotice', { name }))}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'deleteChar' && (
         <ConfirmDialog
-          title="Delete character"
-          message={`Permanently delete "${dialog.char.name}" and its card, image and chat history? This cannot be undone.`}
-          confirmLabel="Delete"
+          title={message('deleteCharTitle')}
+          message={message('deleteCharMessage', { name: dialog.char.name })}
+          confirmLabel={message('delete')}
           danger
           onConfirm={() => lib.deleteCharacter(dialog.char.id)}
           onClose={() => setDialog(null)}
@@ -523,22 +519,18 @@ export function CharactersPage() {
       )}
       {dialog?.kind === 'deleteSelected' && (
         <TypeConfirmDialog
-          title={`Delete ${dialog.ids.length} ${
-            dialog.ids.some((id) => id.startsWith('group_'))
-              ? `item${dialog.ids.length === 1 ? '' : 's'}`
-              : `character${dialog.ids.length === 1 ? '' : 's'}`
-          }`}
-          message={`This will PERMANENTLY delete the ${dialog.ids.length} selected item${dialog.ids.length === 1 ? '' : 's'} — character cards, images, chat histories, and group chats (deleting a group keeps its member characters). There is no undo and no recycle bin.`}
-          confirmLabel={`Delete ${dialog.ids.length}`}
+          title={message('deleteSelectedTitle', { kind: dialog.ids.some((id) => id.startsWith('group_')) ? 'items' : 'characters', count: dialog.ids.length })}
+          message={message('deleteSelectedMessage', { count: dialog.ids.length })}
+          confirmLabel={message('deleteSelectedConfirm', { count: dialog.ids.length })}
           onConfirm={() => lib.bulkDelete(dialog.ids)}
           onClose={() => setDialog(null)}
         />
       )}
       {dialog?.kind === 'deleteGroup' && (
         <ConfirmDialog
-          title="Delete group"
-          message={`Delete group "${dialog.group.name}"? This removes the group and its chats (the member characters are not deleted).`}
-          confirmLabel="Delete group"
+          title={message('deleteGroupTitle')}
+          message={message('deleteGroupMessage', { name: dialog.group.name })}
+          confirmLabel={message('deleteGroupTitle')}
           danger
           onConfirm={() => lib.deleteGroup(dialog.group)}
           onClose={() => setDialog(null)}
@@ -565,9 +557,9 @@ export function CharactersPage() {
       )}
       {dialog?.kind === 'extractGroup' && (
         <ConfirmDialog
-          title="Extract characters"
-          message={`Copy every member of "${dialog.group.name}" into your library as independent characters?`}
-          confirmLabel="Extract"
+          title={message('extractTitle')}
+          message={message('extractMessage', { name: dialog.group.name })}
+          confirmLabel={message('extractConfirm')}
           onConfirm={() => lib.extractGroup(dialog.group)}
           onClose={() => setDialog(null)}
         />

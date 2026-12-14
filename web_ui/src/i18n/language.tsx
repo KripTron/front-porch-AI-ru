@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Front Porch AI
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { IntlProvider } from 'react-intl';
+import { createIntl, createIntlCache, IntlProvider } from 'react-intl';
 import { api } from '../api/client';
 import en from './en.json';
 import ru from './ru.json';
@@ -16,6 +16,12 @@ function cachedLanguage(): 'en' | 'ru' {
   try { return localStorage.getItem(cacheKey) === 'ru' ? 'ru' : 'en'; } catch { return 'en'; }
 }
 let current: LanguageSettings = { interfaceLanguage: cachedLanguage(), generatedContentLanguage: 'en', speechRecognitionLanguage: 'en' };
+
+const cache = createIntlCache();
+// For modules outside the component tree (hooks, error factories) where useIntl is unavailable.
+export function translate(id: string, values?: Record<string, string | number | boolean>): string {
+  return createIntl({ locale: current.interfaceLanguage, messages: catalogs[current.interfaceLanguage] }, cache).formatMessage({ id }, values);
+}
 const listeners = new Set<(value: LanguageSettings) => void>();
 export const languageRevision = () => revision;
 export const beginLanguageRead = () => ({ id: ++latestRead, revision });

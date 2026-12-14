@@ -20,13 +20,14 @@ import { useReprocessNeeds } from './useReprocessNeeds';
 import type { PendingConfirm } from './useChatSend';
 import { MilestoneModal } from '../../components/milestone/MilestoneModal';
 import type { MilestoneShowing } from '../../components/milestone/milestoneTypes';
+import { translate } from '../../i18n/language';
 
 function confirmCopy({ kind, index }: PendingConfirm) {
   return kind === 'delete'
     ? {
-        title: 'Delete Message',
-        message: "This can't be undone. Are you sure you want to delete this message?",
-        confirmLabel: 'Delete',
+        title: translate('deleteMessageTitle'),
+        message: translate('deleteMessageConfirm'),
+        confirmLabel: translate('delete'),
         danger: true,
       }
     : {

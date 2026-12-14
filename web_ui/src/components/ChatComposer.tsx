@@ -8,6 +8,7 @@
 // ChatPage.
 
 import { useCallback, useState, useRef, useEffect } from 'react';
+import { useIntl } from 'react-intl';
 import { MicButton } from './VoiceControls';
 import { api } from '../api/client';
 import {
@@ -113,6 +114,8 @@ export function ChatComposer({
   nextName?: string;
   onNextTurn?: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string) => intl.formatMessage({ id });
   const [draft, setDraftState] = useState('');
   const setDraft = useCallback(
     (v: string | ((d: string) => string)) => {
@@ -458,7 +461,7 @@ export function ChatComposer({
               send();
             }
           }}
-          placeholder={!apiReady ? 'No API connection' : directing ? 'Direct the scene…' : 'Message…'}
+          placeholder={!apiReady ? message('noApiConnection') : directing ? message('placeholderDirect') : message('placeholderMessage')}
           className={`composer-input${apiReady ? '' : ' no-api'}`}
           rows={1}
         />
@@ -559,15 +562,15 @@ export function ChatComposer({
               </button>
             )}
             {isGenerating ? (
-              <button className="primary" onClick={onStop}>Stop</button>
+              <button className="primary" onClick={onStop}>{message('stop')}</button>
             ) : (
               <button
                 className="primary composer-send-btn"
-                aria-label="Send"
+                aria-label={message('send')}
                 onClick={send}
                 disabled={photoBusy || (!draft.trim() && !photo)}
               >
-                <IconSend /><span className="visually-hidden">Send</span>
+                <IconSend /><span className="visually-hidden">{message('send')}</span>
               </button>
             )}
           </div>
@@ -603,14 +606,14 @@ export function ChatComposer({
             />
           )}
           {isGenerating ? (
-            <button className="primary" onClick={onStop}>Stop</button>
+            <button className="primary" onClick={onStop}>{message('stop')}</button>
           ) : (
             <button
               className="primary"
               onClick={send}
               disabled={photoBusy || (!draft.trim() && !photo)}
             >
-              Send
+              {message('send')}
             </button>
           )}
         </>

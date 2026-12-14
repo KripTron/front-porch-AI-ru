@@ -6,6 +6,7 @@
 // transcript action the desktop refused, and a reply the user stopped from
 // the Realism overlay (with Try again; it stays until the chat moves on).
 
+import { useIntl } from 'react-intl';
 type SendError = { text: string; message: string; retrying: boolean };
 
 function Notice({
@@ -17,10 +18,12 @@ function Notice({
   onDismiss: () => void;
   alert?: boolean;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div className="chat-import-notice" role={alert ? 'alert' : undefined}>
       {children}
-      <button type="button" className="link-btn" aria-label="Dismiss" onClick={onDismiss}>
+      <button type="button" className="link-btn" aria-label={message('dismiss')} onClick={onDismiss}>
         ✕
       </button>
     </div>
@@ -50,6 +53,8 @@ export function ChatNotices({
   onRetryStopped?: () => void;
   onDismissStopped?: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <>
       {importNotice && (
@@ -62,7 +67,7 @@ export function ChatNotices({
           <p>
             ⚠️ {sendError.message}
             <br />
-            <span className="muted">Still here, not sent: “{sendError.text}”</span>
+            <span className="muted">{message('stillNotSent', { text: sendError.text })}</span>
           </p>
           <button
             type="button"
@@ -70,7 +75,7 @@ export function ChatNotices({
             disabled={sendError.retrying}
             onClick={onRetrySend}
           >
-            {sendError.retrying ? 'Sending…' : 'Try again'}
+            {sendError.retrying ? message('sending') : message('tryAgain')}
           </button>
         </Notice>
       )}
@@ -79,7 +84,7 @@ export function ChatNotices({
           <p>{stoppedReply.notice}</p>
           {stoppedReply.canRetry && (
             <button type="button" className="link-btn" onClick={onRetryStopped}>
-              Try again
+              {message('tryAgain')}
             </button>
           )}
         </Notice>

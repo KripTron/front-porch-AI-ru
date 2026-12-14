@@ -9,6 +9,7 @@
 // screen; anything else must at least SAY so, with a way to retry.
 
 import { ApiError } from '../api/client';
+import { translate } from '../i18n/language';
 
 export interface ChatLoadFailure {
   /** The server answered "not you" — drop back to the sign-in screen. */
@@ -22,23 +23,23 @@ export function describeChatLoadFailure(e: unknown): ChatLoadFailure {
     if (e.status === 401 || e.status === 403) {
       return {
         signedOut: true,
-        message: 'Your web session has ended. Please sign in again.',
+        message: translate('sessionEnded'),
       };
     }
     if (e.status >= 500) {
       return {
         signedOut: false,
-        message: `Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`,
+        message: translate('appProblemRetry', { error: e.message }),
       };
     }
     return {
       signedOut: false,
-      message: `Front Porch AI could not open this chat: ${e.message}`,
+      message: translate('chatOpenFailed', { error: e.message }),
     };
   }
   return {
     signedOut: false,
     message:
-      "Couldn't reach Front Porch AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.",
+      translate('unreachable'),
   };
 }

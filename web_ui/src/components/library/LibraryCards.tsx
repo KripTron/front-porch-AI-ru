@@ -6,6 +6,7 @@
 // menu always routes through the page's single CardMenu via [onMenu].
 
 import { useState, type MouseEvent } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../../api/client';
 import type { LibChar, LibFolder, LibGroup } from '../../hooks/useLibrary';
 
@@ -28,6 +29,8 @@ export function CharacterCard({
   dndEnabled: boolean;
   onDragStart: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div
       className={`lib-card${selected ? ' selected' : ''}`}
@@ -83,8 +86,8 @@ export function CharacterCard({
       ) : (
         <button
           className="icon-btn card-kebab"
-          title="More actions"
-          aria-label="More actions"
+          title={message('moreActions')}
+          aria-label={message('moreActions')}
           onClick={(e) => {
             e.stopPropagation();
             onMenu(e);
@@ -108,6 +111,8 @@ export function FolderCard({
   onMenu: (e: MouseEvent) => void;
   onDropChars: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const [over, setOver] = useState(false);
   const previews = (folder.preview ?? []).slice(0, 4);
   const chars = folder.directCharacterCount ?? folder.characterCount ?? 0;
@@ -168,15 +173,15 @@ export function FolderCard({
             <span className="lib-name">{folder.name}</span>
           </div>
           <span className="lib-sub">
-            {chars} character{chars === 1 ? '' : 's'}
-            {groups > 0 && <> · {groups} group{groups === 1 ? '' : 's'}</>}
+            {message('countCharacters', { count: chars })}
+            {groups > 0 && <> {message('countGroups', { count: groups })}</>}
           </span>
         </div>
       </button>
       <button
         className="icon-btn card-kebab"
-        title="More actions"
-        aria-label="More actions"
+        title={message('moreActions')}
+        aria-label={message('moreActions')}
         onClick={(e) => {
           e.stopPropagation();
           onMenu(e);
@@ -207,6 +212,8 @@ export function GroupCard({
   dndEnabled: boolean;
   onDragStart: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   return (
     <div
       className={`lib-card group-card${selected ? ' selected' : ''}`}
@@ -249,7 +256,7 @@ export function GroupCard({
           <div className="lib-name-row">
             <span className="lib-name">👥 {group.name}</span>
           </div>
-          <span className="lib-sub">{group.memberCount} members</span>
+          <span className="lib-sub">{message('countMembers', { count: group.memberCount })}</span>
         </div>
       </button>
       {selecting ? (
@@ -259,8 +266,8 @@ export function GroupCard({
       ) : (
         <button
           className="icon-btn card-kebab"
-          title="More actions"
-          aria-label="More actions"
+          title={message('moreActions')}
+          aria-label={message('moreActions')}
           onClick={(e) => {
             e.stopPropagation();
             onMenu(e);

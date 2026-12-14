@@ -9,6 +9,7 @@
 import { useCallback, useState } from 'react';
 import { api } from '../api/client';
 import { downloadBlob } from '../pages/story/storyUtil';
+import { translate } from '../i18n/language';
 
 /** What the relay reports for one imported file. */
 export type PorchImportReport = {
@@ -19,17 +20,15 @@ export type PorchImportReport = {
   message: string;
 };
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 function names(list: string[]): string {
   const shown = 8;
   if (list.length <= shown) return list.join(', ');
-  return `${list.slice(0, shown).join(', ')} and ${list.length - shown} more`;
+  return `${list.slice(0, shown).join(', ')}${translate('porchAndMore', { count: list.length - shown })}`;
 }
 
 /** The desktop's words after an export: the file, and any groups left out. */
 export function exportNotice(count: number, fileName: string, groupsLeftOut: number): string {
-  return `Saved ${plural(count, 'character')} to ${fileName}.${groupsLeftOut > 0 ? ' Groups were left out.' : ''}`;
+  return translate('exportNotice', { count, file: fileName, hasGroups: groupsLeftOut > 0 });
 }
 
 /** One summary across every file, in the desktop's words: what was imported
@@ -43,12 +42,12 @@ export function porchOutcome(
   const chats = reports.reduce((n, r) => n + r.chats, 0);
   const notice = [
     ...(imported.length > 0
-      ? [`Imported ${plural(imported.length, 'character')}${chats > 0 ? ` with ${plural(chats, 'chat')}` : ''}.`]
+      ? [translate('importNotice', { count: imported.length, chats, hasChats: chats > 0 })]
       : []),
-    ...(skipped.length > 0 ? [`Skipped ${skipped.length} you already have: ${names(skipped)}.`] : []),
+    ...(skipped.length > 0 ? [translate('skippedNotice', { count: skipped.length, names: names(skipped) })] : []),
   ].join('\n');
   const error = [...reports.flatMap((r) => r.refused), ...failures].join('\n');
-  if (!notice && !error) return { notice: 'Those files held no characters.', error: '' };
+  if (!notice && !error) return { notice: translate('noCharsInFiles'), error: '' };
   return { notice, error };
 }
 
@@ -79,7 +78,7 @@ export function usePorchTransfer(opts: {
           ),
         );
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'The export didn’t finish. Try again.');
+        setError(e instanceof Error ? e.message : translate('exportIncomplete'));
       } finally {
         setBusy(false);
       }
@@ -100,7 +99,7 @@ export function usePorchTransfer(opts: {
           reports.push(await api.upload<PorchImportReport>('/api/porch/import', file));
         } catch (e) {
           failures.push(
-            e instanceof Error ? e.message : `“${file.name}” couldn’t be imported. Try again.`,
+            e instanceof Error ? e.message : translate('porchImportFailed', { name: file.name }),
           );
         }
       }

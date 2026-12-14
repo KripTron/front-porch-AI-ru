@@ -5,6 +5,7 @@
 // Owns fetch / delete / open so CharactersPage does not grow session state.
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api/client';
 import type { SessionSummary } from '../ConversationsDrawer';
@@ -29,6 +30,8 @@ export function ChatHistoryModal({
   /** Always offered, even with zero or one saved chat. */
   onNewChat: () => void;
 }) {
+  const intl = useIntl();
+  const message = (id: string, values?: Record<string, string | number | boolean>) => intl.formatMessage({ id }, values);
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<SessionSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,20 +90,20 @@ export function ChatHistoryModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="drawer-head">
-          <span>Manage Chats</span>
+          <span>{message('menuManageChats')}</span>
           <button className="link-btn" onClick={onClose}>
-            Close
+            {message('close')}
           </button>
         </div>
         <button className="primary new-chat" onClick={onNewChat}>
-          + Start new chat
+          {message('startNewChatPlus')}
         </button>
         {loading ? (
           <div className="centered">
             <div className="spinner" />
           </div>
         ) : sessions.length === 0 ? (
-          <p className="muted">No previous chats found.</p>
+          <p className="muted">{message('noPastChats')}</p>
         ) : (
           <ul className="conv-list chat-history-list">
             {sessions.map((s) => (
@@ -108,14 +111,14 @@ export function ChatHistoryModal({
                 <button className="conv-item" onClick={() => void openSession(s.id)}>
                   <span className="conv-preview">{s.session_name || s.preview}</span>
                   <span className="conv-meta">
-                    {formatDate(s.date)} · {s.message_count} msgs
+                    {formatDate(s.date)} · {message('sessionMsgs', { count: s.message_count })}
                   </span>
                 </button>
                 <button
                   type="button"
                   className="icon-btn conv-delete"
-                  aria-label="Delete chat"
-                  title="Delete chat"
+                  aria-label={message('deleteChatTooltip')}
+                  title={message('deleteChatTooltip')}
                   onClick={() => setPending(s)}
                 >
                   🗑
@@ -127,9 +130,9 @@ export function ChatHistoryModal({
       </div>
       {pending && (
         <ConfirmDialog
-          title="Delete Chat?"
-          message={`This will permanently delete this chat and all its messages.\n\n"${pending.session_name || pending.preview}"`}
-          confirmLabel="Delete"
+          title={message('deleteChatTitle')}
+          message={message('deleteChatMessage', { preview: pending.session_name || pending.preview })}
+          confirmLabel={message('delete')}
           danger
           onConfirm={() => {
             const s = pending;

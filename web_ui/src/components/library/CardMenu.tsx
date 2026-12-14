@@ -7,10 +7,14 @@
 // exactly one menu implementation.
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { useIntl } from 'react-intl';
 import { placeInSafeArea } from '../../utils/safeArea';
 
 export interface CardMenuItem {
-  label: string;
+  /** Catalog key, resolved through formatMessage (library menus). */
+  labelKey?: string;
+  /** Raw label for menus outside the localization slice. */
+  label?: string;
   icon?: string;
   danger?: boolean;
   /** Extra class for items that tests/styles already key off (additive). */
@@ -37,6 +41,7 @@ export function CardMenu({
   /** The creator's template menu is narrower (its spec draws 150px). */
   width?: number;
 }) {
+  const intl = useIntl();
   const [pos] = useState(() => placeInSafeArea(menu.x, menu.y, width, menu.items.length * ITEM_H));
 
   const listRef = useRef<HTMLDivElement>(null);
@@ -95,7 +100,7 @@ export function CardMenu({
                 {it.icon}
               </span>
             )}
-            <span>{it.label}</span>
+            <span>{it.labelKey ? intl.formatMessage({ id: it.labelKey }) : it.label}</span>
           </button>
         ))}
       </div>

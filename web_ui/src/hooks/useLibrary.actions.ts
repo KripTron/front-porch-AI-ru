@@ -7,6 +7,7 @@
 import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { api, ApiError } from '../api/client';
 import type { LibChar, LibGroup } from './useLibrary';
+import { translate } from '../i18n/language';
 
 /** Trigger a same-origin authenticated download (cookies ride automatically). */
 function download(url: string) {
@@ -47,7 +48,7 @@ export function useLibraryActions(opts: {
         await api.post('/api/folders', { name, parentId: parentId ?? undefined });
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not create folder');
+        setError(e instanceof Error ? e.message : translate('createFolderFailed'));
       }
     },
     [reload, setError],
@@ -58,7 +59,7 @@ export function useLibraryActions(opts: {
         await api.post(`/api/folders/${id}/rename`, { name });
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not rename folder');
+        setError(e instanceof Error ? e.message : translate('renameFolderFailed'));
       }
     },
     [reload, setError],
@@ -70,7 +71,7 @@ export function useLibraryActions(opts: {
         if (folderId === id) setFolderId(null);
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not delete folder');
+        setError(e instanceof Error ? e.message : translate('deleteFolderFailed'));
       }
     },
     [folderId, reload, setFolderId, setError],
@@ -82,7 +83,7 @@ export function useLibraryActions(opts: {
         await api.post(`/api/characters/${id}/duplicate`);
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not duplicate');
+        setError(e instanceof Error ? e.message : translate('duplicateFailedHook'));
       }
     },
     [reload, setError],
@@ -96,7 +97,7 @@ export function useLibraryActions(opts: {
         await api.post(`/api/groups/${id}/duplicate`);
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not duplicate');
+        setError(e instanceof Error ? e.message : translate('duplicateFailedHook'));
       } finally {
         duplicating.current.delete(id);
       }
@@ -109,7 +110,7 @@ export function useLibraryActions(opts: {
         await api.post(`/api/characters/${id}/delete`);
         setChars((cs) => cs.filter((c) => c.id !== id));
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not delete');
+        setError(e instanceof Error ? e.message : translate('deleteFailedHook'));
       }
     },
     [setChars, setError],
@@ -135,7 +136,7 @@ export function useLibraryActions(opts: {
         cancelSelecting();
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not move');
+        setError(e instanceof Error ? e.message : translate('moveFailed'));
       }
     },
     [cancelSelecting, reload, setError],
@@ -150,7 +151,7 @@ export function useLibraryActions(opts: {
         setGroups((gs) => gs.filter((g) => !drop.has(g.id)));
         cancelSelecting();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not delete selection');
+        setError(e instanceof Error ? e.message : translate('deleteSelectionFailed'));
       }
     },
     [cancelSelecting, setChars, setGroups, setError],
@@ -164,7 +165,7 @@ export function useLibraryActions(opts: {
         if (folderId === id) setFolderId(null);
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not delete folder');
+        setError(e instanceof Error ? e.message : translate('deleteFolderFailed'));
       }
     },
     [folderId, reload, setFolderId, setError],
@@ -176,7 +177,7 @@ export function useLibraryActions(opts: {
         await api.post(`/api/groups/${g.id}/delete`);
         setGroups((gs) => gs.filter((x) => x.id !== g.id));
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not delete group');
+        setError(e instanceof Error ? e.message : translate('deleteGroupFailedHook'));
       }
     },
     [setGroups, setError],
@@ -186,14 +187,10 @@ export function useLibraryActions(opts: {
     async (g: LibGroup) => {
       try {
         const r = await api.post<{ extracted: number }>(`/api/groups/${g.id}/extract`);
-        setError(
-          r.extracted === 1
-            ? 'Extracted 1 character into your library.'
-            : `Extracted ${r.extracted} characters into your library.`,
-        );
+        setError(translate('extractedCount', { count: r.extracted }));
         reload();
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not extract characters');
+        setError(e instanceof Error ? e.message : translate('extractFailed'));
       }
     },
     [reload, setError],
@@ -289,7 +286,7 @@ export function useLibraryActions(opts: {
           const picked = await promptPersonaPick({
             subject: String(e.payload.name ?? file.name),
             title:
-              byafCount > 1 ? `Import these ${byafCount} Backyard chats as…` : undefined,
+              byafCount > 1 ? translate('importChatsTitle', { count: byafCount }) : undefined,
             recommendedId: typeof rec === 'string' ? rec : null,
           });
           if (picked === null) throw PICK_CANCELLED;
@@ -353,11 +350,9 @@ export function useLibraryActions(opts: {
       setImporting(false);
       if (ok > 0) reload();
       if (failed > 0) {
-        setError(
-          `Imported ${ok}, failed ${failed}. PNG (V2), .json and .byaf are supported.`,
-        );
+        setError(translate('importSummary', { ok, failed }));
       } else if (ok === 0 && cancelled === 0 && list.length === 0) {
-        setError('No PNG (V2), .json or .byaf cards found to import.');
+        setError(translate('noImportableCards'));
       }
     },
     [reload, promptNameCollision, promptPersonaPick, setError, setImporting],

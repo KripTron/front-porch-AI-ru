@@ -7,6 +7,7 @@
 // the text plus a plain-English reason, and ChatPage puts both on screen.
 
 import { ApiError, api } from '../api/client';
+import { translate } from '../i18n/language';
 
 export type SendOutcome =
   | { ok: true }
@@ -17,14 +18,14 @@ export type SendOutcome =
 export function describeSendFailure(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.status === 401 || e.status === 403) {
-      return 'Your web session has expired. Sign in again on this device, then tap Try again.';
+      return translate('sessionExpiredSend');
     }
     if (e.status >= 500) {
-      return `Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then tap Try again.`;
+      return translate('appProblemRetry', { error: e.message });
     }
-    return `Front Porch AI would not accept that message: ${e.message}`;
+    return translate('messageRejected', { error: e.message });
   }
-  return "Couldn't reach Front Porch AI. Check the app is still open on your computer and that this device is still on the same network, then tap Try again.";
+  return translate('unreachable');
 }
 
 /** POST one line of chat. Returns `{ok:true}` when it landed, and otherwise the

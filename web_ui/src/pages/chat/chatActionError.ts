@@ -6,18 +6,19 @@
 // tap that the desktop refused simply did nothing on the phone.
 
 import { ApiError } from '../../api/client';
+import { translate } from '../../i18n/language';
 
 /** `what` completes "Couldn't …", e.g. "save your edit". */
 export function describeActionFailure(what: string, e: unknown): string {
-  const lead = `Couldn't ${what}.`;
+  const lead = translate('actionFailedLead', { what });
   if (e instanceof ApiError) {
     if (e.status === 401 || e.status === 403) {
-      return `${lead} Your web session has expired — sign in again on this device.`;
+      return `${lead} ${translate('actionSessionSuffix')}`;
     }
     if (e.status >= 500) {
-      return `${lead} Front Porch AI ran into a problem on your computer (${e.message}). Check it is still running, then try again.`;
+      return `${lead} ${translate('actionServerSuffix', { error: e.message })}`;
     }
     return `${lead} ${e.message}`;
   }
-  return `${lead} Front Porch AI didn't answer — check the app is still open on your computer and this device is on the same network, then try again.`;
+  return `${lead} ${translate('actionNoAnswerSuffix')}`;
 }

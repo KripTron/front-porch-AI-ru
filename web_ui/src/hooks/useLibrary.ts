@@ -21,6 +21,7 @@ import {
   type LibraryScope,
 } from '../libraryView';
 import { useLibraryActions } from './useLibrary.actions';
+import { translate } from '../i18n/language';
 
 export interface LibChar {
   id: string;
@@ -189,7 +190,7 @@ export function useLibrary() {
         if (!cancelled) setChars(r);
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load characters');
+        if (!cancelled) setError(e instanceof Error ? e.message : translate('loadFailed'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -241,7 +242,7 @@ export function useLibrary() {
         navigate('/chat', { replace: true });
       } catch (e) {
         navigate('/', { replace: true });
-        setError(e instanceof Error ? e.message : 'Could not open chat');
+        setError(e instanceof Error ? e.message : translate('openChatFailedHook'));
       }
     },
     [navigate],
@@ -254,7 +255,7 @@ export function useLibrary() {
         navigate('/chat', { replace: true });
       } catch (e) {
         navigate('/', { replace: true });
-        setError(e instanceof Error ? e.message : 'Could not open group');
+        setError(e instanceof Error ? e.message : translate('openGroupFailed'));
       }
     },
     [navigate],
@@ -284,7 +285,7 @@ export function useLibrary() {
         navigate('/chat', { replace: true });
       } catch (e) {
         navigate('/', { replace: true });
-        setError(e instanceof Error ? e.message : 'Could not start the chat');
+        setError(e instanceof Error ? e.message : translate('startChatFailed'));
       }
     },
     [navigate],
