@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:front_porch_ai/services/waifu/waifu_brand.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/theme/studio_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 enum HomeMode { chats, stories, waifu }
 
@@ -47,28 +48,51 @@ class HomeModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final showLabels = !constraints.hasBoundedWidth || constraints.maxWidth >= labeledMinWidth;
+        final showLabels =
+            !constraints.hasBoundedWidth ||
+            constraints.maxWidth >= labeledMinWidth;
         return Container(
           decoration: BoxDecoration(
-            color: studio ? StudioColors.raiseOf(context) : AppColors.surfaceContainerOf(context),
+            color: studio
+                ? StudioColors.raiseOf(context)
+                : AppColors.surfaceContainerOf(context),
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: studio ? StudioColors.lineOf(context) : AppColors.borderOf(context)),
+            border: Border.all(
+              color: studio
+                  ? StudioColors.lineOf(context)
+                  : AppColors.borderOf(context),
+            ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               _ModeButton(
-                label: 'Chats',
+                label: l10n.chatsView,
                 icon: Icons.chat_bubble_outline,
                 isActive: !showStories && !showWaifu,
                 showLabel: showLabels,
                 studio: studio,
                 onTap: onShowChats,
               ),
-              _ModeButton(label: 'Porch Stories', icon: Icons.auto_stories, isActive: showStories, showLabel: showLabels, studio: studio, onTap: onShowStories),
-              _ModeButton(label: kWaifuCoderName, icon: Icons.code, isActive: showWaifu, showLabel: showLabels, studio: studio, onTap: onShowWaifu ?? () {}),
+              _ModeButton(
+                label: l10n.porchStories,
+                icon: Icons.auto_stories,
+                isActive: showStories,
+                showLabel: showLabels,
+                studio: studio,
+                onTap: onShowStories,
+              ),
+              _ModeButton(
+                label: kWaifuCoderName,
+                icon: Icons.code,
+                isActive: showWaifu,
+                showLabel: showLabels,
+                studio: studio,
+                onTap: onShowWaifu ?? () {},
+              ),
             ],
           ),
         );
@@ -78,7 +102,14 @@ class HomeModeToggle extends StatelessWidget {
 }
 
 class _ModeButton extends StatelessWidget {
-  const _ModeButton({required this.label, required this.icon, required this.isActive, required this.showLabel, required this.studio, required this.onTap});
+  const _ModeButton({
+    required this.label,
+    required this.icon,
+    required this.isActive,
+    required this.showLabel,
+    required this.studio,
+    required this.onTap,
+  });
 
   final String label;
   final IconData icon;
@@ -89,17 +120,26 @@ class _ModeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final amber = studio ? StudioColors.amberOf(context) : AppColors.porchAmberOf(context);
-    final idle = studio ? StudioColors.mutedOf(context) : AppColors.textSecondary(context);
+    final amber = studio
+        ? StudioColors.amberOf(context)
+        : AppColors.porchAmberOf(context);
+    final idle = studio
+        ? StudioColors.mutedOf(context)
+        : AppColors.textSecondary(context);
     final child = InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: showLabel ? 16 : 10, vertical: 8),
+        padding: EdgeInsets.symmetric(
+          horizontal: showLabel ? 16 : 10,
+          vertical: 8,
+        ),
         decoration: BoxDecoration(
           color: isActive ? amber.withValues(alpha: 0.15) : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
-          border: isActive ? Border.all(color: amber.withValues(alpha: 0.45)) : null,
+          border: isActive
+              ? Border.all(color: amber.withValues(alpha: 0.45))
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

@@ -16,12 +16,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
-const kNoApiConnectionHint = 'No API connection';
-const kTypeAMessageHint = 'Type a message...';
-const kDirectTheSceneHint = 'Direct the scene...';
+import 'package:flutter/widgets.dart';
 
-String chatComposerHint({required bool apiReady, required bool observerMode, String? reason}) {
-  if (!apiReady) return reason ?? kNoApiConnectionHint;
-  if (observerMode) return kDirectTheSceneHint;
-  return kTypeAMessageHint;
+import 'package:front_porch_ai/l10n/strings.dart';
+
+String chatComposerHint(
+  BuildContext context, {
+  required bool apiReady,
+  required bool observerMode,
+  String? reason,
+}) {
+  final l10n = stringsOf(context);
+  if (!apiReady) return reason ?? l10n.noApiConnection;
+  if (observerMode) return l10n.desktopHintDirect;
+  return l10n.desktopHintType;
 }

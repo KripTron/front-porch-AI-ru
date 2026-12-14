@@ -19,11 +19,22 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-Future<bool> showTypeDeleteDialog(BuildContext context, {required String title, required String message, String keyword = 'DELETE'}) async {
+Future<bool> showTypeDeleteDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String? keyword,
+}) async {
+  final effectiveKeyword = keyword ?? stringsOf(context).deleteKeyword;
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (ctx) => _TypeDeleteDialog(title: title, message: message, keyword: keyword),
+    builder: (ctx) => _TypeDeleteDialog(
+      title: title,
+      message: message,
+      keyword: effectiveKeyword,
+    ),
   );
   return confirmed == true;
 }
@@ -33,7 +44,11 @@ class _TypeDeleteDialog extends StatefulWidget {
   final String message;
   final String keyword;
 
-  const _TypeDeleteDialog({required this.title, required this.message, required this.keyword});
+  const _TypeDeleteDialog({
+    required this.title,
+    required this.message,
+    required this.keyword,
+  });
 
   @override
   State<_TypeDeleteDialog> createState() => _TypeDeleteDialogState();
@@ -51,6 +66,7 @@ class _TypeDeleteDialogState extends State<_TypeDeleteDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final danger = AppColors.negativeAccentOf(context);
     return AlertDialog(
       backgroundColor: AppColors.surfaceOf(context),
@@ -63,7 +79,10 @@ class _TypeDeleteDialogState extends State<_TypeDeleteDialog> {
           Icon(Icons.warning_amber_rounded, color: danger),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(widget.title, style: TextStyle(color: AppColors.textPrimary(context))),
+            child: Text(
+              widget.title,
+              style: TextStyle(color: AppColors.textPrimary(context)),
+            ),
           ),
         ],
       ),
@@ -73,18 +92,30 @@ class _TypeDeleteDialogState extends State<_TypeDeleteDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(widget.message, style: TextStyle(color: AppColors.textSecondary(context), fontSize: 13, height: 1.45)),
+            Text(
+              widget.message,
+              style: TextStyle(
+                color: AppColors.textSecondary(context),
+                fontSize: 13,
+                height: 1.45,
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
-              'Type ${widget.keyword} to confirm:',
-              style: TextStyle(color: danger, fontSize: 13, fontWeight: FontWeight.w600),
+              l10n.typeConfirmLabel(widget.keyword),
+              style: TextStyle(
+                color: danger,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _controller,
               autofocus: true,
               style: TextStyle(color: AppColors.textPrimary(context)),
-              onChanged: (v) => setState(() => _matches = v.trim() == widget.keyword),
+              onChanged: (v) =>
+                  setState(() => _matches = v.trim() == widget.keyword),
               onSubmitted: (_) {
                 if (_matches) Navigator.of(context).pop(true);
               },
@@ -105,7 +136,10 @@ class _TypeDeleteDialogState extends State<_TypeDeleteDialog> {
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(color: danger),
                 ),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
               ),
             ),
           ],
@@ -114,12 +148,15 @@ class _TypeDeleteDialogState extends State<_TypeDeleteDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary(context))),
+          child: Text(
+            l10n.cancel,
+            style: TextStyle(color: AppColors.textSecondary(context)),
+          ),
         ),
         ElevatedButton.icon(
           onPressed: _matches ? () => Navigator.of(context).pop(true) : null,
           icon: const Icon(Icons.delete_forever, size: 18),
-          label: const Text('Delete Permanently'),
+          label: Text(l10n.deletePermanently),
           style: ElevatedButton.styleFrom(
             backgroundColor: danger,
             foregroundColor: AppColors.userText,

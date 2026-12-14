@@ -8,7 +8,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:front_porch_ai/l10n/app_localizations.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/storage/settings/language_settings.dart';
+import 'package:front_porch_ai/ui/pages/home/home_page_chrome.dart';
 import 'package:front_porch_ai/ui/settings/tabs/general_tab/language_settings_card.dart';
+import 'package:front_porch_ai/ui/widgets/sidebar.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -79,5 +81,49 @@ void main() {
     expect(find.text('Черновик'), findsOneWidget);
     expect(storage.languageSettings.interfaceLanguage, 'ru');
     expect(storage.languageSettings.generatedContentLanguage, 'en');
+  });
+
+  testWidgets('home empty library renders Russian chrome under the ru locale', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HomeEmptyLibrary(
+            onImportCards: () {},
+            onBulkImport: () {},
+            onImportByaf: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Начните с создания нового персонажа!'), findsOneWidget);
+    expect(find.text('Создать нового'), findsOneWidget);
+    expect(find.text('Импортировать карточку'), findsOneWidget);
+  });
+
+  testWidgets('sidebar labels are Russian under the ru locale', (tester) async {
+    late List<String> labels;
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) {
+            labels = Sidebar.labelsFor(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(labels[0], 'Главная');
+    expect(labels[1], 'Студия изображений');
+    expect(labels[7], 'Настройки');
   });
 }

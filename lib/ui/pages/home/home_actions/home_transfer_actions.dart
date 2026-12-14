@@ -27,41 +27,61 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'package:front_porch_ai/utils/utils.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-Future<void> exportHomeCharacterPng(BuildContext context, CharacterCard character) async {
+Future<void> exportHomeCharacterPng(
+  BuildContext context,
+  CharacterCard character,
+) async {
+  final l10n = stringsOf(context);
   String? outputFile = await GuardedPicker.saveFromBuilder(
     context,
     category: PickerPrefs.catExport,
-    dialogTitle: 'Export Character Card',
+    dialogTitle: l10n.exportCharCardDlg,
     fileName: '${character.name}.png',
     type: FileType.custom,
     allowedExtensions: ['png'],
     writeTemp: (path) async {
       final v2Service = V2CardService();
-      final cover = Provider.of<CharacterRepository>(context, listen: false).coverImageFileFor(character);
-      await v2Service.saveCardAsPng(character, path, cover?.path ?? character.imagePath);
+      final cover = Provider.of<CharacterRepository>(
+        context,
+        listen: false,
+      ).coverImageFileFor(character);
+      await v2Service.saveCardAsPng(
+        character,
+        path,
+        cover?.path ?? character.imagePath,
+      );
     },
   );
 
   if (outputFile != null) {
     try {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Exported to $outputFile')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.exportedTo(outputFile))));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.exportFailed(e))));
       }
     }
   }
 }
 
-Future<void> exportHomeCharacterJson(BuildContext context, CharacterCard character) async {
+Future<void> exportHomeCharacterJson(
+  BuildContext context,
+  CharacterCard character,
+) async {
+  final l10n = stringsOf(context);
   final safeName = character.name.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
   String? outputFile = await GuardedPicker.saveFromBuilder(
     context,
     category: PickerPrefs.catExport,
-    dialogTitle: 'Export Character Card (JSON)',
+    dialogTitle: l10n.exportCharJsonDlg,
     fileName: '$safeName.json',
     type: FileType.custom,
     allowedExtensions: ['json'],
@@ -72,39 +92,65 @@ Future<void> exportHomeCharacterJson(BuildContext context, CharacterCard charact
 
   try {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Exported to $outputFile')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.exportedTo(outputFile))));
     }
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.exportFailed(e))));
     }
   }
 }
 
-Future<void> importHomeGroupCard(BuildContext context, File file, GroupCard groupCard) async {
+Future<void> importHomeGroupCard(
+  BuildContext context,
+  File file,
+  GroupCard groupCard,
+) async {
+  final l10n = stringsOf(context);
   final groups = Provider.of<GroupChatRepository>(context, listen: false);
   final storage = Provider.of<StorageService>(context, listen: false);
   final db = liveDatabase(context);
-  final result = await GroupCardImporter(groups, storage, db).importCard(groupCard);
+  final result = await GroupCardImporter(
+    groups,
+    storage,
+    db,
+  ).importCard(groupCard);
   if (!context.mounted) return;
   if (!result.created) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Group import failed — no members could be created.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.groupImportFailed)));
     return;
   }
   final msg = result.failCount > 0
-      ? 'Partially imported group "${result.groupName}": ${result.successCount} member(s) succeeded, ${result.failCount} failed. The group shell was created with the successful members only (their data + private avatars are fully usable; use "Separate to my library" to extract any as solo characters).'
-      : 'Imported group "${result.groupName}" with ${result.successCount} members!';
+      ? l10n.groupPartialImport(
+          result.failCount,
+          result.groupName,
+          result.successCount,
+        )
+      : l10n.groupImported(result.successCount, result.groupName);
   ScaffoldMessenger.of(context).showSnackBar(
     result.failCount > 0
         ? SnackBar(
-            content: Text(msg, style: TextStyle(color: AppColors.onAccentOf(context))),
+            content: Text(
+              msg,
+              style: TextStyle(color: AppColors.onAccentOf(context)),
+            ),
             backgroundColor: AppColors.porchAmberOf(context),
           )
         : porchSnackBar(context, msg),
   );
 }
 
-Future<void> extractHomeGroupCharacters(BuildContext context, GroupChat group) async {
+Future<void> extractHomeGroupCharacters(
+  BuildContext context,
+  GroupChat group,
+) async {
+  final l10n = stringsOf(context);
   final charRepo = Provider.of<CharacterRepository>(context, listen: false);
 
   final groupRepo = Provider.of<GroupChatRepository>(context, listen: false);
@@ -114,20 +160,28 @@ Future<void> extractHomeGroupCharacters(BuildContext context, GroupChat group) a
 
   if (members.isEmpty) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No characters found in this group.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.noCharsInGroup)));
     }
     return;
   }
 
-  final extracted = await GroupMemberExtractor(groupRepo, storage, charRepo, folders).extract(group.id);
+  final extracted = await GroupMemberExtractor(
+    groupRepo,
+    storage,
+    charRepo,
+    folders,
+  ).extract(group.id);
 
   if (context.mounted) {
-    final msg = extracted == 1 ? 'Extracted 1 character as an individual.' : 'Extracted $extracted characters as individuals.';
+    final msg = l10n.extractedIndividuals(extracted);
     ScaffoldMessenger.of(context).showSnackBar(porchSnackBar(context, msg));
   }
 }
 
 Future<void> exportHomeGroupCard(BuildContext context, GroupChat group) async {
+  final l10n = stringsOf(context);
   final groupRepo = Provider.of<GroupChatRepository>(context, listen: false);
   final storage = Provider.of<StorageService>(context, listen: false);
   final db = liveDatabase(context);
@@ -136,7 +190,9 @@ Future<void> exportHomeGroupCard(BuildContext context, GroupChat group) async {
 
   if (members.isEmpty) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cannot export empty group')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.emptyGroupExport)));
     }
     return;
   }
@@ -145,21 +201,30 @@ Future<void> exportHomeGroupCard(BuildContext context, GroupChat group) async {
   String? outputFile = await GuardedPicker.saveFromBuilder(
     context,
     category: PickerPrefs.catExport,
-    dialogTitle: 'Export Group Card',
+    dialogTitle: l10n.exportGroupCardDlg,
     fileName: '$safeName.group.png',
     type: FileType.custom,
     allowedExtensions: ['png'],
-    writeTemp: (path) => GroupCardExporter(groupRepo, storage, db, Provider.of<WorldRepository>(context, listen: false)).exportToFile(group, path),
+    writeTemp: (path) => GroupCardExporter(
+      groupRepo,
+      storage,
+      db,
+      Provider.of<WorldRepository>(context, listen: false),
+    ).exportToFile(group, path),
   );
 
   if (outputFile != null) {
     try {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Group card exported to $outputFile')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.groupCardExported(outputFile))),
+        );
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Group export failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.groupExportFailed(e))));
       }
     }
   }

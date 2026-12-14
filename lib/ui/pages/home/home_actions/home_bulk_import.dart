@@ -26,10 +26,16 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_actions.dart';
 import 'package:front_porch_ai/ui/pages/home/library_import_picks.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-typedef HomeImportProgress = void Function(int current, int total, String name, String? error);
+typedef HomeImportProgress =
+    void Function(int current, int total, String name, String? error);
 
-typedef HomeBulkImportRun = Future<void> Function({required HomeImportProgress onProgress, required bool Function() isCancelled});
+typedef HomeBulkImportRun =
+    Future<void> Function({
+      required HomeImportProgress onProgress,
+      required bool Function() isCancelled,
+    });
 
 class HomeBulkImport {
   const HomeBulkImport(this.context);
@@ -38,26 +44,32 @@ class HomeBulkImport {
 
   Future<void> importCards(List<File> files) => _runBulkImport(files);
 
-  Future<void> importBatch({required String title, required List<File> pngs, required List<String> byafs}) =>
-      _importPngAndByafBatch(title: title, pngs: pngs, byafs: byafs);
+  Future<void> importBatch({
+    required String title,
+    required List<File> pngs,
+    required List<String> byafs,
+  }) => _importPngAndByafBatch(title: title, pngs: pngs, byafs: byafs);
 
-  Future<void> runWithProgress({required String title, required int totalCount, required HomeBulkImportRun runImport}) =>
-      _runBulkProgressImport(title: title, totalCount: totalCount, runImport: runImport);
+  Future<void> runWithProgress({
+    required String title,
+    required int totalCount,
+    required HomeBulkImportRun runImport,
+  }) => _runBulkProgressImport(
+    title: title,
+    totalCount: totalCount,
+    runImport: runImport,
+  );
 
   Future<void> importFolder() async {
+    final l10n = stringsOf(context);
     final found = await pickLibraryFolder(context);
     if (found == null || !context.mounted) return;
     final (pngs: pngFiles, byafs: byafFiles) = found;
 
     if (pngFiles.isEmpty && byafFiles.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No character cards (.png) or Backyard AI files (.byaf) found in '
-            'the selected folder.',
-          ),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.noCardsInFolder)));
       return;
     }
 
@@ -66,10 +78,18 @@ class HomeBulkImport {
     final (importPng, importByaf, importChats, applySettings) = sel;
 
     final pngs = importPng ? pngFiles : <File>[];
-    final byafs = importByaf ? byafFiles.map((f) => f.path).toList() : <String>[];
+    final byafs = importByaf
+        ? byafFiles.map((f) => f.path).toList()
+        : <String>[];
     if (pngs.isEmpty && byafs.isEmpty) return;
 
-    await _importPngAndByafBatch(title: 'Import Folder', pngs: pngs, byafs: byafs, importChats: importChats, applySettings: applySettings);
+    await _importPngAndByafBatch(
+      title: l10n.importMenuFolder,
+      pngs: pngs,
+      byafs: byafs,
+      importChats: importChats,
+      applySettings: applySettings,
+    );
   }
 
   Future<void> _importPngAndByafBatch({
@@ -81,7 +101,9 @@ class HomeBulkImport {
   }) async {
     final total = pngs.length + byafs.length;
     if (total == 0) return;
-    final asked = importChats && byafs.isNotEmpty ? await askHomeByafBatchPersona(context, byafs) : (persona: null);
+    final asked = importChats && byafs.isNotEmpty
+        ? await askHomeByafBatchPersona(context, byafs)
+        : (persona: null);
     if (asked == null || !context.mounted) return;
     return _runBulkProgressImport(
       title: title,
@@ -90,7 +112,12 @@ class HomeBulkImport {
         var done = 0;
         if (pngs.isNotEmpty) {
           final repo = Provider.of<CharacterRepository>(context, listen: false);
-          await repo.importCharacters(pngs, isCancelled: isCancelled, onProgress: (current, _, name, error) => onProgress(done + current, total, name, error));
+          await repo.importCharacters(
+            pngs,
+            isCancelled: isCancelled,
+            onProgress: (current, _, name, error) =>
+                onProgress(done + current, total, name, error),
+          );
           done += pngs.length;
         }
         if (byafs.isNotEmpty && !isCancelled()) {
@@ -99,7 +126,8 @@ class HomeBulkImport {
             byafs,
             importChats,
             applySettings: applySettings,
-            onProgress: (current, _, name, error) => onProgress(done + current, total, name, error),
+            onProgress: (current, _, name, error) =>
+                onProgress(done + current, total, name, error),
             isCancelled: isCancelled,
             persona: asked.persona,
           );
@@ -109,18 +137,28 @@ class HomeBulkImport {
   }
 
   Future<void> _runBulkImport(List<File> files) {
+    final l10n = stringsOf(context);
     return _runBulkProgressImport(
-      title: 'Bulk Import',
+      title: l10n.bulkImport,
       totalCount: files.length,
       runImport: ({required onProgress, required isCancelled}) async {
         final repo = Provider.of<CharacterRepository>(context, listen: false);
-        await repo.importCharacters(files, isCancelled: isCancelled, onProgress: onProgress);
+        await repo.importCharacters(
+          files,
+          isCancelled: isCancelled,
+          onProgress: onProgress,
+        );
       },
     );
   }
 
-  Future<void> _runBulkProgressImport({required String title, required int totalCount, required HomeBulkImportRun runImport}) {
+  Future<void> _runBulkProgressImport({
+    required String title,
+    required int totalCount,
+    required HomeBulkImportRun runImport,
+  }) {
     if (!context.mounted || totalCount == 0) return Future<void>.value();
+    final l10n = stringsOf(context);
     final finished = Completer<void>();
     bool cancelled = false;
     bool started = false;
@@ -159,9 +197,11 @@ class HomeBulkImport {
                     if (ctx.mounted) Navigator.of(ctx).pop();
                     if (context.mounted) {
                       final msg = failedCount > 0
-                          ? 'Imported $importedCount character${importedCount == 1 ? '' : 's'} ($failedCount failed)'
-                          : 'Imported $importedCount character${importedCount == 1 ? '' : 's'} successfully!';
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+                          ? l10n.bulkImportPartial(failedCount, importedCount)
+                          : l10n.bulkImportDone(importedCount);
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(msg)));
                     }
                   })
                   .catchError((Object e) {
@@ -179,7 +219,9 @@ class HomeBulkImport {
               backgroundColor: AppColors.surfaceOf(ctx),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: AppColors.porchHoneyOf(ctx).withValues(alpha: 0.5)),
+                side: BorderSide(
+                  color: AppColors.porchHoneyOf(ctx).withValues(alpha: 0.5),
+                ),
               ),
               title: Row(
                 children: [
@@ -187,7 +229,10 @@ class HomeBulkImport {
                   const SizedBox(width: 12),
                   Text(
                     title,
-                    style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary(ctx)),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary(ctx),
+                    ),
                   ),
                 ],
               ),
@@ -202,19 +247,29 @@ class HomeBulkImport {
                         value: progress,
                         minHeight: 12,
                         backgroundColor: AppColors.surfaceContainerOf(ctx),
-                        valueColor: AlwaysStoppedAnimation(AppColors.porchHoneyOf(ctx)),
+                        valueColor: AlwaysStoppedAnimation(
+                          AppColors.porchHoneyOf(ctx),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      currentCount == 0 ? 'Starting import...' : 'Importing $currentCount of $totalCount...',
-                      style: TextStyle(color: AppColors.textSecondary(ctx), fontSize: 14),
+                      currentCount == 0
+                          ? l10n.startingImport
+                          : l10n.importingProgress(currentCount, totalCount),
+                      style: TextStyle(
+                        color: AppColors.textSecondary(ctx),
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     if (currentName.isNotEmpty)
                       Text(
                         currentName,
-                        style: TextStyle(color: AppColors.textTertiary(ctx), fontSize: 12),
+                        style: TextStyle(
+                          color: AppColors.textTertiary(ctx),
+                          fontSize: 12,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -222,9 +277,17 @@ class HomeBulkImport {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        _bulkStatChip(Icons.check_circle, AppColors.verifiedAccentOf(ctx), '$importedCount imported'),
+                        _bulkStatChip(
+                          Icons.check_circle,
+                          AppColors.verifiedAccentOf(ctx),
+                          l10n.statImported(importedCount),
+                        ),
                         const SizedBox(width: 16),
-                        _bulkStatChip(Icons.error, AppColors.negativeAccentOf(ctx), '$failedCount failed'),
+                        _bulkStatChip(
+                          Icons.error,
+                          AppColors.negativeAccentOf(ctx),
+                          l10n.statFailed(failedCount),
+                        ),
                       ],
                     ),
                   ],
@@ -236,8 +299,12 @@ class HomeBulkImport {
                     cancelled = true;
                   },
                   child: Text(
-                    cancelled ? 'Cancelling...' : 'Cancel',
-                    style: TextStyle(color: cancelled ? AppColors.textTertiary(ctx) : AppColors.negativeAccentOf(ctx)),
+                    cancelled ? l10n.cancelling : l10n.cancel,
+                    style: TextStyle(
+                      color: cancelled
+                          ? AppColors.textTertiary(ctx)
+                          : AppColors.negativeAccentOf(ctx),
+                    ),
                   ),
                 ),
               ],

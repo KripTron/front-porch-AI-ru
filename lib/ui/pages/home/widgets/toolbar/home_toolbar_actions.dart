@@ -20,7 +20,9 @@ import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
-import 'package:front_porch_ai/ui/widgets/character_card_grid.dart' show FolderDialogAction;
+import 'package:front_porch_ai/ui/widgets/character_card_grid.dart'
+    show FolderDialogAction;
+import 'package:front_porch_ai/l10n/strings.dart';
 
 List<Widget> homeToolbarActionButtons(
   BuildContext context, {
@@ -28,44 +30,59 @@ List<Widget> homeToolbarActionButtons(
   required CharacterRepository repo,
   required VoidCallback? onToggleSelectMode,
   required VoidCallback? onToggleOrganizeMode,
-  required void Function(FolderDialogAction action, {CharacterFolder? folder, String? parentId}) onFolderDialogAction,
+  required void Function(
+    FolderDialogAction action, {
+    CharacterFolder? folder,
+    String? parentId,
+  })
+  onFolderDialogAction,
   required void Function(String source) onImport,
 }) {
+  final l10n = stringsOf(context);
   return [
     IconButton(
-      tooltip: 'Refresh character list (pick up external changes, e.g. Character Card Forge)',
+      tooltip: l10n.refreshTooltip,
       icon: const Icon(Icons.refresh),
       visualDensity: VisualDensity.compact,
       onPressed: () => repo.loadCharacters(),
     ),
     IconButton(
-      tooltip: 'Multi-select characters (for organizing, moving, etc.)',
+      tooltip: l10n.multiSelectTooltip,
       icon: const Icon(Icons.check_box_outlined),
       visualDensity: VisualDensity.compact,
       onPressed: onToggleSelectMode,
     ),
     IconButton(
-      tooltip: 'Organize into folders',
-      icon: Icon(Icons.drive_file_move_outlined, color: AppColors.porchHoneyOf(context)),
+      tooltip: l10n.organizeTooltip,
+      icon: Icon(
+        Icons.drive_file_move_outlined,
+        color: AppColors.porchHoneyOf(context),
+      ),
       visualDensity: VisualDensity.compact,
       onPressed: onToggleOrganizeMode,
     ),
     if (activeFolderId == null)
       IconButton(
-        tooltip: 'New Folder',
+        tooltip: l10n.newFolderCaps,
         icon: const Icon(Icons.create_new_folder_outlined),
         visualDensity: VisualDensity.compact,
         onPressed: () => onFolderDialogAction(FolderDialogAction.create),
       ),
     if (activeFolderId != null)
       IconButton(
-        tooltip: 'New Subfolder',
-        icon: Icon(Icons.create_new_folder_outlined, color: AppColors.porchAmberOf(context)),
+        tooltip: l10n.newSubfolderCaps,
+        icon: Icon(
+          Icons.create_new_folder_outlined,
+          color: AppColors.porchAmberOf(context),
+        ),
         visualDensity: VisualDensity.compact,
-        onPressed: () => onFolderDialogAction(FolderDialogAction.create, parentId: activeFolderId),
+        onPressed: () => onFolderDialogAction(
+          FolderDialogAction.create,
+          parentId: activeFolderId,
+        ),
       ),
     PopupMenuButton<String>(
-      tooltip: 'Import or discover characters',
+      tooltip: l10n.importTooltip,
       icon: const Icon(Icons.download),
       color: AppColors.surfaceContainerOf(context),
       onSelected: onImport,
@@ -76,6 +93,7 @@ List<Widget> homeToolbarActionButtons(
 
 List<PopupMenuEntry<String>> homeToolbarImportItems(BuildContext context) {
   final iconColor = AppColors.iconSecondary(context);
+  final l10n = stringsOf(context);
   Widget row(IconData icon, String label) => Row(
     children: [
       Icon(icon, size: 18, color: iconColor),
@@ -84,10 +102,22 @@ List<PopupMenuEntry<String>> homeToolbarImportItems(BuildContext context) {
     ],
   );
   return [
-    PopupMenuItem(value: 'cards', child: row(Icons.download, 'Import Cards')),
-    PopupMenuItem(value: 'folder', child: row(Icons.library_add, 'Import Folder')),
-    PopupMenuItem(value: 'byaf', child: row(Icons.archive_outlined, 'Import Backyard AI (.byaf)')),
-    PopupMenuItem(value: 'porch', child: row(Icons.inventory_2_outlined, 'Import .porch / .porchpack')),
+    PopupMenuItem(
+      value: 'cards',
+      child: row(Icons.download, l10n.importMenuCards),
+    ),
+    PopupMenuItem(
+      value: 'folder',
+      child: row(Icons.library_add, l10n.importMenuFolder),
+    ),
+    PopupMenuItem(
+      value: 'byaf',
+      child: row(Icons.archive_outlined, l10n.importMenuByaf),
+    ),
+    PopupMenuItem(
+      value: 'porch',
+      child: row(Icons.inventory_2_outlined, l10n.importMenuPorch),
+    ),
   ];
 }
 
@@ -106,13 +136,19 @@ class HomeToolbarOverflowActions extends StatelessWidget {
   final CharacterRepository repo;
   final VoidCallback? onToggleSelectMode;
   final VoidCallback? onToggleOrganizeMode;
-  final void Function(FolderDialogAction action, {CharacterFolder? folder, String? parentId}) onFolderDialogAction;
+  final void Function(
+    FolderDialogAction action, {
+    CharacterFolder? folder,
+    String? parentId,
+  })
+  onFolderDialogAction;
   final void Function(String source) onImport;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return PopupMenuButton<String>(
-      tooltip: 'More library actions',
+      tooltip: l10n.moreLibraryActions,
       icon: const Icon(Icons.more_vert),
       color: AppColors.surfaceContainerOf(context),
       onSelected: (value) {
@@ -124,7 +160,10 @@ class HomeToolbarOverflowActions extends StatelessWidget {
           case 'organize':
             onToggleOrganizeMode?.call();
           case 'new_folder':
-            onFolderDialogAction(FolderDialogAction.create, parentId: activeFolderId);
+            onFolderDialogAction(
+              FolderDialogAction.create,
+              parentId: activeFolderId,
+            );
           case 'cards':
           case 'folder':
           case 'byaf':
@@ -133,10 +172,15 @@ class HomeToolbarOverflowActions extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
-        const PopupMenuItem(value: 'refresh', child: Text('Refresh list')),
-        const PopupMenuItem(value: 'select', child: Text('Multi-select')),
-        const PopupMenuItem(value: 'organize', child: Text('Organize')),
-        PopupMenuItem(value: 'new_folder', child: Text(activeFolderId == null ? 'New Folder' : 'New Subfolder')),
+        PopupMenuItem(value: 'refresh', child: Text(l10n.refreshMenuItem)),
+        PopupMenuItem(value: 'select', child: Text(l10n.multiSelectMenuItem)),
+        PopupMenuItem(value: 'organize', child: Text(l10n.organizeMenuItem)),
+        PopupMenuItem(
+          value: 'new_folder',
+          child: Text(
+            activeFolderId == null ? l10n.newFolderCaps : l10n.newSubfolderCaps,
+          ),
+        ),
         const PopupMenuDivider(),
         ...homeToolbarImportItems(context),
       ],

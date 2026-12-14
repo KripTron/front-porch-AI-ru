@@ -25,32 +25,42 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/dialogs.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 void confirmDeleteHomeCharacter(BuildContext context, CharacterCard character) {
+  final l10n = stringsOf(context);
   showWarmDialog(
     context,
-    title: 'Delete Character',
+    title: l10n.deleteCharTitleCaps,
     icon: Icons.warning_amber_rounded,
     destructive: true,
-    content: WarmDialogText(
-      'Are you sure you want to delete "${character.name}"?\n\nThis will '
-      'permanently remove the character card and its image file. This action '
-      'cannot be undone.',
-    ),
+    content: WarmDialogText(l10n.deleteCharBody(character.name)),
     actions: [
       warmDialogCancel(context),
       warmDialogConfirm(
         context,
-        label: 'Delete',
+        label: l10n.delete,
         destructive: true,
         onPressed: () async {
           Navigator.of(context).pop();
           final repo = Provider.of<CharacterRepository>(context, listen: false);
-          final worldRepo = Provider.of<WorldRepository>(context, listen: false);
-          final storageService = Provider.of<StorageService>(context, listen: false);
-          await repo.deleteCharacter(character, worldRepo: worldRepo, chatsDir: storageService.chatsDir);
+          final worldRepo = Provider.of<WorldRepository>(
+            context,
+            listen: false,
+          );
+          final storageService = Provider.of<StorageService>(
+            context,
+            listen: false,
+          );
+          await repo.deleteCharacter(
+            character,
+            worldRepo: worldRepo,
+            chatsDir: storageService.chatsDir,
+          );
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${character.name} has been deleted.')));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.characterDeleted(character.name))),
+            );
           }
         },
       ),
@@ -59,23 +69,24 @@ void confirmDeleteHomeCharacter(BuildContext context, CharacterCard character) {
 }
 
 void confirmDeleteHomeGroup(BuildContext context, GroupChat group) {
+  final l10n = stringsOf(context);
   showWarmDialog(
     context,
-    title: 'Delete Group',
+    title: l10n.deleteGroupTitleCaps,
     destructive: true,
-    content: WarmDialogText(
-      'Delete group "${group.name}"?\n\nThe characters themselves will NOT '
-      'be deleted.',
-    ),
+    content: WarmDialogText(l10n.deleteGroupBody(group.name)),
     actions: [
       warmDialogCancel(context),
       warmDialogConfirm(
         context,
-        label: 'Delete',
+        label: l10n.delete,
         destructive: true,
         onPressed: () async {
           Navigator.of(context).pop();
-          final groupRepo = Provider.of<GroupChatRepository>(context, listen: false);
+          final groupRepo = Provider.of<GroupChatRepository>(
+            context,
+            listen: false,
+          );
           await groupRepo.delete(group.id);
         },
       ),
@@ -90,34 +101,37 @@ Future<void> massDeleteHomeSelection(
   required int Function() hiddenCount,
   required VoidCallback onDeleted,
 }) async {
+  final l10n = stringsOf(context);
   final repo = Provider.of<CharacterRepository>(context, listen: false);
   final groupRepo = Provider.of<GroupChatRepository>(context, listen: false);
   final cards = repo.characters.where((c) {
-    final id = c.imagePath != null ? path.basenameWithoutExtension(c.imagePath!) : c.name.replaceAll(RegExp(r'[^\w\s]'), '').replaceAll(' ', '_');
+    final id = c.imagePath != null
+        ? path.basenameWithoutExtension(c.imagePath!)
+        : c.name.replaceAll(RegExp(r'[^\w\s]'), '').replaceAll(' ', '_');
     return ids.contains(id);
   }).toList();
-  final groups = groupRepo.groups.where((g) => groupIds.contains(g.id)).toList();
+  final groups = groupRepo.groups
+      .where((g) => groupIds.contains(g.id))
+      .toList();
   if (cards.isEmpty && groups.isEmpty) return;
 
   final total = cards.length + groups.length;
-  final what = groups.isEmpty
-      ? 'Character${cards.length == 1 ? '' : 's'}'
-      : cards.isEmpty
-      ? 'Group${groups.length == 1 ? '' : 's'}'
-      : 'Items';
+  final kind = cards.isEmpty
+      ? 'groups'
+      : groups.isEmpty
+      ? 'characters'
+      : 'items';
   final hidden = hiddenCount();
-  final hiddenNote = hidden > 0 ? ' ($hidden of them hidden by your search or folder)' : '';
   await runHomeMassDelete(
     context,
     cards,
     groups: groups,
-    title: 'Delete $total $what?',
-    message:
-        'This will PERMANENTLY delete the $total selected '
-        'item${total == 1 ? '' : 's'}$hiddenNote — character cards, image files, '
-        'chat histories, any linked worlds, and group chats (a deleted '
-        'group does NOT delete its member characters, but its chats are '
-        'gone). There is no undo and no recycle bin.',
+    title: l10n.deleteBulkTitle(total, kind),
+    message: l10n.deleteBulkMessage(
+      total,
+      hidden > 0 ? 'true' : 'false',
+      hidden,
+    ),
     afterDelete: () async => onDeleted(),
   );
 }
@@ -130,7 +144,12 @@ Future<void> runHomeMassDelete(
   required String message,
   Future<void> Function()? afterDelete,
 }) async {
-  final confirmed = await showTypeDeleteDialog(context, title: title, message: message);
+  final l10n = stringsOf(context);
+  final confirmed = await showTypeDeleteDialog(
+    context,
+    title: title,
+    message: message,
+  );
   if (!confirmed || !context.mounted) return;
 
   final repo = Provider.of<CharacterRepository>(context, listen: false);
@@ -149,10 +168,17 @@ Future<void> runHomeMassDelete(
         valueListenable: progress,
         builder: (ctx, done, _) => Row(
           children: [
-            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
             const SizedBox(width: 16),
             Expanded(
-              child: Text('Deleting… $done of $total', style: TextStyle(color: AppColors.textPrimary(ctx))),
+              child: Text(
+                l10n.deletingProgress(done, total),
+                style: TextStyle(color: AppColors.textPrimary(ctx)),
+              ),
             ),
           ],
         ),
@@ -162,7 +188,12 @@ Future<void> runHomeMassDelete(
 
   var deleted = 0;
   try {
-    deleted = await repo.deleteCharacters(cards, worldRepo: worldRepo, chatsDir: storage.chatsDir, onProgress: (done, _) => progress.value = done);
+    deleted = await repo.deleteCharacters(
+      cards,
+      worldRepo: worldRepo,
+      chatsDir: storage.chatsDir,
+      onProgress: (done, _) => progress.value = done,
+    );
     var groupsDone = 0;
     for (final g in groups) {
       await groupRepo.delete(g.id);
@@ -176,6 +207,8 @@ Future<void> runHomeMassDelete(
     progress.dispose();
   }
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Deleted $deleted item${deleted == 1 ? '' : 's'}.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l10n.deletedItems(deleted))));
   }
 }

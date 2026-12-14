@@ -28,20 +28,22 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'package:front_porch_ai/utils/utils.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-Future<void> exportHomeSelectionPorch(BuildContext context, Set<String> selectedIds, {required bool groupsLeftOut, required VoidCallback onSaved}) async {
+Future<void> exportHomeSelectionPorch(
+  BuildContext context,
+  Set<String> selectedIds, {
+  required bool groupsLeftOut,
+  required VoidCallback onSaved,
+}) async {
+  final l10n = stringsOf(context);
   final repo = Provider.of<CharacterRepository>(context, listen: false);
   final cards = [
     for (final c in repo.characters)
       if (selectedIds.contains(c.stableGroupId)) c,
   ];
   if (cards.isEmpty) {
-    await _porchMessage(
-      context,
-      'Nothing to export',
-      'Pick at least one character. Groups can’t be exported to a .porch '
-          'file yet.',
-    );
+    await _porchMessage(context, l10n.nothingToExport, l10n.pickAtLeastOne);
     return;
   }
   final exporter = PorchExporter(
@@ -51,18 +53,19 @@ Future<void> exportHomeSelectionPorch(BuildContext context, Set<String> selected
   );
   final out = await _withPorchProgress(
     context,
-    'Exporting characters',
-    'The export didn’t finish. Try again; if it keeps failing, export '
-        'fewer characters at a time.',
+    l10n.exportingCharacters,
+    l10n.exportFailedWords,
     (progress) => exporter.exportCards(cards, onProgress: progress),
   );
   if (out == null || !context.mounted) return;
-  final ext = out.fileName.endsWith('.$kPorchPackExtension') ? kPorchPackExtension : kPorchExtension;
+  final ext = out.fileName.endsWith('.$kPorchPackExtension')
+      ? kPorchPackExtension
+      : kPorchExtension;
   final saved = await GuardedPicker.saveFile(
     context,
     category: PickerPrefs.catExport,
     bytes: out.bytes,
-    dialogTitle: 'Save characters',
+    dialogTitle: l10n.saveCharactersDlg,
     fileName: out.fileName,
     type: FileType.custom,
     allowedExtensions: [ext],
@@ -73,41 +76,61 @@ Future<void> exportHomeSelectionPorch(BuildContext context, Set<String> selected
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       content: Text(
-        'Saved $n character${n == 1 ? '' : 's'} to '
-        '${path.basename(saved)}.'
-        '${groupsLeftOut ? ' Groups were left out.' : ''}',
+        l10n.exportNotice(
+          n,
+          path.basename(saved),
+          groupsLeftOut ? 'true' : 'false',
+        ),
       ),
     ),
   );
 }
 
 Future<void> importHomePorchFiles(BuildContext context) async {
+  final l10n = stringsOf(context);
   final picked = await GuardedPicker.pickFiles(
     context,
     category: PickerPrefs.catImport,
-    dialogTitle: 'Import Front Porch characters',
+    dialogTitle: l10n.importPorchDlg,
     type: FileType.custom,
     allowedExtensions: const [kPorchExtension, kPorchPackExtension],
     allowMultiple: true,
   );
   if (picked == null || picked.files.isEmpty || !context.mounted) return;
-  await _importPorch(context, [for (final f in picked.files) (name: f.name, read: f.readAsBytes)]);
+  await _importPorch(context, [
+    for (final f in picked.files) (name: f.name, read: f.readAsBytes),
+  ]);
 }
 
 Future<void> importHomePorchPaths(BuildContext context, List<String> paths) =>
-    _importPorch(context, [for (final p in paths) (name: path.basename(p), read: () => File(p).readAsBytes())]);
+    _importPorch(context, [
+      for (final p in paths)
+        (name: path.basename(p), read: () => File(p).readAsBytes()),
+    ]);
 
-Future<void> _importPorch(BuildContext context, List<({String name, Future<Uint8List> Function() read})> files) async {
-  final importer = PorchImporter(repo: Provider.of<CharacterRepository>(context, listen: false), chat: Provider.of<ChatService>(context, listen: false));
+Future<void> _importPorch(
+  BuildContext context,
+  List<({String name, Future<Uint8List> Function() read})> files,
+) async {
+  final l10n = stringsOf(context);
+  final importer = PorchImporter(
+    repo: Provider.of<CharacterRepository>(context, listen: false),
+    chat: Provider.of<ChatService>(context, listen: false),
+  );
   final report = await _withPorchProgress(
     context,
-    'Importing characters',
-    'The import didn’t finish. Try again; if it keeps failing, import '
-        'fewer files at a time.',
-    (progress) async => importer.importFiles([for (final f in files) (name: f.name, bytes: await f.read())], onProgress: progress),
+    l10n.importingCharacters,
+    l10n.importFailedWords,
+    (progress) async => importer.importFiles([
+      for (final f in files) (name: f.name, bytes: await f.read()),
+    ], onProgress: progress),
   );
   if (report == null || !context.mounted) return;
-  await _porchMessage(context, report.imported.isEmpty ? 'Nothing new imported' : 'Characters imported', report.message);
+  await _porchMessage(
+    context,
+    report.imported.isEmpty ? l10n.nothingNewImported : l10n.charactersImported,
+    report.message,
+  );
 }
 
 Future<T?> _withPorchProgress<T>(
@@ -116,7 +139,8 @@ Future<T?> _withPorchProgress<T>(
   String failedWords,
   Future<T> Function(void Function(int done, int total, String name)) work,
 ) async {
-  final status = ValueNotifier<String>('Starting…');
+  final l10n = stringsOf(context);
+  final status = ValueNotifier<String>(l10n.startingStatus);
   final fraction = ValueNotifier<double?>(null);
   final dialog = showWarmDialog<void>(
     context,
@@ -130,10 +154,17 @@ Future<T?> _withPorchProgress<T>(
       children: [
         ValueListenableBuilder<double?>(
           valueListenable: fraction,
-          builder: (ctx, v, _) => LinearProgressIndicator(value: v, color: AppColors.porchHoneyOf(ctx), backgroundColor: AppColors.surfaceContainerOf(ctx)),
+          builder: (ctx, v, _) => LinearProgressIndicator(
+            value: v,
+            color: AppColors.porchHoneyOf(ctx),
+            backgroundColor: AppColors.surfaceContainerOf(ctx),
+          ),
         ),
         const SizedBox(height: 12),
-        ValueListenableBuilder<String>(valueListenable: status, builder: (_, s, _) => WarmDialogText(s)),
+        ValueListenableBuilder<String>(
+          valueListenable: status,
+          builder: (_, s, _) => WarmDialogText(s),
+        ),
       ],
     ),
   );
@@ -142,7 +173,9 @@ Future<T?> _withPorchProgress<T>(
   try {
     result = await work((done, total, name) {
       fraction.value = total == 0 ? null : done / total;
-      status.value = name.isEmpty ? 'Finishing…' : '$name (${done + 1} of $total)';
+      status.value = name.isEmpty
+          ? l10n.finishingStatus
+          : l10n.progressLine(done + 1, name, total);
     });
   } on PorchRefused catch (e) {
     failure = e.message;
@@ -157,12 +190,13 @@ Future<T?> _withPorchProgress<T>(
   status.dispose();
   fraction.dispose();
   if (failure != null && context.mounted) {
-    await _porchMessage(context, '$title stopped', failure);
+    await _porchMessage(context, l10n.workStoppedTitle(title), failure);
   }
   return result;
 }
 
 Future<void> _porchMessage(BuildContext context, String title, String message) {
+  final l10n = stringsOf(context);
   return showWarmDialog<void>(
     context,
     title: title,
@@ -170,6 +204,6 @@ Future<void> _porchMessage(BuildContext context, String title, String message) {
     accent: AppColors.porchHoneyOf(context),
     width: 400,
     content: WarmDialogText(message),
-    actions: [warmDialogCancel(context, label: 'OK')],
+    actions: [warmDialogCancel(context, label: l10n.ok)],
   );
 }

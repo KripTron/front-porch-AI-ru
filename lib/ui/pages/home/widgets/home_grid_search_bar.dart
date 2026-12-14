@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/library_view.dart' show SearchScope;
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class HomeGridSearchBar extends StatelessWidget {
   const HomeGridSearchBar({
@@ -39,16 +40,35 @@ class HomeGridSearchBar extends StatelessWidget {
   final void Function(SearchScope scope) onSearchScopeChanged;
   final void Function(String query) onSearchQueryChanged;
 
-  bool get _everywhere => searchScope == SearchScope.allCharacters || (activeFolderId == null && searchScope == SearchScope.folderRecursive);
+  bool get _everywhere =>
+      searchScope == SearchScope.allCharacters ||
+      (activeFolderId == null && searchScope == SearchScope.folderRecursive);
 
-  PopupMenuItem<SearchScope> _scopeItem(BuildContext context, SearchScope value, IconData icon, String label, {required bool selected, required Color accent}) {
+  PopupMenuItem<SearchScope> _scopeItem(
+    BuildContext context,
+    SearchScope value,
+    IconData icon,
+    String label, {
+    required bool selected,
+    required Color accent,
+  }) {
     return PopupMenuItem(
       value: value,
       child: Row(
         children: [
-          Icon(icon, size: 18, color: selected ? accent : AppColors.iconSecondary(context)),
+          Icon(
+            icon,
+            size: 18,
+            color: selected ? accent : AppColors.iconSecondary(context),
+          ),
           const SizedBox(width: 8),
-          Text(label, style: TextStyle(color: selected ? accent : AppColors.textSecondary(context), fontSize: 13)),
+          Text(
+            label,
+            style: TextStyle(
+              color: selected ? accent : AppColors.textSecondary(context),
+              fontSize: 13,
+            ),
+          ),
         ],
       ),
     );
@@ -57,50 +77,87 @@ class HomeGridSearchBar extends StatelessWidget {
   List<PopupMenuEntry<SearchScope>> _scopeItems(BuildContext context) {
     final honey = AppColors.porchHoneyOf(context);
     final amber = AppColors.porchAmberOf(context);
+    final l10n = stringsOf(context);
     if (activeFolderId == null) {
       return [
-        _scopeItem(context, SearchScope.allCharacters, Icons.search, 'Everywhere', selected: _everywhere, accent: honey),
-        _scopeItem(context, SearchScope.currentFolder, Icons.folder, 'Top level only', selected: !_everywhere, accent: amber),
+        _scopeItem(
+          context,
+          SearchScope.allCharacters,
+          Icons.search,
+          l10n.scopeEverywhere,
+          selected: _everywhere,
+          accent: honey,
+        ),
+        _scopeItem(
+          context,
+          SearchScope.currentFolder,
+          Icons.folder,
+          l10n.scopeTopLevelOnly,
+          selected: !_everywhere,
+          accent: amber,
+        ),
       ];
     }
     return [
-      _scopeItem(context, SearchScope.currentFolder, Icons.folder, 'This Folder Only', selected: searchScope == SearchScope.currentFolder, accent: amber),
+      _scopeItem(
+        context,
+        SearchScope.currentFolder,
+        Icons.folder,
+        l10n.scopeThisFolderOnly,
+        selected: searchScope == SearchScope.currentFolder,
+        accent: amber,
+      ),
       _scopeItem(
         context,
         SearchScope.folderRecursive,
         Icons.snippet_folder,
-        'Folder & Subfolders',
+        l10n.scopeFolderSubfolders,
         selected: searchScope == SearchScope.folderRecursive,
         accent: amber,
       ),
-      _scopeItem(context, SearchScope.allCharacters, Icons.search, 'All Characters', selected: searchScope == SearchScope.allCharacters, accent: honey),
+      _scopeItem(
+        context,
+        SearchScope.allCharacters,
+        Icons.search,
+        l10n.scopeAllCharacters,
+        selected: searchScope == SearchScope.allCharacters,
+        accent: honey,
+      ),
     ];
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: TextField(
         controller: searchController,
         style: TextStyle(color: AppColors.textPrimary(context)),
         decoration: InputDecoration(
-          hintText: activeFolderId != null && !_everywhere ? 'Search this folder...' : 'Search by name or tag...',
+          hintText: activeFolderId != null && !_everywhere
+              ? l10n.searchFolder
+              : l10n.searchNameTag,
           hintStyle: TextStyle(color: AppColors.textTertiary(context)),
           prefixIcon: PopupMenuButton<SearchScope>(
             icon: Icon(
               _everywhere ? Icons.search : Icons.folder_open,
-              color: _everywhere ? AppColors.porchHoneyOf(context) : AppColors.porchAmberOf(context),
+              color: _everywhere
+                  ? AppColors.porchHoneyOf(context)
+                  : AppColors.porchAmberOf(context),
               size: 20,
             ),
-            tooltip: 'Search scope',
+            tooltip: l10n.searchScope,
             color: AppColors.surfaceContainerOf(context),
             onSelected: onSearchScopeChanged,
             itemBuilder: _scopeItems,
           ),
           suffixIcon: searchQuery.isNotEmpty
               ? IconButton(
-                  icon: Icon(Icons.clear, color: AppColors.iconSecondary(context)),
+                  icon: Icon(
+                    Icons.clear,
+                    color: AppColors.iconSecondary(context),
+                  ),
                   onPressed: () {
                     searchController.clear();
                     onSearchQueryChanged('');
@@ -109,7 +166,10 @@ class HomeGridSearchBar extends StatelessWidget {
               : null,
           filled: true,
           fillColor: AppColors.surfaceContainerOf(context),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide.none,
+          ),
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
         ),
         onChanged: onSearchQueryChanged,

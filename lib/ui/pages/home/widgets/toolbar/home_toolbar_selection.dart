@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/pages/home/widgets/toolbar/library_selection_actions.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 List<Widget> homeToolbarSelectionChildren(
   BuildContext context, {
@@ -30,23 +31,36 @@ List<Widget> homeToolbarSelectionChildren(
   required VoidCallback onCancelSelection,
 }) {
   final theme = Theme.of(context).textTheme;
-  final accent = TextButton.styleFrom(foregroundColor: AppColors.porchAmberOf(context), visualDensity: VisualDensity.compact);
+  final l10n = stringsOf(context);
+  final accent = TextButton.styleFrom(
+    foregroundColor: AppColors.porchAmberOf(context),
+    visualDensity: VisualDensity.compact,
+  );
   return [
-    IconButton(icon: const Icon(Icons.close), tooltip: 'Cancel selection', visualDensity: VisualDensity.compact, onPressed: onCancelSelection),
+    IconButton(
+      icon: const Icon(Icons.close),
+      tooltip: l10n.cancelSelection,
+      visualDensity: VisualDensity.compact,
+      onPressed: onCancelSelection,
+    ),
     const SizedBox(width: 8),
     Flexible(
       child: Text.rich(
         TextSpan(
-          text: '$selectedCount selected',
+          text: l10n.selectedCount(selectedCount),
           style: theme.headlineSmall?.copyWith(
             fontWeight: FontWeight.bold,
-            color: isOrganizing ? AppColors.porchHoneyOf(context) : AppColors.porchTerracottaOf(context),
+            color: isOrganizing
+                ? AppColors.porchHoneyOf(context)
+                : AppColors.porchTerracottaOf(context),
           ),
           children: [
             if (hiddenSelectedCount > 0)
               TextSpan(
-                text: ' ($hiddenSelectedCount hidden)',
-                style: theme.titleSmall?.copyWith(color: AppColors.textSecondary(context)),
+                text: l10n.hiddenSelected(hiddenSelectedCount),
+                style: theme.titleSmall?.copyWith(
+                  color: AppColors.textSecondary(context),
+                ),
               ),
           ],
         ),
@@ -56,8 +70,16 @@ List<Widget> homeToolbarSelectionChildren(
     ),
     if (actions != null) ...[
       const SizedBox(width: 12),
-      TextButton(onPressed: actions.selectAll, style: accent, child: const Text('Select all')),
-      TextButton(onPressed: actions.selectNone, style: accent, child: const Text('Select none')),
+      TextButton(
+        onPressed: actions.selectAll,
+        style: accent,
+        child: Text(l10n.selectAll),
+      ),
+      TextButton(
+        onPressed: actions.selectNone,
+        style: accent,
+        child: Text(l10n.selectNone),
+      ),
     ],
   ];
 }

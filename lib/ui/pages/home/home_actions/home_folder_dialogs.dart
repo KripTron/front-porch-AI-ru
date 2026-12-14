@@ -24,12 +24,18 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_delete_actions.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-void showHomeCreateFolderDialog(BuildContext context, FolderService folderService, {String? parentId}) {
+void showHomeCreateFolderDialog(
+  BuildContext context,
+  FolderService folderService, {
+  String? parentId,
+}) {
+  final l10n = stringsOf(context);
   final controller = TextEditingController();
   showWarmDialog(
     context,
-    title: parentId != null ? 'New Subfolder' : 'New Folder',
+    title: parentId != null ? l10n.newSubfolderCaps : l10n.newFolderCaps,
     icon: Icons.create_new_folder,
     accent: AppColors.porchAmberOf(context),
     content: TextField(
@@ -37,7 +43,7 @@ void showHomeCreateFolderDialog(BuildContext context, FolderService folderServic
       autofocus: true,
       style: TextStyle(color: AppColors.textPrimary(context)),
       decoration: InputDecoration(
-        hintText: 'Folder name...',
+        hintText: l10n.folderNameHint,
         hintStyle: TextStyle(color: AppColors.textTertiary(context)),
       ),
       onSubmitted: (value) {
@@ -51,10 +57,13 @@ void showHomeCreateFolderDialog(BuildContext context, FolderService folderServic
       warmDialogCancel(context),
       warmDialogConfirm(
         context,
-        label: 'Create',
+        label: l10n.create,
         onPressed: () {
           if (controller.text.trim().isNotEmpty) {
-            folderService.createFolder(controller.text.trim(), parentId: parentId);
+            folderService.createFolder(
+              controller.text.trim(),
+              parentId: parentId,
+            );
             Navigator.pop(context);
           }
         },
@@ -63,11 +72,16 @@ void showHomeCreateFolderDialog(BuildContext context, FolderService folderServic
   );
 }
 
-void showHomeRenameFolderDialog(BuildContext context, CharacterFolder folder, FolderService folderService) {
+void showHomeRenameFolderDialog(
+  BuildContext context,
+  CharacterFolder folder,
+  FolderService folderService,
+) {
+  final l10n = stringsOf(context);
   final controller = TextEditingController(text: folder.name);
   showWarmDialog(
     context,
-    title: 'Rename Folder',
+    title: l10n.menuRenameFolder,
     icon: Icons.drive_file_rename_outline,
     accent: AppColors.porchAmberOf(context),
     content: TextField(
@@ -85,7 +99,7 @@ void showHomeRenameFolderDialog(BuildContext context, CharacterFolder folder, Fo
       warmDialogCancel(context),
       warmDialogConfirm(
         context,
-        label: 'Rename',
+        label: l10n.rename,
         onPressed: () {
           if (controller.text.trim().isNotEmpty) {
             folderService.renameFolder(folder.id, controller.text.trim());
@@ -103,27 +117,28 @@ void showHomeDeleteFolderDialog(
   FolderService folderService, {
   required void Function(CharacterFolder folder) onLeaveFolder,
 }) {
-  final charCount = folderService.getCharactersInFolderRecursive(folder.id).length;
+  final l10n = stringsOf(context);
+  final charCount = folderService
+      .getCharactersInFolderRecursive(folder.id)
+      .length;
   final groupCount = folderService.groupIdsInFolderRecursive(folder.id).length;
   showWarmDialog(
     context,
-    title: 'Delete Folder',
+    title: l10n.deleteFolderChoiceTitle,
     destructive: true,
     content: WarmDialogText(
-      'Delete "${folder.name}"?\n\n'
-      '• Delete Folder Only: the $charCount character'
-      '${charCount == 1 ? '' : 's'}'
-      '${groupCount > 0 ? ' and $groupCount group${groupCount == 1 ? '' : 's'}' : ''}'
-      ' inside return to the top level.\n'
-      '• Delete Folder + Characters: PERMANENTLY deletes the folder AND '
-      'every character inside it (including subfolders)'
-      '${groupCount > 0 ? '; groups are kept and return to the top level' : ''}.',
+      l10n.folderDeleteChoice(
+        charCount,
+        groupCount,
+        groupCount > 0 ? 'true' : 'false',
+        folder.name,
+      ),
     ),
     actions: [
       warmDialogCancel(context),
       warmDialogConfirm(
         context,
-        label: 'Delete Folder Only',
+        label: l10n.deleteFolderOnly,
         onPressed: () {
           folderService.deleteFolder(folder.id);
           Navigator.pop(context);
@@ -133,11 +148,16 @@ void showHomeDeleteFolderDialog(
       if (charCount > 0)
         warmDialogConfirm(
           context,
-          label: 'Delete Folder + Characters…',
+          label: l10n.deleteFolderPlusChars,
           destructive: true,
           onPressed: () {
             Navigator.pop(context);
-            _deleteFolderWithCharacters(context, folder, folderService, onLeaveFolder: onLeaveFolder);
+            _deleteFolderWithCharacters(
+              context,
+              folder,
+              folderService,
+              onLeaveFolder: onLeaveFolder,
+            );
           },
         ),
     ],
@@ -150,21 +170,29 @@ Future<void> _deleteFolderWithCharacters(
   FolderService folderService, {
   required void Function(CharacterFolder folder) onLeaveFolder,
 }) async {
+  final l10n = stringsOf(context);
   final repo = Provider.of<CharacterRepository>(context, listen: false);
-  final filenames = folderService.getCharactersInFolderRecursive(folder.id).toSet();
-  final cards = repo.characters.where((c) => c.imagePath != null && filenames.contains(path.basename(c.imagePath!))).toList();
+  final filenames = folderService
+      .getCharactersInFolderRecursive(folder.id)
+      .toSet();
+  final cards = repo.characters
+      .where(
+        (c) =>
+            c.imagePath != null &&
+            filenames.contains(path.basename(c.imagePath!)),
+      )
+      .toList();
   final subfolders = folderService.getSubfolders(folder.id).length;
 
   await runHomeMassDelete(
     context,
     cards,
-    title: 'Delete "${folder.name}" & ${cards.length} Characters?',
-    message:
-        'This will PERMANENTLY delete the folder "${folder.name}"'
-        '${subfolders > 0 ? ', its subfolders,' : ''} and ALL '
-        '${cards.length} character${cards.length == 1 ? '' : 's'} inside — '
-        'their cards, image files, chat histories, and any linked worlds. '
-        'There is no undo and no recycle bin.',
+    title: l10n.desktopDeleteDeepTitle(cards.length, folder.name),
+    message: l10n.desktopDeleteFolderDeepMessage(
+      cards.length,
+      subfolders > 0 ? 'true' : 'false',
+      folder.name,
+    ),
     afterDelete: () async {
       await folderService.deleteFolder(folder.id);
       onLeaveFolder(folder);
@@ -191,7 +219,12 @@ void runHomeFolderDialogAction(
       break;
     case FolderDialogAction.delete:
       if (folder != null) {
-        showHomeDeleteFolderDialog(context, folder, folderService, onLeaveFolder: onLeaveFolder);
+        showHomeDeleteFolderDialog(
+          context,
+          folder,
+          folderService,
+          onLeaveFolder: onLeaveFolder,
+        );
       }
       break;
   }

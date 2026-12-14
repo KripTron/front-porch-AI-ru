@@ -21,8 +21,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildContext context, List<String> paths) async {
+Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(
+  BuildContext context,
+  List<String> paths,
+) async {
+  final l10n = stringsOf(context);
   bool importChats = true;
   bool applySettings = true;
   final confirmed = await showDialog<bool>(
@@ -32,14 +37,19 @@ Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildC
         backgroundColor: AppColors.surfaceOf(ctx),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: AppColors.porchHoneyOf(ctx).withValues(alpha: 0.5)),
+          side: BorderSide(
+            color: AppColors.porchHoneyOf(ctx).withValues(alpha: 0.5),
+          ),
         ),
         title: Row(
           children: [
             Icon(Icons.library_add, color: AppColors.porchHoneyOf(ctx)),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('Import ${paths.length} Backyard AI characters?', style: TextStyle(color: AppColors.textPrimary(ctx))),
+              child: Text(
+                l10n.importByafChars(paths.length),
+                style: TextStyle(color: AppColors.textPrimary(ctx)),
+              ),
             ),
           ],
         ),
@@ -48,9 +58,11 @@ Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildC
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Each .byaf will be imported as a character card. (No per-file '
-              'preview is shown for batch imports.)',
-              style: TextStyle(color: AppColors.textSecondary(ctx), fontSize: 13),
+              l10n.byafBatchNote,
+              style: TextStyle(
+                color: AppColors.textSecondary(ctx),
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 8),
             CheckboxListTile(
@@ -58,18 +70,26 @@ Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildC
               onChanged: (v) => setLocal(() => importChats = v ?? true),
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: Text('Also import chat history', style: TextStyle(color: AppColors.textPrimary(ctx))),
+              title: Text(
+                l10n.alsoImportHistory,
+                style: TextStyle(color: AppColors.textPrimary(ctx)),
+              ),
             ),
             CheckboxListTile(
               value: applySettings,
               onChanged: (v) => setLocal(() => applySettings = v ?? true),
               contentPadding: EdgeInsets.zero,
               controlAffinity: ListTileControlAffinity.leading,
-              title: Text('Apply Backyard model settings', style: TextStyle(color: AppColors.textPrimary(ctx))),
+              title: Text(
+                l10n.applyByafSettings,
+                style: TextStyle(color: AppColors.textPrimary(ctx)),
+              ),
               subtitle: Text(
-                "Each import uses its archive's sampler values "
-                '(temperature, min-p, …) for the imported chat',
-                style: TextStyle(color: AppColors.textSecondary(ctx), fontSize: 12),
+                l10n.byafSettingsSubtitle,
+                style: TextStyle(
+                  color: AppColors.textSecondary(ctx),
+                  fontSize: 12,
+                ),
               ),
             ),
           ],
@@ -77,9 +97,15 @@ Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildC
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('Cancel', style: TextStyle(color: AppColors.textTertiary(ctx))),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: AppColors.textTertiary(ctx)),
+            ),
           ),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Import ${paths.length}')),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.importCount(paths.length)),
+          ),
         ],
       ),
     ),
@@ -89,7 +115,12 @@ Future<({bool importChats, bool applySettings})?> showHomeBulkByafConfirm(BuildC
   return (importChats: importChats, applySettings: applySettings);
 }
 
-Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext context, List<File> pngFiles, List<File> byafFiles) {
+Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(
+  BuildContext context,
+  List<File> pngFiles,
+  List<File> byafFiles,
+) {
+  final l10n = stringsOf(context);
   bool importPng = pngFiles.isNotEmpty;
   bool importByaf = byafFiles.isNotEmpty;
   bool importChats = true;
@@ -99,7 +130,9 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
     context: context,
     builder: (dialogCtx) => StatefulBuilder(
       builder: (ctx, setLocal) {
-        final count = (importPng ? pngFiles.length : 0) + (importByaf ? byafFiles.length : 0);
+        final count =
+            (importPng ? pngFiles.length : 0) +
+            (importByaf ? byafFiles.length : 0);
         return AlertDialog(
           backgroundColor: AppColors.surfaceOf(ctx),
           shape: RoundedRectangleBorder(
@@ -111,7 +144,10 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
               Icon(Icons.library_add, color: accent),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Import from folder', style: TextStyle(color: AppColors.textPrimary(ctx))),
+                child: Text(
+                  l10n.importFromFolder,
+                  style: TextStyle(color: AppColors.textPrimary(ctx)),
+                ),
               ),
             ],
           ),
@@ -119,7 +155,13 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('This folder contains:', style: TextStyle(color: AppColors.textSecondary(ctx), fontSize: 13)),
+              Text(
+                l10n.folderContains,
+                style: TextStyle(
+                  color: AppColors.textSecondary(ctx),
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 4),
               if (pngFiles.isNotEmpty)
                 CheckboxListTile(
@@ -128,7 +170,7 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    '${pngFiles.length} character card${pngFiles.length == 1 ? '' : 's'} (V2 PNG)',
+                    l10n.folderImportPngCount(pngFiles.length),
                     style: TextStyle(color: AppColors.textPrimary(ctx)),
                   ),
                 ),
@@ -139,7 +181,7 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(
-                    '${byafFiles.length} Backyard AI file${byafFiles.length == 1 ? '' : 's'} (.byaf)',
+                    l10n.folderImportByafCount(byafFiles.length),
                     style: TextStyle(color: AppColors.textPrimary(ctx)),
                   ),
                 ),
@@ -148,12 +190,19 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
                   padding: const EdgeInsets.only(left: 24),
                   child: CheckboxListTile(
                     value: importChats && importByaf,
-                    onChanged: importByaf ? (v) => setLocal(() => importChats = v ?? true) : null,
+                    onChanged: importByaf
+                        ? (v) => setLocal(() => importChats = v ?? true)
+                        : null,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(
-                      'also import their chat history',
-                      style: TextStyle(color: importByaf ? AppColors.textSecondary(ctx) : AppColors.textTertiary(ctx), fontSize: 13),
+                      l10n.alsoImportHistoryTheirs,
+                      style: TextStyle(
+                        color: importByaf
+                            ? AppColors.textSecondary(ctx)
+                            : AppColors.textTertiary(ctx),
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),
@@ -162,12 +211,19 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
                   padding: const EdgeInsets.only(left: 24),
                   child: CheckboxListTile(
                     value: applySettings && importByaf,
-                    onChanged: importByaf ? (v) => setLocal(() => applySettings = v ?? true) : null,
+                    onChanged: importByaf
+                        ? (v) => setLocal(() => applySettings = v ?? true)
+                        : null,
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: Text(
-                      'apply their Backyard model settings',
-                      style: TextStyle(color: importByaf ? AppColors.textSecondary(ctx) : AppColors.textTertiary(ctx), fontSize: 13),
+                      l10n.applySettingsTheirs,
+                      style: TextStyle(
+                        color: importByaf
+                            ? AppColors.textSecondary(ctx)
+                            : AppColors.textTertiary(ctx),
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 ),
@@ -176,11 +232,21 @@ Future<(bool, bool, bool, bool)?> showHomeFolderImportDialog(BuildContext contex
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel', style: TextStyle(color: AppColors.textTertiary(ctx))),
+              child: Text(
+                l10n.cancel,
+                style: TextStyle(color: AppColors.textTertiary(ctx)),
+              ),
             ),
             ElevatedButton(
-              onPressed: count == 0 ? null : () => Navigator.pop(ctx, (importPng, importByaf, importChats, applySettings)),
-              child: Text('Import $count'),
+              onPressed: count == 0
+                  ? null
+                  : () => Navigator.pop(ctx, (
+                      importPng,
+                      importByaf,
+                      importChats,
+                      applySettings,
+                    )),
+              child: Text(l10n.importCount(count)),
             ),
           ],
         );

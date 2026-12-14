@@ -26,17 +26,27 @@ import 'package:front_porch_ai/ui/theme/theme.dart';
 import '../widgets/composer_draft_scope.dart';
 import '../widgets/regen_critique_field.dart';
 import 'theme_border_resolver.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-typedef OpenVariantPicker = Future<void> Function({required String title, required Future<void> Function(int) onSelect});
+typedef OpenVariantPicker =
+    Future<void> Function({
+      required String title,
+      required Future<void> Function(int) onSelect,
+    });
 
 class GreetingSwipeRow extends StatelessWidget {
-  const GreetingSwipeRow({super.key, required this.index, required this.openVariantPicker});
+  const GreetingSwipeRow({
+    super.key,
+    required this.index,
+    required this.openVariantPicker,
+  });
 
   final int index;
   final OpenVariantPicker openVariantPicker;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Consumer<ChatService>(
       builder: (context, chatService, _) {
         if (!chatService.isSelectableGreeting(index)) {
@@ -54,13 +64,21 @@ class GreetingSwipeRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(
                   padding: EdgeInsets.all(4),
-                  child: Icon(Icons.chevron_left, size: 20, color: AppColors.textSecondary(context)),
+                  child: Icon(
+                    Icons.chevron_left,
+                    size: 20,
+                    color: AppColors.textSecondary(context),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
               Text(
                 '${chatService.greetingIndex + 1}/${allGreetings.length}',
-                style: TextStyle(color: ChatColors.regenOf(context), fontSize: 12, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: ChatColors.regenOf(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(width: 4),
               InkWell(
@@ -68,18 +86,29 @@ class GreetingSwipeRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(
                   padding: EdgeInsets.all(4),
-                  child: Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary(context)),
+                  child: Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.textSecondary(context),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
               Tooltip(
-                message: 'Select greet',
+                message: l10n.selectGreet,
                 child: InkWell(
-                  onTap: () => openVariantPicker(title: 'Select greet', onSelect: chatService.selectGreeting),
+                  onTap: () => openVariantPicker(
+                    title: l10n.selectGreet,
+                    onSelect: chatService.selectGreeting,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
-                    child: Icon(Icons.view_list, size: 18, color: AppColors.porchAmberOf(context)),
+                    child: Icon(
+                      Icons.view_list,
+                      size: 18,
+                      color: AppColors.porchAmberOf(context),
+                    ),
                   ),
                 ),
               ),
@@ -92,7 +121,12 @@ class GreetingSwipeRow extends StatelessWidget {
 }
 
 class MessageActionRow extends StatelessWidget {
-  const MessageActionRow({super.key, required this.message, required this.index, required this.openVariantPicker});
+  const MessageActionRow({
+    super.key,
+    required this.message,
+    required this.index,
+    required this.openVariantPicker,
+  });
 
   final ChatMessage message;
   final int index;
@@ -100,11 +134,16 @@ class MessageActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Consumer<ChatService>(
       builder: (context, chatService, _) {
-        final isLastBotMessage = index == chatService.messages.length - 1 && !chatService.isGenerating;
+        final isLastBotMessage =
+            index == chatService.messages.length - 1 &&
+            !chatService.isGenerating;
         final hasSwipes = message.swipes.length > 1;
-        final isRegenHostBelowGuests = index == chatService.regenerableHostBelowGuestsIndex && !chatService.isGenerating;
+        final isRegenHostBelowGuests =
+            index == chatService.regenerableHostBelowGuestsIndex &&
+            !chatService.isGenerating;
 
         if (!isLastBotMessage && !hasSwipes && !isRegenHostBelowGuests) {
           return const SizedBox.shrink();
@@ -117,13 +156,21 @@ class MessageActionRow extends StatelessWidget {
             children: [
               if (isRegenHostBelowGuests) ...[
                 Tooltip(
-                  message: 'Regenerate main character (removes the NPC’s reply)',
+                  message: l10n.regenMainTooltip,
                   child: InkWell(
-                    onTap: () => promptLookupRegen(context, chatService, chatService.regenerateMainCharacter),
+                    onTap: () => promptLookupRegen(
+                      context,
+                      chatService,
+                      chatService.regenerateMainCharacter,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
-                      child: Icon(Icons.refresh, size: 20, color: ChatColors.regenOf(context)),
+                      child: Icon(
+                        Icons.refresh,
+                        size: 20,
+                        color: ChatColors.regenOf(context),
+                      ),
                     ),
                   ),
                 ),
@@ -131,13 +178,21 @@ class MessageActionRow extends StatelessWidget {
               ],
               if (isLastBotMessage && index != 0) ...[
                 Tooltip(
-                  message: 'Regenerate',
+                  message: l10n.regenerate,
                   child: InkWell(
-                    onTap: () => promptLookupRegen(context, chatService, chatService.regenerateLastMessage),
+                    onTap: () => promptLookupRegen(
+                      context,
+                      chatService,
+                      chatService.regenerateLastMessage,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: EdgeInsets.all(4),
-                      child: Icon(Icons.refresh, size: 20, color: ChatColors.regenOf(context)),
+                      child: Icon(
+                        Icons.refresh,
+                        size: 20,
+                        color: ChatColors.regenOf(context),
+                      ),
                     ),
                   ),
                 ),
@@ -145,13 +200,17 @@ class MessageActionRow extends StatelessWidget {
               ],
               if (isLastBotMessage) ...[
                 Tooltip(
-                  message: 'Continue generation',
+                  message: l10n.desktopContinueGeneration,
                   child: InkWell(
                     onTap: () => chatService.continueGeneration(),
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: EdgeInsets.all(4),
-                      child: Icon(Icons.arrow_downward, size: 20, color: ChatColors.continueOf(context)),
+                      child: Icon(
+                        Icons.arrow_downward,
+                        size: 20,
+                        color: ChatColors.continueOf(context),
+                      ),
                     ),
                   ),
                 ),
@@ -163,13 +222,21 @@ class MessageActionRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.chevron_left, size: 20, color: AppColors.textSecondary(context)),
+                    child: Icon(
+                      Icons.chevron_left,
+                      size: 20,
+                      color: AppColors.textSecondary(context),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '${message.swipeIndex + 1}/${message.swipes.length}',
-                  style: TextStyle(color: ChatColors.swipeOf(context), fontSize: 12, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    color: ChatColors.swipeOf(context),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(width: 4),
                 InkWell(
@@ -177,18 +244,29 @@ class MessageActionRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   child: Padding(
                     padding: EdgeInsets.all(4),
-                    child: Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary(context)),
+                    child: Icon(
+                      Icons.chevron_right,
+                      size: 20,
+                      color: AppColors.textSecondary(context),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
                 Tooltip(
-                  message: 'Select variant',
+                  message: l10n.selectVariant,
                   child: InkWell(
-                    onTap: () => openVariantPicker(title: 'Select variant', onSelect: (i) => chatService.selectSwipe(index, i)),
+                    onTap: () => openVariantPicker(
+                      title: l10n.selectVariant,
+                      onSelect: (i) => chatService.selectSwipe(index, i),
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
-                      child: Icon(Icons.view_list, size: 18, color: AppColors.porchAmberOf(context)),
+                      child: Icon(
+                        Icons.view_list,
+                        size: 18,
+                        color: AppColors.porchAmberOf(context),
+                      ),
                     ),
                   ),
                 ),
@@ -202,7 +280,11 @@ class MessageActionRow extends StatelessWidget {
 }
 
 class SuggestActionsColumn extends StatelessWidget {
-  const SuggestActionsColumn({super.key, required this.index, required this.theme});
+  const SuggestActionsColumn({
+    super.key,
+    required this.index,
+    required this.theme,
+  });
 
   final int index;
   final ResolvedThemeData theme;
@@ -211,7 +293,9 @@ class SuggestActionsColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<ChatService>(
       builder: (context, chatService, _) {
-        final isLast = index == chatService.messages.length - 1 && !chatService.isGenerating;
+        final isLast =
+            index == chatService.messages.length - 1 &&
+            !chatService.isGenerating;
         if (!isLast) return const SizedBox.shrink();
 
         final actions = chatService.suggestedActions;
@@ -223,21 +307,42 @@ class SuggestActionsColumn extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: InkWell(
-                onTap: isGenerating ? null : () => chatService.generateActions(),
+                onTap: isGenerating
+                    ? null
+                    : () => chatService.generateActions(),
                 borderRadius: BorderRadius.circular(4),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 3,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (isGenerating)
-                        SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: AppColors.textTertiary(context)))
+                        SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 1.5,
+                            color: AppColors.textTertiary(context),
+                          ),
+                        )
                       else
-                        Icon(Icons.lightbulb_outline, size: 13, color: theme.accent ?? AppColors.textTertiary(context)),
+                        Icon(
+                          Icons.lightbulb_outline,
+                          size: 13,
+                          color:
+                              theme.accent ?? AppColors.textTertiary(context),
+                        ),
                       const SizedBox(width: 5),
                       Text(
                         isGenerating ? 'Thinking...' : 'Suggest actions',
-                        style: TextStyle(fontSize: 11, color: theme.accent ?? AppColors.textTertiary(context)),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color:
+                              theme.accent ?? AppColors.textTertiary(context),
+                        ),
                       ),
                     ],
                   ),
@@ -253,17 +358,32 @@ class SuggestActionsColumn extends StatelessWidget {
                   children: actions.map((action) {
                     final composer = ComposerDraftScope.maybeOf(context);
                     final pill = InkWell(
-                      onTap: composer == null ? () => chatService.sendMessage(action) : () => composer.put(action),
-                      onLongPress: composer == null ? null : () => composer.send(action),
+                      onTap: composer == null
+                          ? () => chatService.sendMessage(action)
+                          : () => composer.put(action),
+                      onLongPress: composer == null
+                          ? null
+                          : () => composer.send(action),
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.hairlineOf(context, 0.06),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(color: InkColors.lineOf(context)),
                         ),
-                        child: Text(action, style: TextStyle(fontSize: 12, color: theme.accent ?? AppColors.textSecondary(context))),
+                        child: Text(
+                          action,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                theme.accent ??
+                                AppColors.textSecondary(context),
+                          ),
+                        ),
                       ),
                     );
                     if (composer == null) return pill;

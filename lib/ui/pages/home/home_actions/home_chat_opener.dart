@@ -26,9 +26,14 @@ import 'package:front_porch_ai/ui/pages/chat_page.dart';
 import 'package:front_porch_ai/ui/pages/home/dialogs/session_picker_dialog.dart';
 import 'package:front_porch_ai/ui/pages/home/open_chat_env.dart';
 import 'package:front_porch_ai/utils/utils.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class HomeChatOpener {
-  HomeChatOpener({required this.context, required this.isMounted, required this.onChatClosed});
+  HomeChatOpener({
+    required this.context,
+    required this.isMounted,
+    required this.onChatClosed,
+  });
 
   final BuildContext context;
   final bool Function() isMounted;
@@ -40,6 +45,7 @@ class HomeChatOpener {
   static bool _openChatEnvConsumed = false;
 
   Future<void> _pushChatWhile(Future<void> load) async {
+    final l10n = stringsOf(context);
     if (!isMounted()) {
       await load;
       return;
@@ -52,7 +58,9 @@ class HomeChatOpener {
       debugPrint('[Home] open chat failed: $e\n$st');
       if (isMounted() && nav.canPop()) {
         nav.pop();
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not open chat: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.openChatFailed(e))));
       }
       return;
     }
@@ -73,7 +81,10 @@ class HomeChatOpener {
       return;
     }
     if (repo.isLoading) return;
-    final character = OpenChatEnv.findOneToOneCard(repo.characters, name: OpenChatEnv.name);
+    final character = OpenChatEnv.findOneToOneCard(
+      repo.characters,
+      name: OpenChatEnv.name,
+    );
     if (character == null) {
       if (repo.characters.isEmpty) return;
       _openChatEnvConsumed = true;
@@ -133,7 +144,11 @@ class HomeChatOpener {
       if (!isMounted()) return;
 
       if (sessions.length > 1) {
-        final selectedId = await showSessionPickerDialog(context, sessions, character.name);
+        final selectedId = await showSessionPickerDialog(
+          context,
+          sessions,
+          character.name,
+        );
         if (selectedId == null || !isMounted()) return;
         chatService.beginSessionLoad();
         await _pushChatWhile(() async {
@@ -161,14 +176,21 @@ class HomeChatOpener {
     _openingChat = true;
     try {
       final chatService = Provider.of<ChatService>(context, listen: false);
-      final groupRepo = Provider.of<GroupChatRepository>(context, listen: false);
+      final groupRepo = Provider.of<GroupChatRepository>(
+        context,
+        listen: false,
+      );
       final groupId = 'group_${group.id}';
       final sessions = await chatService.getSessionsForId(groupId);
 
       if (!isMounted()) return;
 
       if (sessions.length > 1) {
-        final selectedId = await showSessionPickerDialog(context, sessions, group.name);
+        final selectedId = await showSessionPickerDialog(
+          context,
+          sessions,
+          group.name,
+        );
         if (selectedId == null || !isMounted()) return;
         chatService.beginSessionLoad();
         await _pushChatWhile(() async {
@@ -184,19 +206,27 @@ class HomeChatOpener {
           }
         }());
       } else {
-        await _pushChatWhile(chatService.setActiveGroup(group, groupRepo: groupRepo));
+        await _pushChatWhile(
+          chatService.setActiveGroup(group, groupRepo: groupRepo),
+        );
       }
     } finally {
       _openingChat = false;
     }
   }
 
-  Future<void> startNewChatWith({CharacterCard? character, GroupChat? group}) async {
+  Future<void> startNewChatWith({
+    CharacterCard? character,
+    GroupChat? group,
+  }) async {
     if (_openingChat || !isMounted()) return;
     _openingChat = true;
     try {
       final subject = character?.name ?? group?.name ?? '';
-      final personaId = await showPersonaPickerDialog(context, subject: subject);
+      final personaId = await showPersonaPickerDialog(
+        context,
+        subject: subject,
+      );
       if (personaId == null || !isMounted()) return;
 
       final chatService = Provider.of<ChatService>(context, listen: false);
@@ -204,7 +234,9 @@ class HomeChatOpener {
         chatService.startFreshChatWith(
           character: character,
           group: group,
-          groupRepo: group == null ? null : Provider.of<GroupChatRepository>(context, listen: false),
+          groupRepo: group == null
+              ? null
+              : Provider.of<GroupChatRepository>(context, listen: false),
           personaId: personaId,
         ),
       );
@@ -213,10 +245,15 @@ class HomeChatOpener {
     }
   }
 
-  Future<void> showChatHistory({CharacterCard? character, GroupChat? group}) async {
+  Future<void> showChatHistory({
+    CharacterCard? character,
+    GroupChat? group,
+  }) async {
     if (!isMounted()) return;
     final chatService = Provider.of<ChatService>(context, listen: false);
-    final ownerId = character != null ? character.stableGroupId : 'group_${group!.id}';
+    final ownerId = character != null
+        ? character.stableGroupId
+        : 'group_${group!.id}';
     await showChatHistoryDialog(
       context: context,
       chatService: chatService,
@@ -224,16 +261,26 @@ class HomeChatOpener {
       startReplacement: false,
       closeOnDeleteCurrent: false,
       onNewChat: () => startNewChatWith(character: character, group: group),
-      onOpen: (sessionId) => _openHistorySession(sessionId: sessionId, character: character, group: group),
+      onOpen: (sessionId) => _openHistorySession(
+        sessionId: sessionId,
+        character: character,
+        group: group,
+      ),
     );
   }
 
-  Future<void> _openHistorySession({required String sessionId, CharacterCard? character, GroupChat? group}) async {
+  Future<void> _openHistorySession({
+    required String sessionId,
+    CharacterCard? character,
+    GroupChat? group,
+  }) async {
     if (_openingChat || !isMounted()) return;
     _openingChat = true;
     try {
       final chatService = Provider.of<ChatService>(context, listen: false);
-      final groupRepo = group == null ? null : Provider.of<GroupChatRepository>(context, listen: false);
+      final groupRepo = group == null
+          ? null
+          : Provider.of<GroupChatRepository>(context, listen: false);
       chatService.beginSessionLoad();
       await _pushChatWhile(() async {
         try {

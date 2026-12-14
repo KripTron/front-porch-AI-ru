@@ -17,7 +17,7 @@
 // along with Front Porch AI. If not, see <https://www.gnu.org/licenses/>.
 
 import 'package:flutter/material.dart';
-import 'package:front_porch_ai/l10n/app_localizations.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'sidebar_navigation_item.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
@@ -34,24 +34,28 @@ import 'package:front_porch_ai/ui/widgets/version_chip.dart';
 class Sidebar extends StatelessWidget {
   const Sidebar({super.key});
 
-  static const labels = [
-    'Home',
-    'Image Studio',
-    'The Stoop',
-    'AI Character Creator',
-    'Create Character',
-    'Create Group Chat',
-    'Manage Models',
-    'Settings',
-    'User Persona',
-    'Worlds',
-    'Backups & Restore',
-    'Join the Discord',
-    'Buy Me a Coffee ☕',
-  ];
+  static List<String> labelsFor(BuildContext context) {
+    final l10n = stringsOf(context);
+    return [
+      l10n.navHome,
+      l10n.navImageStudio,
+      l10n.navStoop,
+      l10n.navAiCreator,
+      l10n.navCreateCharacter,
+      l10n.navCreateGroup,
+      l10n.navManageModels,
+      l10n.settings,
+      l10n.navUserPersona,
+      l10n.navWorlds,
+      l10n.navBackups,
+      l10n.navDiscord,
+      l10n.navCoffee,
+    ];
+  }
 
   Future<void> _goTo(BuildContext context, AppState appState, int index) async {
-    if (index != appState.selectedIndex && !await UnsavedChanges.instance.confirmLeave(context)) {
+    if (index != appState.selectedIndex &&
+        !await UnsavedChanges.instance.confirmLeave(context)) {
       return;
     }
     appState.setIndex(index);
@@ -63,7 +67,7 @@ class Sidebar extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      width: sidebarWidthFor(context, labels),
+      width: sidebarWidthFor(context, labelsFor(context)),
       color: AppColors.backgroundOf(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +77,13 @@ class Sidebar extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text('FRONT PORCH AI', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+              child: Text(
+                'FRONT PORCH AI',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -83,26 +93,49 @@ class Sidebar extends StatelessWidget {
                 children: [
                   SidebarNavigationItem(
                     icon: Icons.home_outlined,
-                    label: 'Home',
+                    label: stringsOf(context).navHome,
                     isSelected: appState.selectedIndex == 0,
                     onTap: () => _goTo(context, appState, 0),
                   ),
-                  SidebarNavigationItem(icon: Icons.auto_awesome, label: 'Image Studio', isSelected: false, onTap: () => showHomeImageStudio(context)),
+                  SidebarNavigationItem(
+                    icon: Icons.auto_awesome,
+                    label: stringsOf(context).navImageStudio,
+                    isSelected: false,
+                    onTap: () => showHomeImageStudio(context),
+                  ),
                   InkWell(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const RepositoryPage())),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const RepositoryPage()),
+                    ),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
-                      decoration: BoxDecoration(color: NavColors.stoopWashOf(context), borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
-                      margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: NavColors.stoopWashOf(context),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12.0,
+                        horizontal: 12.0,
+                      ),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 4.0,
+                      ),
                       child: Row(
                         children: [
-                          Icon(Icons.travel_explore, color: NavColors.stoopOf(context), size: 22),
+                          Icon(
+                            Icons.travel_explore,
+                            color: NavColors.stoopOf(context),
+                            size: 22,
+                          ),
                           const SizedBox(width: 12),
                           Flexible(
                             child: Text(
-                              'The Stoop',
-                              style: TextStyle(color: NavColors.stoopOf(context), fontWeight: FontWeight.w600),
+                              stringsOf(context).navStoop,
+                              style: TextStyle(
+                                color: NavColors.stoopOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -111,20 +144,38 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
                   InkWell(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CharacterCreatorPage())),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => CharacterCreatorPage()),
+                    ),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
-                      decoration: BoxDecoration(color: NavColors.creatorWash, borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
-                      margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: NavColors.creatorWash,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12.0,
+                        horizontal: 12.0,
+                      ),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 4.0,
+                      ),
                       child: Row(
                         children: [
-                          Icon(Icons.psychology, color: NavColors.creatorOf(context), size: 22),
+                          Icon(
+                            Icons.psychology,
+                            color: NavColors.creatorOf(context),
+                            size: 22,
+                          ),
                           const SizedBox(width: 12),
                           Flexible(
                             child: Text(
-                              'AI Character Creator',
-                              style: TextStyle(color: NavColors.creatorOf(context), fontWeight: FontWeight.w600),
+                              stringsOf(context).navAiCreator,
+                              style: TextStyle(
+                                color: NavColors.creatorOf(context),
+                                fontWeight: FontWeight.w600,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -134,25 +185,45 @@ class Sidebar extends StatelessWidget {
                   ),
                   SidebarNavigationItem(
                     icon: Icons.add_circle_outline,
-                    label: 'Create Character',
+                    label: stringsOf(context).navCreateCharacter,
                     isSelected: appState.selectedIndex == 1,
                     onTap: () => _goTo(context, appState, 1),
                   ),
                   InkWell(
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateGroupChatPage())),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const CreateGroupChatPage(),
+                      ),
+                    ),
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
-                      decoration: BoxDecoration(color: NavColors.groupChatWash, borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
-                      margin: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                      decoration: BoxDecoration(
+                        color: NavColors.groupChatWash,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 12.0,
+                        horizontal: 12.0,
+                      ),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 12.0,
+                        vertical: 4.0,
+                      ),
                       child: Row(
                         children: [
-                          Icon(Icons.group_add, color: NavColors.groupChat, size: 22),
+                          Icon(
+                            Icons.group_add,
+                            color: NavColors.groupChat,
+                            size: 22,
+                          ),
                           const SizedBox(width: 12),
                           Flexible(
                             child: Text(
-                              'Create Group Chat',
-                              style: TextStyle(color: NavColors.groupChat, fontWeight: FontWeight.w600),
+                              stringsOf(context).navCreateGroup,
+                              style: TextStyle(
+                                color: NavColors.groupChat,
+                                fontWeight: FontWeight.w600,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
@@ -162,43 +233,57 @@ class Sidebar extends StatelessWidget {
                   ),
                   SidebarNavigationItem(
                     icon: Icons.dns_outlined,
-                    label: 'Manage Models',
+                    label: stringsOf(context).navManageModels,
                     isSelected: appState.selectedIndex == 2,
                     onTap: () => _goTo(context, appState, 2),
                   ),
                   SidebarNavigationItem(
                     icon: Icons.settings_outlined,
-                    label: AppLocalizations.of(context)?.settings ?? 'Settings',
+                    label: stringsOf(context).settings,
                     isSelected: appState.selectedIndex == 3,
                     onTap: () => _goTo(context, appState, 3),
                   ),
                   SidebarNavigationItem(
                     icon: Icons.person_outline,
-                    label: 'User Persona',
+                    label: stringsOf(context).navUserPersona,
                     isSelected: appState.selectedIndex == 4,
                     onTap: () => _goTo(context, appState, 4),
                   ),
                   SidebarNavigationItem(
                     icon: Icons.public_outlined,
-                    label: 'Worlds',
+                    label: stringsOf(context).navWorlds,
                     isSelected: appState.selectedIndex == 5,
                     onTap: () => _goTo(context, appState, 5),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 4.0,
+                    ),
                     child: InkWell(
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BackupsPage())),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const BackupsPage()),
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12.0,
+                          horizontal: 12.0,
+                        ),
                         child: Row(
                           children: [
-                            Icon(Icons.settings_backup_restore, color: AppColors.iconSecondary(context), size: 22),
+                            Icon(
+                              Icons.settings_backup_restore,
+                              color: AppColors.iconSecondary(context),
+                              size: 22,
+                            ),
                             const SizedBox(width: 12),
                             Flexible(
                               child: Text(
-                                'Backups & Restore',
-                                style: TextStyle(color: AppColors.textSecondary(context)),
+                                stringsOf(context).navBackups,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary(context),
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -208,20 +293,33 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 4.0,
+                    ),
                     child: InkWell(
-                      onTap: () => launchUrl(Uri.parse('https://discord.gg/e4tET6rpdv')),
+                      onTap: () =>
+                          launchUrl(Uri.parse('https://discord.gg/e4tET6rpdv')),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12.0,
+                          horizontal: 12.0,
+                        ),
                         child: Row(
                           children: [
-                            const Icon(Icons.discord, color: NavColors.discord, size: 22),
+                            const Icon(
+                              Icons.discord,
+                              color: NavColors.discord,
+                              size: 22,
+                            ),
                             const SizedBox(width: 12),
                             Flexible(
                               child: Text(
-                                'Join the Discord',
-                                style: TextStyle(color: AppColors.textSecondary(context)),
+                                stringsOf(context).navDiscord,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary(context),
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -231,20 +329,34 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12.0,
+                      vertical: 4.0,
+                    ),
                     child: InkWell(
-                      onTap: () => launchUrl(Uri.parse('https://ko-fi.com/sosukeaizen37411')),
+                      onTap: () => launchUrl(
+                        Uri.parse('https://ko-fi.com/sosukeaizen37411'),
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 12.0),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12.0,
+                          horizontal: 12.0,
+                        ),
                         child: Row(
                           children: [
-                            const Icon(Icons.coffee_outlined, color: NavColors.kofi, size: 22),
+                            const Icon(
+                              Icons.coffee_outlined,
+                              color: NavColors.kofi,
+                              size: 22,
+                            ),
                             const SizedBox(width: 12),
                             Flexible(
                               child: Text(
-                                'Buy Me a Coffee ☕',
-                                style: TextStyle(color: AppColors.textSecondary(context)),
+                                stringsOf(context).navCoffee,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary(context),
+                                ),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
@@ -261,7 +373,9 @@ class Sidebar extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 6, 16, 6),
             child: Consumer<UpdateService>(
               builder: (context, updateService, _) {
-                final version = updateService.currentVersion.isNotEmpty ? updateService.displayCurrentVersion : 'v0.0.0';
+                final version = updateService.currentVersion.isNotEmpty
+                    ? updateService.displayCurrentVersion
+                    : 'v0.0.0';
                 return Row(
                   children: [
                     Flexible(child: VersionChip(version: version)),
@@ -270,8 +384,12 @@ class Sidebar extends StatelessWidget {
                       GestureDetector(
                         onTap: () => UpdateDialog.show(context),
                         child: Tooltip(
-                          message: 'Update available!',
-                          child: Icon(Icons.arrow_circle_up, size: 18, color: StatusColors.successOf(context)),
+                          message: stringsOf(context).updateAvailableTooltip,
+                          child: Icon(
+                            Icons.arrow_circle_up,
+                            size: 18,
+                            color: StatusColors.successOf(context),
+                          ),
                         ),
                       ),
                     ],

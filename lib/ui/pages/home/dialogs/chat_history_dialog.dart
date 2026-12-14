@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 Future<void> showChatHistoryDialog({
   required BuildContext context,
@@ -43,7 +44,8 @@ Future<void> showChatHistoryDialog({
       loadSessions: load,
       currentSessionId: chatService.currentSessionId,
       onOpen: onOpen ?? (id) => chatService.loadSession(id),
-      onDelete: (id) => chatService.deleteSession(id, startReplacement: startReplacement),
+      onDelete: (id) =>
+          chatService.deleteSession(id, startReplacement: startReplacement),
       onSaveMeta: (id, name, desc) async {
         await chatService.renameSession(id, name);
         await chatService.updateSessionDescription(id, desc);
@@ -72,7 +74,8 @@ class ChatHistoryDialog extends StatefulWidget {
   final String? currentSessionId;
   final Future<void> Function(String sessionId) onOpen;
   final Future<void> Function(String sessionId) onDelete;
-  final Future<void> Function(String id, String name, String description) onSaveMeta;
+  final Future<void> Function(String id, String name, String description)
+  onSaveMeta;
   final bool closeOnDeleteCurrent;
   final Future<void> Function() onNewChat;
 
@@ -90,9 +93,10 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return AlertDialog(
       backgroundColor: AppColors.surfaceOf(context),
-      title: const Text('Manage Chats'),
+      title: Text(l10n.menuManageChats),
       content: SizedBox(
         width: 420,
         height: 350,
@@ -105,12 +109,14 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
                   Navigator.of(context).pop();
                   unawaited(
                     widget.onNewChat().catchError((Object e, StackTrace st) {
-                      debugPrint('[Manage Chats] Start New Chat failed: $e\n$st');
+                      debugPrint(
+                        '[Manage Chats] Start New Chat failed: $e\n$st',
+                      );
                     }),
                   );
                 },
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Start New Chat'),
+                label: Text(l10n.menuStartNewChat),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.porchTerracottaOf(context),
                   side: BorderSide(color: AppColors.porchTerracottaOf(context)),
@@ -121,60 +127,105 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
             const SizedBox(height: 8),
             Expanded(
               child: _sessions.isEmpty
-                  ? const Center(child: Text('No previous chats found.'))
-                  : ListView.builder(itemCount: _sessions.length, itemBuilder: (context, index) => _row(_sessions[index])),
+                  ? Center(child: Text(l10n.noPastChats))
+                  : ListView.builder(
+                      itemCount: _sessions.length,
+                      itemBuilder: (context, index) => _row(_sessions[index]),
+                    ),
             ),
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Close'))],
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.close),
+        ),
+      ],
     );
   }
 
   Widget _row(Map<String, dynamic> s) {
+    final l10n = stringsOf(context);
     final date = s['date'] as DateTime;
-    final dateStr = '${date.year}-${date.month}-${date.day} ${date.hour}:${date.minute.toString().padLeft(2, "0")}';
+    final dateStr =
+        '${date.year}-${date.month}-${date.day} ${date.hour}:${date.minute.toString().padLeft(2, "0")}';
     final isCurrent = s['id'] == widget.currentSessionId;
     final isBranch = s['parent_session'] != null;
     final description = s['session_description'] as String?;
 
     return ListTile(
-      leading: isBranch ? Icon(Icons.call_split, size: 18, color: AppColors.formAccentOf(context)) : null,
+      leading: isBranch
+          ? Icon(
+              Icons.call_split,
+              size: 18,
+              color: AppColors.formAccentOf(context),
+            )
+          : null,
       title: Text(s['preview'], style: const TextStyle(fontSize: 14)),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(dateStr, style: TextStyle(fontSize: 12, color: AppColors.textTertiary(context))),
+          Text(
+            dateStr,
+            style: TextStyle(
+              fontSize: 12,
+              color: AppColors.textTertiary(context),
+            ),
+          ),
           if (description != null && description.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 description,
-                style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context), fontStyle: FontStyle.italic),
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textTertiary(context),
+                  fontStyle: FontStyle.italic,
+                ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-          if (isBranch) Text('↳ Branched at message #${(s['fork_index'] ?? 0) + 1}', style: TextStyle(fontSize: 11, color: AppColors.formAccentOf(context))),
+          if (isBranch)
+            Text(
+              '↳ Branched at message #${(s['fork_index'] ?? 0) + 1}',
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.formAccentOf(context),
+              ),
+            ),
         ],
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
-            icon: Icon(Icons.edit, size: 16, color: AppColors.iconSecondary(context)),
-            tooltip: 'Edit name & description',
+            icon: Icon(
+              Icons.edit,
+              size: 16,
+              color: AppColors.iconSecondary(context),
+            ),
+            tooltip: l10n.editSessionTooltip,
             onPressed: () => _showEditSessionDialog(s),
           ),
           IconButton(
-            icon: Icon(Icons.delete_outline, size: 16, color: StatusColors.dangerOf(context)),
-            tooltip: 'Delete chat',
+            icon: Icon(
+              Icons.delete_outline,
+              size: 16,
+              color: StatusColors.dangerOf(context),
+            ),
+            tooltip: l10n.deleteChatTooltip,
             onPressed: () => _confirmDelete(s, isCurrent: isCurrent),
           ),
           if (isCurrent)
             Padding(
               padding: const EdgeInsets.only(left: 4.0),
-              child: Icon(Icons.check, size: 16, color: StatusColors.successOf(context)),
+              child: Icon(
+                Icons.check,
+                size: 16,
+                color: StatusColors.successOf(context),
+              ),
             ),
         ],
       ),
@@ -185,19 +236,31 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
     );
   }
 
-  Future<void> _confirmDelete(Map<String, dynamic> s, {required bool isCurrent}) async {
+  Future<void> _confirmDelete(
+    Map<String, dynamic> s, {
+    required bool isCurrent,
+  }) async {
+    final l10n = stringsOf(context);
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceOf(context),
-        title: const Text('Delete Chat?'),
-        content: Text('This will permanently delete this chat and all its messages.\n\n"${s['preview']}"', style: const TextStyle(fontSize: 13)),
+        title: Text(l10n.deleteChatTitle),
+        content: Text(
+          l10n.deleteChatMessage(s['preview']),
+          style: const TextStyle(fontSize: 13),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: TextButton.styleFrom(foregroundColor: StatusColors.dangerOf(ctx)),
-            child: const Text('Delete'),
+            style: TextButton.styleFrom(
+              foregroundColor: StatusColors.dangerOf(ctx),
+            ),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -212,14 +275,19 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
   }
 
   void _showEditSessionDialog(Map<String, dynamic> session) {
-    final nameController = TextEditingController(text: session['session_name'] ?? '');
-    final descController = TextEditingController(text: session['session_description'] ?? '');
+    final l10n = stringsOf(context);
+    final nameController = TextEditingController(
+      text: session['session_name'] ?? '',
+    );
+    final descController = TextEditingController(
+      text: session['session_description'] ?? '',
+    );
 
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceOf(context),
-        title: const Text('Edit Chat Session'),
+        title: Text(l10n.editSessionTitle),
         content: SizedBox(
           width: 360,
           child: Column(
@@ -229,13 +297,16 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
                 controller: nameController,
                 style: TextStyle(color: AppColors.textPrimary(ctx)),
                 decoration: InputDecoration(
-                  labelText: 'Session Name',
+                  labelText: l10n.sessionNameLabel,
                   labelStyle: TextStyle(color: AppColors.textSecondary(ctx)),
-                  hintText: 'e.g. "Adventure in the forest"',
+                  hintText: l10n.sessionNameHint,
                   hintStyle: TextStyle(color: AppColors.textTertiary(ctx)),
                   filled: true,
                   fillColor: AppColors.surfaceContainerOf(ctx),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -245,13 +316,16 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
                 maxLines: 3,
                 minLines: 2,
                 decoration: InputDecoration(
-                  labelText: 'Description',
+                  labelText: l10n.sessionDescriptionLabel,
                   labelStyle: TextStyle(color: AppColors.textSecondary(ctx)),
-                  hintText: 'Optional — appears under the timestamp',
+                  hintText: l10n.sessionDescriptionHint,
                   hintStyle: TextStyle(color: AppColors.textTertiary(ctx)),
                   filled: true,
                   fillColor: AppColors.surfaceContainerOf(ctx),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide.none),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
             ],
@@ -260,16 +334,29 @@ class _ChatHistoryDialogState extends State<ChatHistoryDialog> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary(ctx))),
+            child: Text(
+              l10n.cancel,
+              style: TextStyle(color: AppColors.textSecondary(ctx)),
+            ),
           ),
           ElevatedButton(
             onPressed: () async {
-              await widget.onSaveMeta(session['id'] as String, nameController.text.trim(), descController.text.trim());
+              await widget.onSaveMeta(
+                session['id'] as String,
+                nameController.text.trim(),
+                descController.text.trim(),
+              );
               if (ctx.mounted) Navigator.of(ctx).pop();
               await _reload();
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.formAccentOf(context), foregroundColor: AppColors.onAccentOf(context)),
-            child: Text('Save', style: TextStyle(color: AppColors.onAccentOf(context))),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.formAccentOf(context),
+              foregroundColor: AppColors.onAccentOf(context),
+            ),
+            child: Text(
+              'Save',
+              style: TextStyle(color: AppColors.onAccentOf(context)),
+            ),
           ),
         ],
       ),

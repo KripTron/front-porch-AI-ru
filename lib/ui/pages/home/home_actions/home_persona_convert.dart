@@ -23,12 +23,21 @@ import 'package:provider/provider.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/dialogs.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
-Future<void> convertHomeCharacterToPersona(BuildContext context, CharacterCard character) async {
+Future<void> convertHomeCharacterToPersona(
+  BuildContext context,
+  CharacterCard character,
+) async {
+  final l10n = stringsOf(context);
   final personas = Provider.of<UserPersonaService>(context, listen: false);
   final root = Provider.of<StorageService>(context, listen: false).rootPath;
   final messenger = ScaffoldMessenger.of(context);
-  final swap = await showCharacterToPersonaDialog(context, characterName: character.name, hasMacros: PersonaConversion.characterHasMacros(character));
+  final swap = await showCharacterToPersonaDialog(
+    context,
+    characterName: character.name,
+    hasMacros: PersonaConversion.characterHasMacros(character),
+  );
   if (swap == null) return;
   try {
     final persona = await PersonaConversion.createPersonaFromCharacter(
@@ -37,9 +46,13 @@ Future<void> convertHomeCharacterToPersona(BuildContext context, CharacterCard c
       swapMacros: swap,
       avatarDir: root == null ? null : p.join(root, 'persona_avatars'),
     );
-    messenger.showSnackBar(SnackBar(content: Text('"${persona.name}" is now a persona. Pick it in Personas to play as it.')));
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.personaCreated(persona.name))),
+    );
   } catch (e) {
     debugPrint('[UseAsPersona] Failed: $e');
-    messenger.showSnackBar(SnackBar(content: Text('Could not create the persona: $e')));
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.personaCreateFailed(e))),
+    );
   }
 }

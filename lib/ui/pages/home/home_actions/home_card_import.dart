@@ -26,6 +26,7 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/dialogs.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_actions.dart';
 import 'package:front_porch_ai/ui/pages/home/library_import_picks.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class HomeCardImport {
   HomeCardImport(this.context) : _bulk = HomeBulkImport(context);
@@ -40,6 +41,7 @@ class HomeCardImport {
   }
 
   Future<void> importFiles(List<File> files) async {
+    final l10n = stringsOf(context);
     if (files.isEmpty) return;
 
     if (files.length == 1) {
@@ -54,7 +56,11 @@ class HomeCardImport {
         }
 
         final repo = Provider.of<CharacterRepository>(context, listen: false);
-        final card = await importCharacterWithNameCollision(context, repo, file);
+        final card = await importCharacterWithNameCollision(
+          context,
+          repo,
+          file,
+        );
         if (context.mounted && card != null) {
           final tags = await TagDialog.show(context, card);
           if (tags != null && context.mounted) {
@@ -62,12 +68,16 @@ class HomeCardImport {
             await repo.updateCharacter(card);
           }
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Character imported successfully!')));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.importSuccess)));
           }
         }
       } catch (e) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Import failed: $e')));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(l10n.importFailed(e))));
         }
       }
       return;
@@ -83,6 +93,7 @@ class HomeCardImport {
   }
 
   Future<void> importByafPaths(List<String> paths) async {
+    final l10n = stringsOf(context);
     if (paths.isEmpty) return;
 
     if (paths.length > 1) {
@@ -120,28 +131,49 @@ class HomeCardImport {
         final pickedId = await showPersonaPickerDialog(
           context,
           subject: card.name,
-          recommendedId: recommendByafPersonaId(parsed.messages, personas.personas, defaultId: personas.defaultPersonaId),
+          recommendedId: recommendByafPersonaId(
+            parsed.messages,
+            personas.personas,
+            defaultId: personas.defaultPersonaId,
+          ),
         );
         if (pickedId == null || !context.mounted) {
           deleteByafTempImages(parsed.galleryImagePaths);
           return;
         }
-        speaker = personas.personas.firstWhere((p) => p.id == pickedId, orElse: () => personas.defaultPersona);
+        speaker = personas.personas.firstWhere(
+          (p) => p.id == pickedId,
+          orElse: () => personas.defaultPersona,
+        );
       }
 
       final card = byafService.toCharacterCard(parsed);
 
-      final storageService = Provider.of<StorageService>(context, listen: false);
-      final pngPath = await byafService.saveCharacterPng(card, charactersDirPath: storageService.charactersDir.path);
+      final storageService = Provider.of<StorageService>(
+        context,
+        listen: false,
+      );
+      final pngPath = await byafService.saveCharacterPng(
+        card,
+        charactersDirPath: storageService.charactersDir.path,
+      );
 
       final v2Service = V2CardService();
       await v2Service.saveCardAsPng(card, pngPath, parsed.extractedImagePath);
 
       final repo = Provider.of<CharacterRepository>(context, listen: false);
-      final priorIds = {for (final c in repo.charactersWithName(card.name)) c.dbId};
-      final stableHit = repo.findByStableId(card.frontPorchExtensions?.stableId);
+      final priorIds = {
+        for (final c in repo.charactersWithName(card.name)) c.dbId,
+      };
+      final stableHit = repo.findByStableId(
+        card.frontPorchExtensions?.stableId,
+      );
       if (stableHit?.dbId != null) priorIds.add(stableHit!.dbId);
-      final importedCard = await importCharacterWithNameCollision(context, repo, File(pngPath));
+      final importedCard = await importCharacterWithNameCollision(
+        context,
+        repo,
+        File(pngPath),
+      );
 
       if (importedCard != null) {
         await applyByafGalleryLooks(
@@ -151,50 +183,71 @@ class HomeCardImport {
           importGalleryImages: result2.importGalleryImages,
           replaceExistingLooks: priorIds.contains(importedCard.dbId),
         );
-        final genSettings = result2.applySettings ? byafService.toGenerationSettings(parsed) : null;
+        final genSettings = result2.applySettings
+            ? byafService.toGenerationSettings(parsed)
+            : null;
         final db = await AppDatabase.instance();
-        await byafService.importSession(db, parsed, importedCard, includeMessages: result2.importChatHistory, genSettings: genSettings, persona: speaker);
+        await byafService.importSession(
+          db,
+          parsed,
+          importedCard,
+          includeMessages: result2.importChatHistory,
+          genSettings: genSettings,
+          persona: speaker,
+        );
       } else {
         deleteByafTempImages(parsed.galleryImagePaths);
       }
 
       if (context.mounted && importedCard != null) {
-        final chatCount = parsed.chats.where((c) => c.messages.isNotEmpty).length;
+        final chatCount = parsed.chats
+            .where((c) => c.messages.isNotEmpty)
+            .length;
         final chatNote = !result2.importChatHistory || chatCount == 0
-            ? ''
+            ? l10n.importedChatNote('none', chatCount, parsed.messages.length)
             : chatCount == 1
-            ? ' with ${parsed.messages.length} chat messages'
-            : ' with $chatCount chats (${parsed.messages.length} messages)';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Imported "${importedCard.name}" from Backyard AI$chatNote!')));
+            ? l10n.importedChatNote('one', chatCount, parsed.messages.length)
+            : l10n.importedChatNote('many', chatCount, parsed.messages.length);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.importedByaf(importedCard.name, chatNote)),
+          ),
+        );
       }
     } catch (e) {
       if (preview != null) deleteByafTempImages(preview.galleryImagePaths);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to import .byaf: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.byafFailed(e))));
       }
     }
   }
 
   Future<void> _runBulkByafImport(List<String> paths) async {
+    final l10n = stringsOf(context);
     final choice = await showHomeBulkByafConfirm(context, paths);
 
     if (choice == null || !context.mounted) return;
     final (:importChats, :applySettings) = choice;
-    final asked = importChats ? await askHomeByafBatchPersona(context, paths) : (persona: null);
+    final asked = importChats
+        ? await askHomeByafBatchPersona(context, paths)
+        : (persona: null);
     if (asked == null || !context.mounted) return;
 
     await _bulk.runWithProgress(
-      title: 'Import Backyard AI',
+      title: l10n.importByafTitle,
       totalCount: paths.length,
-      runImport: ({required onProgress, required isCancelled}) => importHomeByafFiles(
-        context,
-        paths,
-        importChats,
-        applySettings: applySettings,
-        onProgress: onProgress,
-        isCancelled: isCancelled,
-        persona: asked.persona,
-      ),
+      runImport: ({required onProgress, required isCancelled}) =>
+          importHomeByafFiles(
+            context,
+            paths,
+            importChats,
+            applySettings: applySettings,
+            onProgress: onProgress,
+            isCancelled: isCancelled,
+            persona: asked.persona,
+          ),
     );
   }
 }

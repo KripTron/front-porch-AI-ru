@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 PopupMenuItem<String> homeCardMenuItem(
   BuildContext context, {
@@ -31,32 +32,96 @@ PopupMenuItem<String> homeCardMenuItem(
   return PopupMenuItem<String>(
     value: value,
     child: ListTile(
-      leading: Icon(icon, color: iconColor ?? AppColors.iconSecondary(context), size: 20),
-      title: Text(label, style: TextStyle(color: labelColor ?? AppColors.textPrimary(context))),
+      leading: Icon(
+        icon,
+        color: iconColor ?? AppColors.iconSecondary(context),
+        size: 20,
+      ),
+      title: Text(
+        label,
+        style: TextStyle(color: labelColor ?? AppColors.textPrimary(context)),
+      ),
       dense: true,
       contentPadding: EdgeInsets.zero,
     ),
   );
 }
 
-List<PopupMenuItem<String>> characterCardMenuItems(BuildContext context, {required bool inFolder}) {
+List<PopupMenuItem<String>> characterCardMenuItems(
+  BuildContext context, {
+  required bool inFolder,
+}) {
+  final l10n = stringsOf(context);
   return [
-    homeCardMenuItem(context, value: 'new_chat', icon: Icons.add_comment_outlined, label: 'Start New Chat', iconColor: AppColors.porchAmberOf(context)),
-    homeCardMenuItem(context, value: 'chat_history', icon: Icons.history, label: 'Manage Chats'),
-    homeCardMenuItem(context, value: 'edit', icon: Icons.edit, label: 'Edit Character'),
-    homeCardMenuItem(context, value: 'ai_enhance', icon: Icons.auto_awesome, label: 'AI Enhance', iconColor: AppColors.porchAmberOf(context)),
-    homeCardMenuItem(context, value: 'avatar_gallery', icon: Icons.photo_library_outlined, label: 'Avatar Gallery'),
-    homeCardMenuItem(context, value: 'duplicate', icon: Icons.copy, label: 'Duplicate Character'),
-    homeCardMenuItem(context, value: 'use_as_persona', icon: Icons.switch_account, label: 'Use as Persona'),
-    homeCardMenuItem(context, value: 'export', icon: Icons.upload, label: 'Export PNG'),
-    homeCardMenuItem(context, value: 'export_json', icon: Icons.data_object, label: 'Export JSON'),
-    homeCardMenuItem(context, value: 'move_folder', icon: Icons.drive_file_move, label: 'Move to Folder…', iconColor: AppColors.porchAmberOf(context)),
+    homeCardMenuItem(
+      context,
+      value: 'new_chat',
+      icon: Icons.add_comment_outlined,
+      label: l10n.menuStartNewChat,
+      iconColor: AppColors.porchAmberOf(context),
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'chat_history',
+      icon: Icons.history,
+      label: l10n.menuManageChats,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'edit',
+      icon: Icons.edit,
+      label: l10n.menuEditCharacter,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'ai_enhance',
+      icon: Icons.auto_awesome,
+      label: l10n.menuAiEnhance,
+      iconColor: AppColors.porchAmberOf(context),
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'avatar_gallery',
+      icon: Icons.photo_library_outlined,
+      label: l10n.menuAvatarGallery,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'duplicate',
+      icon: Icons.copy,
+      label: l10n.menuDuplicateCharacter,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'use_as_persona',
+      icon: Icons.switch_account,
+      label: l10n.menuUseAsPersona,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'export',
+      icon: Icons.upload,
+      label: l10n.menuExportPng,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'export_json',
+      icon: Icons.data_object,
+      label: l10n.menuExportJson,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'move_folder',
+      icon: Icons.drive_file_move,
+      label: l10n.menuMoveFolderEllipsis,
+      iconColor: AppColors.porchAmberOf(context),
+    ),
     if (inFolder)
       homeCardMenuItem(
         context,
         value: 'remove_folder',
         icon: Icons.folder_off,
-        label: 'Remove from Folder',
+        label: l10n.menuRemoveFromFolder,
         iconColor: AppColors.porchAmberOf(context),
         labelColor: AppColors.porchAmberOf(context),
       ),
@@ -64,28 +129,70 @@ List<PopupMenuItem<String>> characterCardMenuItems(BuildContext context, {requir
       context,
       value: 'delete',
       icon: Icons.delete,
-      label: 'Delete',
+      label: l10n.delete,
       iconColor: AppColors.negativeAccentOf(context),
       labelColor: AppColors.negativeAccentOf(context),
     ),
   ];
 }
 
-List<PopupMenuItem<String>> groupCardMenuItems(BuildContext context, {required bool inFolder}) {
+List<PopupMenuItem<String>> groupCardMenuItems(
+  BuildContext context, {
+  required bool inFolder,
+}) {
+  final l10n = stringsOf(context);
   return [
-    homeCardMenuItem(context, value: 'new_chat', icon: Icons.add_comment_outlined, label: 'Start New Chat', iconColor: AppColors.porchAmberOf(context)),
-    homeCardMenuItem(context, value: 'chat_history', icon: Icons.history, label: 'Manage Chats'),
-    homeCardMenuItem(context, value: 'edit', icon: Icons.edit, label: 'Edit Group'),
-    homeCardMenuItem(context, value: 'duplicate', icon: Icons.copy, label: 'Duplicate Group'),
-    homeCardMenuItem(context, value: 'export', icon: Icons.upload, label: 'Export PNG'),
-    homeCardMenuItem(context, value: 'extract', icon: Icons.call_split, label: 'Extract Characters', iconColor: AppColors.journalAccentOf(context)),
-    homeCardMenuItem(context, value: 'move_folder', icon: Icons.drive_file_move, label: 'Move to Folder', iconColor: AppColors.porchAmberOf(context)),
+    homeCardMenuItem(
+      context,
+      value: 'new_chat',
+      icon: Icons.add_comment_outlined,
+      label: l10n.menuStartNewChat,
+      iconColor: AppColors.porchAmberOf(context),
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'chat_history',
+      icon: Icons.history,
+      label: l10n.menuManageChats,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'edit',
+      icon: Icons.edit,
+      label: l10n.menuEditGroup,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'duplicate',
+      icon: Icons.copy,
+      label: l10n.menuDuplicateGroup,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'export',
+      icon: Icons.upload,
+      label: l10n.menuExportPng,
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'extract',
+      icon: Icons.call_split,
+      label: l10n.menuExtract,
+      iconColor: AppColors.journalAccentOf(context),
+    ),
+    homeCardMenuItem(
+      context,
+      value: 'move_folder',
+      icon: Icons.drive_file_move,
+      label: l10n.menuMoveFolder,
+      iconColor: AppColors.porchAmberOf(context),
+    ),
     if (inFolder)
       homeCardMenuItem(
         context,
         value: 'remove_folder',
         icon: Icons.folder_off,
-        label: 'Remove from Folder',
+        label: l10n.menuRemoveFromFolder,
         iconColor: AppColors.porchAmberOf(context),
         labelColor: AppColors.porchAmberOf(context),
       ),
@@ -93,7 +200,7 @@ List<PopupMenuItem<String>> groupCardMenuItems(BuildContext context, {required b
       context,
       value: 'delete',
       icon: Icons.delete,
-      label: 'Delete',
+      label: l10n.delete,
       iconColor: AppColors.negativeAccentOf(context),
       labelColor: AppColors.negativeAccentOf(context),
     ),

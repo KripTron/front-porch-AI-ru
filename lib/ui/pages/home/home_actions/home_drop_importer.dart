@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:front_porch_ai/ui/pages/home/home_drop_import.dart';
 import 'package:front_porch_ai/ui/pages/home/home_drop_zone.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_actions.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class HomeDropImport {
   const HomeDropImport(this.context, {required this.importPorchPaths});
@@ -31,16 +32,25 @@ class HomeDropImport {
   final Future<void> Function(List<String> paths) importPorchPaths;
 
   Future<void> importDroppedFiles(List<HomeDropSource> sources) async {
+    final l10n = stringsOf(context);
     final plan = planHomeDropSources(sources);
     if (!context.mounted) return;
     if (plan.rejectMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(plan.rejectMessage!)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(plan.rejectMessage!)));
     }
     if (plan.isMixed) {
-      await HomeBulkImport(context).importBatch(title: 'Import dropped files', pngs: [for (final path in plan.pngPaths) File(path)], byafs: plan.byafPaths);
+      await HomeBulkImport(context).importBatch(
+        title: l10n.importDropped,
+        pngs: [for (final path in plan.pngPaths) File(path)],
+        byafs: plan.byafPaths,
+      );
     } else {
       if (plan.pngPaths.isNotEmpty) {
-        await HomeCardImport(context).importFiles([for (final path in plan.pngPaths) File(path)]);
+        await HomeCardImport(
+          context,
+        ).importFiles([for (final path in plan.pngPaths) File(path)]);
       }
       if (plan.byafPaths.isNotEmpty && context.mounted) {
         await HomeCardImport(context).importByafPaths(plan.byafPaths);

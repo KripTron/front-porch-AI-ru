@@ -41,6 +41,7 @@ import 'package:front_porch_ai/ui/pages/chat_page.speakers.dart';
 import 'package:front_porch_ai/ui/pages/chat_page_overlays.dart';
 import 'package:front_porch_ai/ui/pages/chat_page_sidebar_host.dart';
 import 'package:front_porch_ai/utils/utils.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key});
@@ -52,8 +53,12 @@ class ChatPage extends StatefulWidget {
 class _ChatPageState extends State<ChatPage> {
   final Map<String, bool> _bgExistsCache = {};
 
-  final StyledTextController _controller = StyledTextController(preset: StyledTextPreset.chat);
-  final ScrollController _scrollController = ScrollController(keepScrollOffset: false);
+  final StyledTextController _controller = StyledTextController(
+    preset: StyledTextPreset.chat,
+  );
+  final ScrollController _scrollController = ScrollController(
+    keepScrollOffset: false,
+  );
 
   final GlobalKey _transcriptListKey = GlobalKey();
 
@@ -65,13 +70,19 @@ class _ChatPageState extends State<ChatPage> {
   double _sidebarWidth = SidebarTokens.widthFromEnvironment();
   late final ComposerHeight _composerHeight = ComposerHeight(update: setState);
   bool _isCallActive = false;
-  late final PendingImageSlot _pendingImage = PendingImageSlot(update: setState);
-  late final ExternalImageConsent _imageConsent = ExternalImageConsent(onDecided: () => setState(() {}));
+  late final PendingImageSlot _pendingImage = PendingImageSlot(
+    update: setState,
+  );
+  late final ExternalImageConsent _imageConsent = ExternalImageConsent(
+    onDecided: () => setState(() {}),
+  );
   late final ChatSpeakerResolver _speakers = ChatSpeakerResolver(
     storage: () => Provider.of<StorageService>(context, listen: false),
     repository: () => Provider.of<CharacterRepository>(context, listen: false),
   );
-  late final ChatScenePrompts _scenePrompts = ChatScenePrompts(coverFor: _speakers.coverFor);
+  late final ChatScenePrompts _scenePrompts = ChatScenePrompts(
+    coverFor: _speakers.coverFor,
+  );
   TtsService? _ttsService;
   ChatService? _chatService;
 
@@ -84,7 +95,8 @@ class _ChatPageState extends State<ChatPage> {
 
   final ChatFindController _find = ChatFindController();
   late final KeyEventCallback _findKeys = _onFindShortcut;
-  bool _onFindShortcut(KeyEvent event) => handleChatFindShortcut(event, this, _find);
+  bool _onFindShortcut(KeyEvent event) =>
+      handleChatFindShortcut(event, this, _find);
 
   bool _promptPickerOpen = false;
 
@@ -96,7 +108,8 @@ class _ChatPageState extends State<ChatPage> {
     _composerHeight.load();
     _chatFocusNode = FocusNode(
       onKeyEvent: (node, event) {
-        if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.enter) {
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.enter) {
           if (HardwareKeyboard.instance.isShiftPressed) {
             return KeyEventResult.ignored; // let the TextField insert a newline
           }
@@ -126,7 +139,9 @@ class _ChatPageState extends State<ChatPage> {
 
     chat.resumeDynamicResponses();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowPromptPicker());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _maybeShowPromptPicker(),
+    );
   }
 
   void _onChatServiceChanged() {
@@ -177,7 +192,11 @@ class _ChatPageState extends State<ChatPage> {
         amendment: storage.generationSettings.additionalSystemPrompt,
       );
       if (!mounted || chat.promptPickerPendingFor != pendingFor) return;
-      await chat.applyPromptSourceChoice(preset: choice?.preset.wireName, remember: choice?.remember ?? false, askEveryChat: choice?.askEveryChat ?? false);
+      await chat.applyPromptSourceChoice(
+        preset: choice?.preset.wireName,
+        remember: choice?.remember ?? false,
+        askEveryChat: choice?.askEveryChat ?? false,
+      );
     } finally {
       _promptPickerOpen = false;
     }
@@ -195,10 +214,17 @@ class _ChatPageState extends State<ChatPage> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: StatusColors.onFill, size: 20),
+              const Icon(
+                Icons.warning_amber_rounded,
+                color: StatusColors.onFill,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(error, style: const TextStyle(color: StatusColors.onFill)),
+                child: Text(
+                  error,
+                  style: const TextStyle(color: StatusColors.onFill),
+                ),
               ),
             ],
           ),
@@ -206,7 +232,11 @@ class _ChatPageState extends State<ChatPage> {
           duration: const Duration(seconds: 6),
           behavior: SnackBarBehavior.floating,
           persist: false,
-          action: SnackBarAction(label: 'OK', textColor: StatusColors.onFillMuted, onPressed: () {}),
+          action: SnackBarAction(
+            label: stringsOf(context).ok,
+            textColor: StatusColors.onFillMuted,
+            onPressed: () {},
+          ),
         ),
       );
     }
@@ -216,22 +246,34 @@ class _ChatPageState extends State<ChatPage> {
     if (mounted) setState(() {});
   }
 
-  void _sendCurrentMessage(ChatService chatService) => sendComposerMessage(chatService, controller: _controller, pendingImage: _pendingImage);
+  void _sendCurrentMessage(ChatService chatService) => sendComposerMessage(
+    chatService,
+    controller: _controller,
+    pendingImage: _pendingImage,
+  );
 
-  Future<void> _editCharacter(CharacterCard character, {bool ensureRelationshipVisible = false}) async {
-    await showEditCharacterDialog(context, character, ensureRelationshipVisible: ensureRelationshipVisible);
+  Future<void> _editCharacter(
+    CharacterCard character, {
+    bool ensureRelationshipVisible = false,
+  }) async {
+    await showEditCharacterDialog(
+      context,
+      character,
+      ensureRelationshipVisible: ensureRelationshipVisible,
+    );
     _refresh();
   }
 
-  Future<void> _jumpToMessage(int position, [double alignment = 0.0]) => _anchors.jumpTo(
-    position,
-    messages: Provider.of<ChatService>(context, listen: false).messages,
-    window: _transcriptWindow,
-    controller: _scrollController,
-    update: setState,
-    isMounted: () => mounted,
-    alignment: alignment,
-  );
+  Future<void> _jumpToMessage(int position, [double alignment = 0.0]) =>
+      _anchors.jumpTo(
+        position,
+        messages: Provider.of<ChatService>(context, listen: false).messages,
+        window: _transcriptWindow,
+        controller: _scrollController,
+        update: setState,
+        isMounted: () => mounted,
+        alignment: alignment,
+      );
 
   @override
   void dispose() {
@@ -250,6 +292,7 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return ChatTurnBuilder(
       builder: (context, chatService) {
         final character = bubbleHost(chatService);
@@ -263,7 +306,10 @@ class _ChatPageState extends State<ChatPage> {
           return Scaffold(
             backgroundColor: AppColors.backgroundOf(context),
             body: Center(
-              child: Text('No character selected.', style: TextStyle(color: AppColors.textSecondary(context))),
+              child: Text(
+                l10n.noCharacterSelected,
+                style: TextStyle(color: AppColors.textSecondary(context)),
+              ),
             ),
           );
         }
@@ -276,7 +322,11 @@ class _ChatPageState extends State<ChatPage> {
                 chatService: chatService,
                 coverFor: _speakers.coverFor,
                 sidebarOpen: _sidebarWidth > 0,
-                onToggleSidebar: () => setState(() => _sidebarWidth = _sidebarWidth > 0 ? 0 : SidebarTokens.widthFromEnvironment()),
+                onToggleSidebar: () => setState(
+                  () => _sidebarWidth = _sidebarWidth > 0
+                      ? 0
+                      : SidebarTokens.widthFromEnvironment(),
+                ),
               ),
               body: Row(
                 children: [
@@ -291,7 +341,11 @@ class _ChatPageState extends State<ChatPage> {
                             if (phrase == null || sid == null) {
                               return const SizedBox.shrink();
                             }
-                            return AbsenceRecapBanner(sessionId: sid, phrase: phrase, recap: chatService.summary);
+                            return AbsenceRecapBanner(
+                              sessionId: sid,
+                              phrase: phrase,
+                              recap: chatService.summary,
+                            );
                           },
                         ),
                         Expanded(
@@ -310,12 +364,16 @@ class _ChatPageState extends State<ChatPage> {
                               bubbleKeyFor: _anchors.keyFor,
                               jumpFlash: _anchors.jumpFlash,
                               externalImagesAllowed: _imageConsent.allowed,
-                              onRequestImagePermission: () => _imageConsent.request(this.context),
+                              onRequestImagePermission: () =>
+                                  _imageConsent.request(this.context),
                             ),
                           ),
                         ),
                         const LiveGenerationStatusBar(),
-                        ChatEvaluationProgress(chatService: chatService, inline: true),
+                        ChatEvaluationProgress(
+                          chatService: chatService,
+                          inline: true,
+                        ),
                         RepaintBoundary(child: _buildInputArea(chatService)),
                       ],
                     ),
@@ -324,7 +382,9 @@ class _ChatPageState extends State<ChatPage> {
                     ChatResizeSidebar(
                       width: _sidebarWidth,
                       onWidth: (w) => setState(() => _sidebarWidth = w),
-                      child: RepaintBoundary(child: _buildRightSidebar(chatService)),
+                      child: RepaintBoundary(
+                        child: _buildRightSidebar(chatService),
+                      ),
                     ),
                 ],
               ),
@@ -361,7 +421,11 @@ class _ChatPageState extends State<ChatPage> {
           chatService: chatService,
           onImport: () => importChatPackageFile(context),
           onExport: () => exportChatFile(context),
-          onConvertToGroup: () => showConvertToGroupPicker(context, chatService, coverFor: _speakers.coverFor),
+          onConvertToGroup: () => showConvertToGroupPicker(
+            context,
+            chatService,
+            coverFor: _speakers.coverFor,
+          ),
         ),
         actions: ChatInputActionStrip(
           chatService: chatService,
@@ -369,7 +433,11 @@ class _ChatPageState extends State<ChatPage> {
           focusNode: _chatFocusNode,
           minLines: _composerHeight.minLines,
           isPageMounted: () => mounted,
-          onOpenImageStudio: () => showChatImageStudio(context, chatService, onAvatarsRefreshed: _refresh),
+          onOpenImageStudio: () => showChatImageStudio(
+            context,
+            chatService,
+            onAvatarsRefreshed: _refresh,
+          ),
           onAttachImage: () => _pendingImage.pick(context),
           onStartCall: () => setState(() => _isCallActive = true),
           onSend: () => _sendCurrentMessage(chatService),

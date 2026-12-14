@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 Future<String?> showSessionPickerDialog(
   BuildContext context,
@@ -28,9 +29,10 @@ Future<String?> showSessionPickerDialog(
   bool allowNew = true,
   String? title,
 }) {
+  final l10n = stringsOf(context);
   return showWarmDialog<String>(
     context,
-    title: title ?? 'Continue a chat with $characterName?',
+    title: title ?? l10n.continueChatTitle(characterName),
     icon: Icons.chat_bubble_outline,
     accent: AppColors.porchHoneyOf(context),
     width: 420,
@@ -44,7 +46,7 @@ Future<String?> showSessionPickerDialog(
               child: OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).pop('__new__'),
                 icon: const Icon(Icons.add, size: 18),
-                label: const Text('Start New Chat'),
+                label: Text(l10n.menuStartNewChat),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.porchTerracottaOf(context),
                   side: BorderSide(color: AppColors.porchTerracottaOf(context)),
@@ -72,14 +74,27 @@ Future<String?> showSessionPickerDialog(
                 return Card(
                   color: AppColors.cardOf(context),
                   margin: const EdgeInsets.symmetric(vertical: 4),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                   child: ListTile(
                     leading: isBranch
-                        ? Icon(Icons.call_split, size: 20, color: AppColors.porchHoneyOf(context))
-                        : Icon(Icons.chat, size: 20, color: AppColors.textTertiary(context)),
+                        ? Icon(
+                            Icons.call_split,
+                            size: 20,
+                            color: AppColors.porchHoneyOf(context),
+                          )
+                        : Icon(
+                            Icons.chat,
+                            size: 20,
+                            color: AppColors.textTertiary(context),
+                          ),
                     title: Text(
                       s['preview'],
-                      style: TextStyle(fontSize: 13, color: AppColors.textPrimary(context)),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textPrimary(context),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -87,12 +102,22 @@ Future<String?> showSessionPickerDialog(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 4),
-                        Text(dateStr, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
+                        Text(
+                          dateStr,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: AppColors.textTertiary(context),
+                          ),
+                        ),
                         if (description != null && description.isNotEmpty) ...[
                           const SizedBox(height: 4),
                           Text(
                             description,
-                            style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context), fontStyle: FontStyle.italic),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textTertiary(context),
+                              fontStyle: FontStyle.italic,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -102,40 +127,80 @@ Future<String?> showSessionPickerDialog(
                           spacing: 6,
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.porchHoneyOf(context).withValues(alpha: 0.15),
+                                color: AppColors.porchHoneyOf(
+                                  context,
+                                ).withValues(alpha: 0.15),
                                 borderRadius: BorderRadius.circular(4),
-                                border: Border.all(color: AppColors.porchHoneyOf(context).withValues(alpha: 0.3), width: 0.5),
+                                border: Border.all(
+                                  color: AppColors.porchHoneyOf(
+                                    context,
+                                  ).withValues(alpha: 0.3),
+                                  width: 0.5,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.forum, size: 10, color: AppColors.porchHoneyOf(context)),
+                                  Icon(
+                                    Icons.forum,
+                                    size: 10,
+                                    color: AppColors.porchHoneyOf(context),
+                                  ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    '$messageCount total',
-                                    style: TextStyle(fontSize: 10, color: AppColors.porchHoneyOf(context), fontWeight: FontWeight.w500),
+                                    l10n.badgeTotal(messageCount),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: AppColors.porchHoneyOf(context),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                             if (userMessageCount > 0)
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.porchTerracottaOf(context).withValues(alpha: 0.15),
+                                  color: AppColors.porchTerracottaOf(
+                                    context,
+                                  ).withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(color: AppColors.porchTerracottaOf(context).withValues(alpha: 0.3), width: 0.5),
+                                  border: Border.all(
+                                    color: AppColors.porchTerracottaOf(
+                                      context,
+                                    ).withValues(alpha: 0.3),
+                                    width: 0.5,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.person, size: 10, color: AppColors.porchTerracottaOf(context)),
+                                    Icon(
+                                      Icons.person,
+                                      size: 10,
+                                      color: AppColors.porchTerracottaOf(
+                                        context,
+                                      ),
+                                    ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      '$userMessageCount user',
-                                      style: TextStyle(fontSize: 10, color: AppColors.porchTerracottaOf(context), fontWeight: FontWeight.w500),
+                                      l10n.badgeUser(userMessageCount),
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.porchTerracottaOf(
+                                          context,
+                                        ),
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -144,12 +209,20 @@ Future<String?> showSessionPickerDialog(
                         ),
                         if (isBranch) ...[
                           const SizedBox(height: 4),
-                          Text('↳ Branched at message #${(s['fork_index'] ?? 0) + 1}', style: TextStyle(fontSize: 10, color: AppColors.textSecondary(context))),
+                          Text(
+                            '↳ Branched at message #${(s['fork_index'] ?? 0) + 1}',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: AppColors.textSecondary(context),
+                            ),
+                          ),
                         ],
                       ],
                     ),
                     onTap: () => Navigator.of(context).pop(s['id']),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                 );
               },

@@ -31,6 +31,7 @@ import 'package:front_porch_ai/ui/pages/home/home_actions/home_delete_actions.da
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_move_dialog.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_persona_convert.dart';
 import 'package:front_porch_ai/ui/pages/home/home_actions/home_transfer_actions.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 void runHomeCharacterMenuAction(
   BuildContext context,
@@ -39,6 +40,7 @@ void runHomeCharacterMenuAction(
   required HomeChatOpener chats,
   required String? activeFolderId,
 }) {
+  final l10n = stringsOf(context);
   switch (action) {
     case 'new_chat':
       chats.startNewChatWith(character: character);
@@ -50,7 +52,11 @@ void runHomeCharacterMenuAction(
       _editCharacter(context, character);
       break;
     case 'ai_enhance':
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => EnhanceWizardPage(character: character)));
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => EnhanceWizardPage(character: character),
+        ),
+      );
       break;
     case 'avatar_gallery':
       showAvatarGallery(
@@ -78,7 +84,7 @@ void runHomeCharacterMenuAction(
       showHomeMoveToFolderDialog(
         context,
         moveService,
-        title: 'Move "${character.name}" to folder',
+        title: l10n.moveCharTitle(character.name),
         onMove: (folderId) async {
           if (character.imagePath == null) return;
           if (folderId == null) {
@@ -101,7 +107,14 @@ void runHomeCharacterMenuAction(
   }
 }
 
-void runHomeGroupMenuAction(BuildContext context, String action, GroupChat group, {required HomeChatOpener chats, required String? activeFolderId}) {
+void runHomeGroupMenuAction(
+  BuildContext context,
+  String action,
+  GroupChat group, {
+  required HomeChatOpener chats,
+  required String? activeFolderId,
+}) {
+  final l10n = stringsOf(context);
   switch (action) {
     case 'new_chat':
       chats.startNewChatWith(group: group);
@@ -126,13 +139,18 @@ void runHomeGroupMenuAction(BuildContext context, String action, GroupChat group
       showHomeMoveToFolderDialog(
         context,
         folderService,
-        title: 'Move "${group.name}" to folder',
-        onMove: (folderId) => folderId == null ? folderService.removeGroupFromFolder(null, group.id) : folderService.addGroupToFolder(folderId, group.id),
+        title: l10n.moveCharTitle(group.name),
+        onMove: (folderId) => folderId == null
+            ? folderService.removeGroupFromFolder(null, group.id)
+            : folderService.addGroupToFolder(folderId, group.id),
       );
       break;
     case 'remove_folder':
       if (activeFolderId != null) {
-        Provider.of<FolderService>(context, listen: false).removeGroupFromFolder(activeFolderId, group.id);
+        Provider.of<FolderService>(
+          context,
+          listen: false,
+        ).removeGroupFromFolder(activeFolderId, group.id);
       }
       break;
     case 'delete':
@@ -141,45 +159,71 @@ void runHomeGroupMenuAction(BuildContext context, String action, GroupChat group
   }
 }
 
-Future<void> _editCharacter(BuildContext context, CharacterCard character) async {
-  await Navigator.push(context, MaterialPageRoute(builder: (context) => EditCharacterPage(character: character)));
+Future<void> _editCharacter(
+  BuildContext context,
+  CharacterCard character,
+) async {
+  await Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => EditCharacterPage(character: character),
+    ),
+  );
 }
 
-Future<void> _duplicateCharacter(BuildContext context, CharacterCard character) async {
+Future<void> _duplicateCharacter(
+  BuildContext context,
+  CharacterCard character,
+) async {
+  final l10n = stringsOf(context);
   try {
     final folders = Provider.of<FolderService>(context, listen: false);
-    final copy = await Provider.of<CharacterRepository>(context, listen: false).duplicateCharacter(character);
+    final copy = await Provider.of<CharacterRepository>(
+      context,
+      listen: false,
+    ).duplicateCharacter(character);
     await folders.inheritFolder(character.imagePath, copy?.imagePath);
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Character duplicated successfully.')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.charDuplicated)));
     }
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to duplicate: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.duplicateFailed(e))));
     }
   }
 }
 
 Future<void> _editGroup(BuildContext context, GroupChat group) async {
-  await Navigator.push(context, MaterialPageRoute(builder: (_) => EditGroupPage(group: group)));
+  await Navigator.push(
+    context,
+    MaterialPageRoute(builder: (_) => EditGroupPage(group: group)),
+  );
 }
 
 final Set<String> _duplicatingGroups = {};
 
 Future<void> _duplicateGroup(BuildContext context, GroupChat group) async {
+  final l10n = stringsOf(context);
   if (!_duplicatingGroups.add(group.id)) return;
   final messenger = ScaffoldMessenger.of(context);
   try {
     final groups = Provider.of<GroupChatRepository>(context, listen: false);
     final folders = Provider.of<FolderService>(context, listen: false);
     final storage = Provider.of<StorageService>(context, listen: false);
-    final copy = await GroupDuplicator(db: liveDatabase(context), groupsDir: storage.groupsDir).duplicate(group.id);
+    final copy = await GroupDuplicator(
+      db: liveDatabase(context),
+      groupsDir: storage.groupsDir,
+    ).duplicate(group.id);
     if (copy == null) throw StateError('This group is gone.');
     await groups.reload();
     await folders.reload();
-    messenger.showSnackBar(const SnackBar(content: Text('Group duplicated successfully.')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.groupDuplicated)));
   } catch (e) {
-    messenger.showSnackBar(SnackBar(content: Text('Failed to duplicate: $e')));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.duplicateFailed(e))));
   } finally {
     _duplicatingGroups.remove(group.id);
   }

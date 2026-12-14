@@ -23,6 +23,7 @@ import 'package:front_porch_ai/providers/app_state.dart';
 import 'package:front_porch_ai/ui/pages/character_creator_page.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class HomeStatusFrame extends StatelessWidget {
   const HomeStatusFrame({super.key, required this.content});
@@ -54,7 +55,12 @@ class HomeModeToggleBar extends StatelessWidget {
 }
 
 class HomeEmptyLibrary extends StatelessWidget {
-  const HomeEmptyLibrary({super.key, required this.onImportCards, required this.onBulkImport, required this.onImportByaf});
+  const HomeEmptyLibrary({
+    super.key,
+    required this.onImportCards,
+    required this.onBulkImport,
+    required this.onImportByaf,
+  });
 
   final VoidCallback onImportCards;
   final VoidCallback onBulkImport;
@@ -62,6 +68,7 @@ class HomeEmptyLibrary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -69,9 +76,13 @@ class HomeEmptyLibrary extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Get started by creating a new character!',
+              l10n.emptyLibraryTitle,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Theme.of(context).textTheme.titleLarge?.color?.withValues(alpha: 0.7)),
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.color?.withValues(alpha: 0.7),
+              ),
             ),
             const SizedBox(height: 24),
             Wrap(
@@ -80,28 +91,41 @@ class HomeEmptyLibrary extends StatelessWidget {
               runSpacing: 12,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () => Provider.of<AppState>(context, listen: false).setIndex(1),
+                  onPressed: () =>
+                      Provider.of<AppState>(context, listen: false).setIndex(1),
                   icon: const Icon(Icons.add_circle_outline),
-                  label: const Text('Create New'),
+                  label: Text(l10n.createNew),
                   style: _buttonStyle(context),
                 ),
-                ElevatedButton.icon(onPressed: onImportCards, icon: const Icon(Icons.download), label: const Text('Import Card'), style: _buttonStyle(context)),
                 ElevatedButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CharacterCreatorPage())),
+                  onPressed: onImportCards,
+                  icon: const Icon(Icons.download),
+                  label: Text(l10n.importCard),
+                  style: _buttonStyle(context),
+                ),
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CharacterCreatorPage(),
+                    ),
+                  ),
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('AI Create'),
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.porchAmberOf(context), foregroundColor: AppColors.onAccentOf(context)),
+                  label: Text(l10n.aiCreate),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.porchAmberOf(context),
+                    foregroundColor: AppColors.onAccentOf(context),
+                  ),
                 ),
                 ElevatedButton.icon(
                   onPressed: onBulkImport,
                   icon: const Icon(Icons.library_add),
-                  label: const Text('Bulk Import'),
+                  label: Text(l10n.bulkImport),
                   style: _buttonStyle(context),
                 ),
                 ElevatedButton.icon(
                   onPressed: onImportByaf,
                   icon: const Icon(Icons.archive_outlined),
-                  label: const Text('Import BYAF'),
+                  label: Text(l10n.importByaf),
                   style: _buttonStyle(context),
                 ),
               ],

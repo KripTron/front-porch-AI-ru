@@ -24,10 +24,15 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/dialogs.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 import 'selectable_bubble_body.dart';
 
-void showMessageReplyContext(BuildContext context, {required ChatService? chat, required ChatMessage message}) {
+void showMessageReplyContext(
+  BuildContext context, {
+  required ChatService? chat,
+  required ChatMessage message,
+}) {
   final snap = replyContextOf(message);
   if (chat == null || snap == null) return;
   showWarmDialogOf<void>(
@@ -36,20 +41,34 @@ void showMessageReplyContext(BuildContext context, {required ChatService? chat, 
   );
 }
 
-Future<void> showMessageTokenAlternatives(BuildContext context, {required ChatService? chat, required ChatMessage message, required int index}) async {
+Future<void> showMessageTokenAlternatives(
+  BuildContext context, {
+  required ChatService? chat,
+  required ChatMessage message,
+  required int index,
+}) async {
   if (chat == null) return;
   final places = chat.tokenAlternativesAt(index);
   if (places.isEmpty) return;
   final picked = await showWarmDialogOf<TokenAltPick>(
     context,
-    builder: (_) => TokenAlternativesDialog(body: tokenAltsBody(message.text), places: places, refusal: chat.tokenAltsPickRefusal(index)),
+    builder: (_) => TokenAlternativesDialog(
+      body: tokenAltsBody(message.text),
+      places: places,
+      refusal: chat.tokenAltsPickRefusal(index),
+    ),
   );
   if (picked == null) return;
   await chat.rewriteFromAlternative(index, picked.at, picked.word);
 }
 
 class MessageNarrationBanner extends StatelessWidget {
-  const MessageNarrationBanner({super.key, required this.emoji, required this.text, required this.onDelete});
+  const MessageNarrationBanner({
+    super.key,
+    required this.emoji,
+    required this.text,
+    required this.onDelete,
+  });
 
   final String emoji;
   final String text;
@@ -66,9 +85,19 @@ class MessageNarrationBanner extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
-            color: AppColors.resolve(context, AppColors.chaosAccent.withValues(alpha: 0.12), AppColors.porchAmber.withValues(alpha: 0.18)),
+            color: AppColors.resolve(
+              context,
+              AppColors.chaosAccent.withValues(alpha: 0.12),
+              AppColors.porchAmber.withValues(alpha: 0.18),
+            ),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.resolve(context, AppColors.chaosAccent.withValues(alpha: 0.35), AppColors.porchAmber.withValues(alpha: 0.4))),
+            border: Border.all(
+              color: AppColors.resolve(
+                context,
+                AppColors.chaosAccent.withValues(alpha: 0.35),
+                AppColors.porchAmber.withValues(alpha: 0.4),
+              ),
+            ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -85,7 +114,11 @@ class MessageNarrationBanner extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.resolve(context, AppColors.chaosAccent, AppColors.porchAmberLight),
+                        color: AppColors.resolve(
+                          context,
+                          AppColors.chaosAccent,
+                          AppColors.porchAmberLight,
+                        ),
                         fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -103,19 +136,25 @@ class MessageNarrationBanner extends StatelessWidget {
 List<Widget> _confirmActions(String label, {bool destructive = false}) => [
   Builder(builder: (ctx) => warmDialogCancel(ctx, value: false)),
   Builder(
-    builder: (ctx) => warmDialogConfirm(ctx, label: label, destructive: destructive, onPressed: () => Navigator.of(ctx).pop(true)),
+    builder: (ctx) => warmDialogConfirm(
+      ctx,
+      label: label,
+      destructive: destructive,
+      onPressed: () => Navigator.of(ctx).pop(true),
+    ),
   ),
 ];
 
 Future<void> confirmDeleteMessage(BuildContext context, int index) async {
+  final l10n = stringsOf(context);
   final chatService = Provider.of<ChatService>(context, listen: false);
   final yes = await showWarmDialog<bool>(
     context,
-    title: 'Delete Message',
+    title: l10n.deleteMessageTitle,
     icon: Icons.warning_amber_rounded,
     destructive: true,
-    content: const WarmDialogText('This can\'t be undone. Are you sure you want to delete this message?'),
-    actions: _confirmActions('Delete', destructive: true),
+    content: WarmDialogText(l10n.deleteMessageConfirm),
+    actions: _confirmActions(l10n.delete, destructive: true),
   );
   if (yes == true) chatService.deleteMessage(index);
 }
@@ -135,13 +174,25 @@ Future<void> confirmForkMessage(BuildContext context, int index) async {
   if (yes != true) return;
   chatService.forkFromMessage(index);
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Conversation forked! You are now on the new branch.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Conversation forked! You are now on the new branch.'),
+      ),
+    );
   }
 }
 
-Future<void> editMessageViaDialog(BuildContext context, {required ChatMessage message, required int index}) async {
+Future<void> editMessageViaDialog(
+  BuildContext context, {
+  required ChatMessage message,
+  required int index,
+}) async {
   final chatService = Provider.of<ChatService>(context, listen: false);
-  final result = await showMessageEditDialog(context: context, initialText: message.text, showThinking: !message.isUser);
+  final result = await showMessageEditDialog(
+    context: context,
+    initialText: message.text,
+    showThinking: !message.isUser,
+  );
   if (result != null) {
     chatService.editMessage(index, result);
   }
