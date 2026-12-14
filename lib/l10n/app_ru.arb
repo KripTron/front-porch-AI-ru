@@ -353,5 +353,6 @@
   "groupImported": "Импортирована группа «{name}» с {count, plural, one {{count} участником} few {{count} участниками} many {{count} участниками} other {{count} участниками}}!",
   "statFailed": "{count} не удалось",
   "folderDeleteChoice": "Удалить «{name}»?\n\n• Только папку: {chars, plural, one {{chars} персонаж} few {{chars} персонажа} many {{chars} персонажей} other {{chars} персонажей}}{hasGroups, select, true { и {groups, plural, one {{groups} группа} few {{groups} группы} many {{groups} групп} other {{groups} групп}}} false {} other {}} вернутся на верхний уровень.\n• Папку и персонажей: БЕЗВОЗВРАТНО удалит папку И всех персонажей внутри неё (включая вложенные папки){hasGroups, select, true {; группы сохраняются и возвращаются на верхний уровень} false {} other {}}.",
-  "continueAction": "Продолжить"
+  "continueAction": "Продолжить",
+  "save": "Сохранить"
 }

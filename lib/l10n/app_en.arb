@@ -353,5 +353,6 @@
   "groupImported": "Imported group \"{name}\" with {count, plural, other {{count} members}}!",
   "statFailed": "{count} failed",
   "folderDeleteChoice": "Delete \"{name}\"?\n\n• Delete Folder Only: the {chars, plural, one {{chars} character} other {{chars} characters}}{hasGroups, select, true { and {groups, plural, one {{groups} group} other {{groups} groups}}} false {} other {}} inside return to the top level.\n• Delete Folder + Characters: PERMANENTLY deletes the folder AND every character inside it (including subfolders){hasGroups, select, true {; groups are kept and return to the top level} false {} other {}}.",
-  "continueAction": "Continue"
+  "continueAction": "Continue",
+  "save": "Save"
 }

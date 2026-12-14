@@ -1563,4 +1563,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueAction => 'Continue';
+
+  @override
+  String get save => 'Save';
 }

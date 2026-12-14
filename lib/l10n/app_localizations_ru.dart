@@ -1661,4 +1661,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get continueAction => 'Продолжить';
+
+  @override
+  String get save => 'Сохранить';
 }
