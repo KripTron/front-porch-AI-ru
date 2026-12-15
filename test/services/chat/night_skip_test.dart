@@ -39,6 +39,15 @@ void main() {
         isFalse,
       );
     });
+
+    test('Russian time words fire the net, stems inside words do not', () {
+      expect(mightSkipTime('восемь часов спустя'), isTrue);
+      expect(mightSkipTime('через два часа'), isTrue);
+      expect(mightSkipTime('просыпаюсь утром'), isTrue);
+      expect(mightSkipTime('в полночь'), isTrue);
+      expect(mightSkipTime('часто'), isFalse);
+      expect(mightSkipTime('«сплю 8 часов»'), isFalse);
+    });
   });
 
   group('clock landing', () {
@@ -158,6 +167,15 @@ void main() {
       expect(read('/skip 7:30 pm'), const SkipVerdict(until: '19:30'));
       expect(read('/skip 7am'), const SkipVerdict(until: '07:00'));
       expect(read('/skip 07:30'), const SkipVerdict(until: '07:30'));
+    });
+
+    test('Russian units and landings read the same tag', () {
+      expect(read('/skip 8 часов'), const SkipVerdict(minutes: 480));
+      expect(read('/skip 2 дня'), const SkipVerdict(minutes: 2880));
+      expect(read('/skip утро'), const SkipVerdict(until: 'morning'));
+      expect(read('/skip вечер'), const SkipVerdict(until: 'evening'));
+      expect(read('/skip полночь'), const SkipVerdict(until: '00:00'));
+      expect(read('/skip рассвет'), const SkipVerdict(until: 'dawn'));
     });
 
     test('a tag it cannot read says how to use it; no tag is no skip', () {
@@ -433,6 +451,13 @@ void main() {
       expect(countedSkipMinutes('"See you in two weeks." I nap.'), isNull);
       expect(countedSkipMinutes('A day and eight hours pass.'), isNull);
       expect(countedSkipMinutes('We sleep.'), isNull);
+    });
+
+    test('the count reads one Russian span, quotes are speech', () {
+      expect(countedSkipMinutes('восемь часов спустя'), 480);
+      expect(countedSkipMinutes('2 дня'), 2880);
+      expect(countedSkipMinutes('«восемь часов» и «ещё два»'), isNull);
+      expect(countedSkipMinutes('часто'), isNull);
     });
 
     test('the gate holds one question; a new one drops the old', () async {

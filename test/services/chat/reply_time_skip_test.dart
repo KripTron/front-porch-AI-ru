@@ -29,6 +29,7 @@ import 'package:front_porch_ai/services/chat/needs_simulation.dart';
 
 import 'package:front_porch_ai/services/chat/chat.dart'
     show kTimeSkipBridgeMeta;
+import 'package:front_porch_ai/services/chat/time_service/reply_jump.dart';
 
 import '../../helpers/reprocess_needs_harness.dart';
 
@@ -363,6 +364,21 @@ void main() {
           reason: c.name,
         );
       }
+    });
+  });
+
+  group('russian jump corroboration', () {
+    test('a narrated Russian span the judge counts lands; the rest does not', () {
+      expect(
+        ReplyJump.read('"days_elapsed": 3', 'Три дня спустя, она нашла записку.')!.minutes,
+        3 * 24 * 60,
+      );
+      expect(
+        ReplyJump.read('"hours_elapsed": 5', 'Пять часов спустя дождь закончился.')!.minutes,
+        300,
+      );
+      expect(ReplyJump.read('"days_elapsed": 3', 'Она часто ходит к морю.'), isNull);
+      expect(ReplyJump.read('"hours_elapsed": 2', 'Два часа спустя.'), isNull);
     });
   });
 }
