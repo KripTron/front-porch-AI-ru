@@ -98,6 +98,12 @@ class TurnBlocks {
     if (_source.amendmentsAllowed) {
       t.systemPrompt = _storageService.generationSettings.withSystemPromptAddition(t.systemPrompt);
     }
+
+    final directive =
+        contentLanguageDirective(_storageService.languageSettings.generatedContentLanguage);
+    if (directive.isNotEmpty) {
+      t.systemPrompt = '${t.systemPrompt.trimRight()}\n\n$directive';
+    }
     if (scene == null && _activeGroup != null && bot == null) {
       t.systemPrompt = withGroupSceneRules(t.systemPrompt, directing: _directing);
     }

@@ -76,6 +76,12 @@ class Impersonator {
       if (facilitator == null && _p.source.amendmentsAllowed) {
         systemPrompt = _storage.generationSettings.withSystemPromptAddition(systemPrompt);
       }
+
+      final directive =
+          contentLanguageDirective(_storage.languageSettings.generatedContentLanguage);
+      if (directive.isNotEmpty) {
+        systemPrompt = '${systemPrompt.trimRight()}\n\n$directive';
+      }
       if (facilitator == null && _activeGroup != null) {
         systemPrompt = withGroupSceneRules(systemPrompt, directing: _directing);
       }

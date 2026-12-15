@@ -136,6 +136,12 @@ class ContextBudget {
       systemPrompt = _storageService.generationSettings.withSystemPromptAddition(systemPrompt);
       postHistory = _storageService.generationSettings.withPostHistoryAddition(postHistory);
     }
+
+    final directive =
+        contentLanguageDirective(_storageService.languageSettings.generatedContentLanguage);
+    if (directive.isNotEmpty) {
+      systemPrompt = '${systemPrompt.trimRight()}\n\n$directive';
+    }
     var authorNote = _authorNote;
     if (scene != null && speaker != null) {
       if (_activeGroup == null || _activeGroup!.scenario.isEmpty) {
