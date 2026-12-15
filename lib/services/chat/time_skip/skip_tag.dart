@@ -174,7 +174,7 @@ class SkipTag {
     if (word == 'утро' || word == 'утра' || word == 'утром') return ('morning', false);
     if (word == 'вечер' || word == 'вечера' || word == 'вечером') return ('evening', false);
     if (word == 'ночь' || word == 'ночью' || word == 'ночи') return ('night', false);
-    if (word == 'полночь' || word == 'полночи') return ('midnight', false);
+    if (word == 'полночь' || word == 'полночи') return ('00:00', false);
     if (word == 'рассвет' || word == 'рассвета' || word == 'рассвете') return ('dawn', false);
     final ampm = next == 'am' || next == 'pm';
     final clock = _clock.firstMatch(ampm ? '$word$next' : word);
