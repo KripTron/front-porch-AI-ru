@@ -21,7 +21,8 @@ final RegExp _tag = RegExp(r'(?:^|\s)/skip\b(.*)$', caseSensitive: false);
 
 final RegExp _span = RegExp(
   r'^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|wks?|w|'
-  r'months?|mo|years?|yrs?|y)$',
+  r'months?|mo|years?|yrs?|y|час(?:а|ов|у|ам|ы)?|минут[ауеы]?|секунд[ауеы]?|'
+  r'сутки|суток|дн(?:я|ь|ей|ём|ем|и|й)?|недел[яиеюь]|месяц[ауеы]?|год[ауы]?|лет)$',
 );
 
 const Map<String, int> _unitMinutes = {
@@ -40,6 +41,46 @@ const Map<String, int> _unitMinutes = {
   'y': 365 * 24 * 60,
   'yr': 365 * 24 * 60,
   'year': 365 * 24 * 60,
+  // Russian forms; _singular leaves them untouched (no Latin 's' suffix).
+  'час': 60,
+  'часа': 60,
+  'часов': 60,
+  'часу': 60,
+  'часам': 60,
+  'часы': 60,
+  'минут': 1,
+  'минута': 1,
+  'минуту': 1,
+  'минуте': 1,
+  'минуты': 1,
+  'секунд': 0,
+  'секунда': 0,
+  'секунду': 0,
+  'секунде': 0,
+  'секунды': 0,
+  'сутки': 24 * 60,
+  'суток': 24 * 60,
+  'день': 24 * 60,
+  'дня': 24 * 60,
+  'дней': 24 * 60,
+  'днём': 24 * 60,
+  'днем': 24 * 60,
+  'дни': 24 * 60,
+  'неделя': 7 * 24 * 60,
+  'недели': 7 * 24 * 60,
+  'неделю': 7 * 24 * 60,
+  'неделе': 7 * 24 * 60,
+  'недель': 7 * 24 * 60,
+  'месяц': 30 * 24 * 60,
+  'месяца': 30 * 24 * 60,
+  'месяцу': 30 * 24 * 60,
+  'месяце': 30 * 24 * 60,
+  'месяцы': 30 * 24 * 60,
+  'год': 365 * 24 * 60,
+  'года': 365 * 24 * 60,
+  'году': 365 * 24 * 60,
+  'годы': 365 * 24 * 60,
+  'лет': 365 * 24 * 60,
 };
 
 final RegExp _clock = RegExp(r'^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$');
@@ -74,7 +115,12 @@ class SkipTag {
     r'(?:dawn|morning|late_morning|afternoon|evening|night)\b)',
   );
 
-  static bool _tagShaped(String args) => _tagStart.hasMatch(args);
+  static final RegExp _tagStartRu = RegExp(
+    r'^(?:\d|утр[оаы]|вечер|ноч[ьи]|полноч[ьи]|рассвет|завтра|'
+    r'час|минут|сутк|дн|недел|месяц|год|лет)',
+  );
+
+  static bool _tagShaped(String args) => _tagStart.hasMatch(args) || _tagStartRu.hasMatch(args);
 
   static SkipVerdict? readArgs(String args) => _read(args.trim().toLowerCase());
 
@@ -125,6 +171,11 @@ class SkipTag {
     if (word == 'midnight') return ('00:00', false);
     final period = word == 'late_morning' ? word : word.replaceAll('-', '_');
     if (StoryClock.periods.contains(period)) return (period, false);
+    if (word == 'утро' || word == 'утра' || word == 'утром') return ('morning', false);
+    if (word == 'вечер' || word == 'вечера' || word == 'вечером') return ('evening', false);
+    if (word == 'ночь' || word == 'ночью' || word == 'ночи') return ('night', false);
+    if (word == 'полночь' || word == 'полночи') return ('midnight', false);
+    if (word == 'рассвет' || word == 'рассвета' || word == 'рассвете') return ('dawn', false);
     final ampm = next == 'am' || next == 'pm';
     final clock = _clock.firstMatch(ampm ? '$word$next' : word);
     if (clock == null) return null;

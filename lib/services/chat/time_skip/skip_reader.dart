@@ -69,6 +69,8 @@ String buildSkipReaderPrompt(String line, DateTime clock, String recent, {requir
       'or plans ("let\'s sleep", "see you tomorrow"), memories ("we met two '
       'weeks ago"), and actions that happen in the moment. Words inside '
       'double quotes are spoken by a character, never a skip.\n'
+      'The player\'s line may be in Russian or another language; judge its '
+      'meaning, not its language.\n'
       '- minutes: the time skipped, counted (8 hours = 480, a day = 1440, '
       'two weeks = 20160). 0 when the line only says when it lands, like '
       '"until morning" or "the next morning".\n'
