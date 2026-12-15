@@ -331,6 +331,10 @@ check), `analysis_options.yaml`, `scripts/`, `nightly.yml` and
 - Never amend or rewrite another author's commits.
 - Never `git checkout --`, `git restore`, or `git checkout HEAD --` on a
   file without approval in the current conversation.
+- Never push to upstream (`linux4life1/front-porch-AI`) — no branches,
+  no tags, no pull requests there. All work lives on the fork only
+  (`origin`, `KripTron/front-porch-AI-ru`); a PR, when one is asked
+  for, targets the fork.
 - Every PR body ends with an attribution footer naming the harness and the
   exact model that made the change, one line, in this shape:
 
