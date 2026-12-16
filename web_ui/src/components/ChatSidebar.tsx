@@ -1014,7 +1014,7 @@ export function ChatSidebar({
                       <StatBar
                         key={f.id}
                         label={f.name}
-                        value={`${f.tier} · ${f.score}`}
+                        value={`${relationshipTierLabel(f.tier)} · ${f.score}`}
                         percent={f.percent}
                         tone={f.score < 0 ? 'danger' : ''}
                       />

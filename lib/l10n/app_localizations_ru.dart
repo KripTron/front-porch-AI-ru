@@ -1808,16 +1808,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get castNext => 'Следующий';
+  String get castNext => 'След';
 
   @override
-  String get castNextCaps => 'СЛЕДУЮЩИЙ';
+  String get castNextCaps => 'СЛЕД';
 
   @override
-  String get castNextPillIcon => '⏭ Следующий';
+  String get castNextPillIcon => '⏭ След';
 
   @override
-  String get castQueuedPillIcon => '✓ СЛЕДУЮЩИЙ';
+  String get castQueuedPillIcon => '✓ СЛЕД';
 
   @override
   String get castNewCharacterLead => 'Упомянут новый персонаж: ';

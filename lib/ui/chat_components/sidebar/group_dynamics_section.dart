@@ -26,6 +26,7 @@ import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/theme/tier_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 
+import 'character_state/tier_names.dart';
 import 'porch_accordion.dart';
 
 class GroupDynamicsSection extends StatelessWidget {
@@ -76,7 +77,7 @@ class GroupDynamicsSection extends StatelessWidget {
                       label: f.name,
                       value: f.score,
                       tier: f.tier,
-                      tierName: f.tierName,
+                      tierName: relationshipTierName(context, f.tierName),
                       color: TierColors.tierColor(context, f.tier),
                       icon: f.score < 0 ? Icons.heart_broken : Icons.favorite,
                       maxValue: f.target,

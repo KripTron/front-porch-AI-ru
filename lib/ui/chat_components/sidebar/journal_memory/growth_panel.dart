@@ -234,7 +234,7 @@ class GrowthPanel extends StatelessWidget {
               Text(l10n.growthCheckForEvery, style: TextStyle(color: AppColors.textSecondary(context), fontSize: 10)),
               const Spacer(),
               Text(
-                '${storage.memorySettings.growthInterval} messages',
+                l10n.messagesLabel(storage.memorySettings.growthInterval),
                 style: TextStyle(color: accent, fontSize: 10, fontWeight: FontWeight.w600),
               ),
             ],
