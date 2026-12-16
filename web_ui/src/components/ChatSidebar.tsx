@@ -13,6 +13,7 @@
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { translate } from '../i18n/language';
+import { arousalTierLabel, heatTierLabel } from '../i18n/nsfw_tier_labels';
 import { api } from '../api/client';
 import {
   SidebarGrip,
@@ -630,7 +631,7 @@ export function ChatSidebar({
                       )}
                       {t.nsfw.cooldownEnabled && (
                         <StatBar
-                          label={intl.formatMessage({ id: 'lustBarLabel' }, { tier: t.nsfw.arousalTier })}
+                          label={intl.formatMessage({ id: 'lustBarLabel' }, { tier: arousalTierLabel(t.nsfw.arousalTier) })}
                           value={`${t.nsfw.arousalLevel}/100`}
                           percent={Math.abs(t.nsfw.arousalLevel) / 100}
                           className="lust-bar"
@@ -645,7 +646,7 @@ export function ChatSidebar({
                       )}
                       {t.nsfw.cooldownEnabled && t.nsfw.heatLevel !== undefined && (
                         <StatBar
-                          label={intl.formatMessage({ id: 'heatBarLabel' }, { tier: t.nsfw.heatTier })}
+                          label={intl.formatMessage({ id: 'heatBarLabel' }, { tier: heatTierLabel(t.nsfw.heatTier) })}
                           value={`${t.nsfw.heatLevel}/100`}
                           percent={t.nsfw.heatLevel / 100}
                           className="heat-bar"

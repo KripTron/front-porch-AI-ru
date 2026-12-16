@@ -4534,7 +4534,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tierInseparable => 'Неразлучные';
 
   @override
-  String get tierIntimate => 'Интимный';
+  String get tierIntimate => 'Глубокая близость';
 
   @override
   String get tierClose => 'Близкий';
@@ -4549,7 +4549,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tierWarm => 'Тёплый';
 
   @override
-  String get tierReceptive => 'Восприимчивый';
+  String get tierReceptive => 'Открыт к общению';
 
   @override
   String get tierCordial => 'Радушный';
@@ -4576,13 +4576,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tierHostile => 'Враждебный';
 
   @override
-  String get tierAdversarial => 'Противостоящий';
+  String get tierAdversarial => 'Противостояние';
 
   @override
-  String get tierDisdain => 'Презрение';
+  String get tierDisdain => 'Пренебрежение';
 
   @override
-  String get tierContempt => 'Пренебрежение';
+  String get tierContempt => 'Презрение';
 
   @override
   String get tierVitriolic => 'Ядовитый';
@@ -4621,7 +4621,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tierConfidentTrust => 'Уверенное доверие';
 
   @override
-  String get tierTrusting => 'Доверчивый';
+  String get tierTrusting => 'Доверяет';
 
   @override
   String get tierLeaningPositive => 'Ближе к позитиву';
@@ -4645,11 +4645,95 @@ class AppLocalizationsRu extends AppLocalizations {
   String get tierSuspicious => 'Недоверчивый';
 
   @override
-  String get tierDistrustful => 'Полное недоверие';
+  String get tierDistrustful => 'Недоверие';
 
   @override
   String get tierParanoid => 'Параноидальный';
 
   @override
   String get tierUnknown => 'Неизвестно';
+
+  @override
+  String get heatTierCool => 'Без накала';
+
+  @override
+  String get heatTierWarming => 'Потепление';
+
+  @override
+  String get heatTierBuilding => 'Разгорается';
+
+  @override
+  String get heatTierClimbing => 'Накал растёт';
+
+  @override
+  String get heatTierClose => 'Близко к пику';
+
+  @override
+  String get heatTierOnTheEdge => 'На грани';
+
+  @override
+  String get arousalTierFeverish => 'Лихорадочное возбуждение';
+
+  @override
+  String get arousalTierEcstatic => 'Экстаз';
+
+  @override
+  String get arousalTierOverwhelming => 'Непреодолимое желание';
+
+  @override
+  String get arousalTierOvercome => 'Сильное желание';
+
+  @override
+  String get arousalTierIntense => 'Сильное возбуждение';
+
+  @override
+  String get arousalTierAroused => 'Возбуждение';
+
+  @override
+  String get arousalTierStimulated => 'Влечение';
+
+  @override
+  String get arousalTierInterested => 'Интерес';
+
+  @override
+  String get arousalTierAware => 'Лёгкий отклик';
+
+  @override
+  String get arousalTierNoticed => 'Внимание';
+
+  @override
+  String get arousalTierNeutral => 'Нейтрально';
+
+  @override
+  String get arousalTierDisinterested => 'Безразличие';
+
+  @override
+  String get arousalTierApathetic => 'Апатия';
+
+  @override
+  String get arousalTierDistant => 'Отстранённость';
+
+  @override
+  String get arousalTierCold => 'Холодность';
+
+  @override
+  String get arousalTierRejected => 'Отказ';
+
+  @override
+  String get arousalTierRepelled => 'Неприятие';
+
+  @override
+  String get arousalTierRevolted => 'Отвращение';
+
+  @override
+  String get arousalTierAbhorrent => 'Сильное отвращение';
+
+  @override
+  String get arousalTierLoathing => 'Ненависть';
+
+  @override
+  String get arousalTierDeserted => 'Полное отчуждение';
+
+  @override
+  String get arousalTierUnknown => 'Неизвестно';
 }

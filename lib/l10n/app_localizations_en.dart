@@ -4506,4 +4506,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tierUnknown => 'Unknown';
+
+  @override
+  String get heatTierCool => 'Cool';
+
+  @override
+  String get heatTierWarming => 'Warming';
+
+  @override
+  String get heatTierBuilding => 'Building';
+
+  @override
+  String get heatTierClimbing => 'Climbing';
+
+  @override
+  String get heatTierClose => 'Close';
+
+  @override
+  String get heatTierOnTheEdge => 'On the edge';
+
+  @override
+  String get arousalTierFeverish => 'Feverish';
+
+  @override
+  String get arousalTierEcstatic => 'Ecstatic';
+
+  @override
+  String get arousalTierOverwhelming => 'Overwhelming';
+
+  @override
+  String get arousalTierOvercome => 'Overcome';
+
+  @override
+  String get arousalTierIntense => 'Intense';
+
+  @override
+  String get arousalTierAroused => 'Aroused';
+
+  @override
+  String get arousalTierStimulated => 'Stimulated';
+
+  @override
+  String get arousalTierInterested => 'Interested';
+
+  @override
+  String get arousalTierAware => 'Aware';
+
+  @override
+  String get arousalTierNoticed => 'Noticed';
+
+  @override
+  String get arousalTierNeutral => 'Neutral';
+
+  @override
+  String get arousalTierDisinterested => 'Disinterested';
+
+  @override
+  String get arousalTierApathetic => 'Apathetic';
+
+  @override
+  String get arousalTierDistant => 'Distant';
+
+  @override
+  String get arousalTierCold => 'Cold';
+
+  @override
+  String get arousalTierRejected => 'Rejected';
+
+  @override
+  String get arousalTierRepelled => 'Repelled';
+
+  @override
+  String get arousalTierRevolted => 'Revolted';
+
+  @override
+  String get arousalTierAbhorrent => 'Abhorrent';
+
+  @override
+  String get arousalTierLoathing => 'Loathing';
+
+  @override
+  String get arousalTierDeserted => 'Deserted';
+
+  @override
+  String get arousalTierUnknown => 'Unknown';
 }

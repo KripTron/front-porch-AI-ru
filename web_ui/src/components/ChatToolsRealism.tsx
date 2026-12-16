@@ -8,6 +8,7 @@
 
 import { useIntl } from 'react-intl';
 import { api } from '../api/client';
+import { arousalTierLabel, heatTierLabel } from '../i18n/nsfw_tier_labels';
 import { PocketAddRow } from './PocketAddRow';
 import { Toggle, type ToolsState, type ToolsToggle } from './ChatToolsShared';
 
@@ -211,10 +212,10 @@ export function ChatToolsNsfw({ t, toggle }: { t: ToolsState; toggle: ToolsToggl
           />
         ))}
         {t.nsfw.cooldownEnabled && (
-          <div className="stat-line"><span>{intl.formatMessage({ id: 'lustLabel' })}</span><span className="muted">{t.nsfw.arousalTier} · {t.nsfw.arousalLevel}</span></div>
+          <div className="stat-line"><span>{intl.formatMessage({ id: 'lustLabel' })}</span><span className="muted">{arousalTierLabel(t.nsfw.arousalTier)} · {t.nsfw.arousalLevel}</span></div>
         )}
         {t.nsfw.cooldownEnabled && t.nsfw.heatLevel !== undefined && (
-          <div className="stat-line"><span>{intl.formatMessage({ id: 'heatLabel' })}</span><span className="muted">{t.nsfw.heatTier} · {t.nsfw.heatLevel}</span></div>
+          <div className="stat-line"><span>{intl.formatMessage({ id: 'heatLabel' })}</span><span className="muted">{heatTierLabel(t.nsfw.heatTier)} · {t.nsfw.heatLevel}</span></div>
         )}
         {t.nsfw.cooldownEnabled && t.nsfw.refractoryMinutesRemaining > 0 && (
           <div className="stat-line"><span className="muted">{t.nsfw.refractoryLabel}</span></div>

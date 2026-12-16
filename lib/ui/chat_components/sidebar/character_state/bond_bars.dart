@@ -26,6 +26,7 @@ import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/theme/tier_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'bond_reads.dart';
+import 'nsfw_tier_names.dart';
 import 'tier_names.dart';
 
 class BondBars extends StatelessWidget {
@@ -91,7 +92,7 @@ class BondBars extends StatelessWidget {
             label: l10n.lustLabel,
             value: reads.lustLevel,
             tier: arousalTier,
-            tierName: reads.lustTierName,
+            tierName: arousalTierName(context, reads.lustTierName),
             color: lustColor,
             icon: arousalTier >= 6
                 ? Icons.local_fire_department
@@ -180,7 +181,7 @@ class HeatRow extends StatelessWidget {
       label: l10n.heatLabel,
       value: heat,
       tier: heat ~/ 10,
-      tierName: HeatMeter.tierName(heat),
+      tierName: heatTierName(context, HeatMeter.tierName(heat)),
       color: AppColors.lustDeepOf(context),
       icon: Icons.device_thermostat,
       maxValue: HeatMeter.maxHeat,

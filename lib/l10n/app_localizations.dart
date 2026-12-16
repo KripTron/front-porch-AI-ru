@@ -7156,6 +7156,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unknown'**
   String get tierUnknown;
+
+  /// No description provided for @heatTierCool.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool'**
+  String get heatTierCool;
+
+  /// No description provided for @heatTierWarming.
+  ///
+  /// In en, this message translates to:
+  /// **'Warming'**
+  String get heatTierWarming;
+
+  /// No description provided for @heatTierBuilding.
+  ///
+  /// In en, this message translates to:
+  /// **'Building'**
+  String get heatTierBuilding;
+
+  /// No description provided for @heatTierClimbing.
+  ///
+  /// In en, this message translates to:
+  /// **'Climbing'**
+  String get heatTierClimbing;
+
+  /// No description provided for @heatTierClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get heatTierClose;
+
+  /// No description provided for @heatTierOnTheEdge.
+  ///
+  /// In en, this message translates to:
+  /// **'On the edge'**
+  String get heatTierOnTheEdge;
+
+  /// No description provided for @arousalTierFeverish.
+  ///
+  /// In en, this message translates to:
+  /// **'Feverish'**
+  String get arousalTierFeverish;
+
+  /// No description provided for @arousalTierEcstatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecstatic'**
+  String get arousalTierEcstatic;
+
+  /// No description provided for @arousalTierOverwhelming.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwhelming'**
+  String get arousalTierOverwhelming;
+
+  /// No description provided for @arousalTierOvercome.
+  ///
+  /// In en, this message translates to:
+  /// **'Overcome'**
+  String get arousalTierOvercome;
+
+  /// No description provided for @arousalTierIntense.
+  ///
+  /// In en, this message translates to:
+  /// **'Intense'**
+  String get arousalTierIntense;
+
+  /// No description provided for @arousalTierAroused.
+  ///
+  /// In en, this message translates to:
+  /// **'Aroused'**
+  String get arousalTierAroused;
+
+  /// No description provided for @arousalTierStimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Stimulated'**
+  String get arousalTierStimulated;
+
+  /// No description provided for @arousalTierInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Interested'**
+  String get arousalTierInterested;
+
+  /// No description provided for @arousalTierAware.
+  ///
+  /// In en, this message translates to:
+  /// **'Aware'**
+  String get arousalTierAware;
+
+  /// No description provided for @arousalTierNoticed.
+  ///
+  /// In en, this message translates to:
+  /// **'Noticed'**
+  String get arousalTierNoticed;
+
+  /// No description provided for @arousalTierNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get arousalTierNeutral;
+
+  /// No description provided for @arousalTierDisinterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Disinterested'**
+  String get arousalTierDisinterested;
+
+  /// No description provided for @arousalTierApathetic.
+  ///
+  /// In en, this message translates to:
+  /// **'Apathetic'**
+  String get arousalTierApathetic;
+
+  /// No description provided for @arousalTierDistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Distant'**
+  String get arousalTierDistant;
+
+  /// No description provided for @arousalTierCold.
+  ///
+  /// In en, this message translates to:
+  /// **'Cold'**
+  String get arousalTierCold;
+
+  /// No description provided for @arousalTierRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get arousalTierRejected;
+
+  /// No description provided for @arousalTierRepelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Repelled'**
+  String get arousalTierRepelled;
+
+  /// No description provided for @arousalTierRevolted.
+  ///
+  /// In en, this message translates to:
+  /// **'Revolted'**
+  String get arousalTierRevolted;
+
+  /// No description provided for @arousalTierAbhorrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Abhorrent'**
+  String get arousalTierAbhorrent;
+
+  /// No description provided for @arousalTierLoathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Loathing'**
+  String get arousalTierLoathing;
+
+  /// No description provided for @arousalTierDeserted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deserted'**
+  String get arousalTierDeserted;
+
+  /// No description provided for @arousalTierUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get arousalTierUnknown;
 }
 
 class _AppLocalizationsDelegate

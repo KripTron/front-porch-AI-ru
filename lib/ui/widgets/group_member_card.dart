@@ -29,6 +29,7 @@ import 'package:front_porch_ai/ui/widgets/group_member_card/group_member_card.da
 import 'package:front_porch_ai/ui/chat_components/mood/mood_look.dart';
 import 'package:front_porch_ai/ui/chat_components/mood/mood_ring.dart';
 import 'package:front_porch_ai/ui/chat_components/sidebar/character_state/character_state.dart';
+import 'package:front_porch_ai/ui/chat_components/sidebar/character_state/nsfw_tier_names.dart';
 import 'package:front_porch_ai/utils/utils.dart';
 
 class GroupMemberCard extends StatefulWidget {
@@ -137,7 +138,7 @@ class _GroupMemberCardState extends State<GroupMemberCard> {
     final lustOn = isRealism && chat.afterglowRunsFor(widget.character);
     final refractory = lustOn ? chat.getRefractoryForGroupCharacter(widget.character) : null;
     final arousalTier = NsfwService.arousalTierForLevel(arousal);
-    final arousalName = chat.nsfwService.arousalTierNameForLevel(arousal);
+    final arousalName = arousalTierName(context, chat.nsfwService.arousalTierNameForLevel(arousal));
     final arousalColor = arousalTier >= 6
         ? AppColors.lustDeepOf(context)
         : arousalTier <= -1
