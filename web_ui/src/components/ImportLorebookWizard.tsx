@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../api/client';
+import { useIntl } from 'react-intl';
 
 interface Review {
   format: string;
@@ -30,6 +31,7 @@ export function ImportLorebookWizard({
   onClose: () => void;
   onImported: (message: string) => void;
 }) {
+  const intl = useIntl();
   const fileRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
   const [raw, setRaw] = useState<Record<string, unknown> | null>(null);
@@ -63,14 +65,14 @@ export function ImportLorebookWizard({
       setWorldName(r.suggestedName);
       setWorldDesc(r.suggestedDescription);
       if (r.entryCount > 0) setStep(1);
-      else setError('No entries were found in this file.');
+      else setError(intl.formatMessage({ id: 'importNoEntriesFound' }));
     } catch (e) {
       setRaw(null);
       setReview(null);
       setError(
         e instanceof ApiError
           ? e.message
-          : 'Could not read this file as a lorebook. Supported: SillyTavern, Chub, NovelAI, AgnAI, RisuAI, Front Porch.',
+          : intl.formatMessage({ id: 'importReadFailed' }),
       );
     }
   };
@@ -102,30 +104,30 @@ export function ImportLorebookWizard({
       );
       const where =
         r.where === 'world'
-          ? `the world "${r.name}"`
+          ? intl.formatMessage({ id: 'importWhereWorld' }, { name: r.name ?? '' })
           : r.where === 'characters'
-            ? `${r.count} character${r.count === 1 ? '' : 's'}`
+            ? intl.formatMessage({ id: 'importWhereCharacters' }, { count: r.count ?? 0 })
             : r.where === 'group'
-              ? `the group "${r.name}"`
-              : 'this chat';
-      onImported(`Imported ${review?.entryCount ?? 0} entries into ${where}.`);
+              ? intl.formatMessage({ id: 'importWhereGroup' }, { name: r.name ?? '' })
+              : intl.formatMessage({ id: 'importWhereChat' });
+      onImported(intl.formatMessage({ id: 'importImportedNote' }, { count: review?.entryCount ?? 0, where }));
       onClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Import failed');
+      setError(e instanceof ApiError ? e.message : intl.formatMessage({ id: 'importLorebookFailed' }));
       setBusy(false);
     }
   };
 
-  const stepLabel = ['Pick a file', 'Review', 'Destination'];
+  const stepKeys = ['importStepPickFile', 'importStepReview', 'importStepDestination'];
 
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal lore-import-modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Import Lorebook</h3>
+        <h3>{intl.formatMessage({ id: 'importLorebookTitle' })}</h3>
         <div className="lore-wiz-steps">
-          {stepLabel.map((label, i) => (
-            <span key={label} className={`lore-wiz-step${step >= i ? ' on' : ''}`}>
-              {i + 1}. {label}
+          {stepKeys.map((key, i) => (
+            <span key={key} className={`lore-wiz-step${step >= i ? ' on' : ''}`}>
+              {i + 1}. {intl.formatMessage({ id: key })}
             </span>
           ))}
         </div>
@@ -133,11 +135,10 @@ export function ImportLorebookWizard({
         {step === 0 && (
           <div className="lore-wiz-pick">
             <button onClick={() => fileRef.current?.click()}>
-              Choose a lorebook file…
+              {intl.formatMessage({ id: 'importChooseFile' })}
             </button>
             <p className="muted small">
-              JSON from SillyTavern, Chub, NovelAI, AgnAI, RisuAI, or Front
-              Porch — the format is detected automatically.
+              {intl.formatMessage({ id: 'importFormatHint' })}
             </p>
             <input
               ref={fileRef}
@@ -159,8 +160,7 @@ export function ImportLorebookWizard({
               <strong>{review.format}</strong>
               <br />
               <span className="muted small">
-                {review.suggestedName} · {review.entryCount} entries · ~
-                {review.approxTokens} tokens
+                {intl.formatMessage({ id: 'importReviewSummary' }, { name: review.suggestedName, count: review.entryCount, tokens: review.approxTokens })}
               </span>
             </p>
             {Object.keys(review.features).length > 0 && (
@@ -187,19 +187,19 @@ export function ImportLorebookWizard({
                 onChange={() => setDestination('world')}
               />
               <div>
-                <strong>New World</strong>
+                <strong>{intl.formatMessage({ id: 'importDestNewWorld' })}</strong>
                 <p className="muted small">
-                  Shared library — attach to any character, group, or chat.
+                  {intl.formatMessage({ id: 'importDestWorldHint' })}
                 </p>
                 {destination === 'world' && (
                   <>
                     <input
-                      placeholder="World name"
+                      placeholder={intl.formatMessage({ id: 'importWorldName' })}
                       value={worldName}
                       onChange={(e) => setWorldName(e.target.value)}
                     />
                     <input
-                      placeholder="Description (optional)"
+                      placeholder={intl.formatMessage({ id: 'importWorldDescription' })}
                       value={worldDesc}
                       onChange={(e) => setWorldDesc(e.target.value)}
                     />
@@ -216,9 +216,9 @@ export function ImportLorebookWizard({
                 onChange={() => setDestination('characters')}
               />
               <div>
-                <strong>Into character(s)</strong>
+                <strong>{intl.formatMessage({ id: 'importDestCharacters' })}</strong>
                 <p className="muted small">
-                  Becomes part of their card and travels with them.
+                  {intl.formatMessage({ id: 'importDestCharactersHint' })}
                 </p>
                 {destination === 'characters' && (
                   <div className="lore-preview-chips">
@@ -254,8 +254,8 @@ export function ImportLorebookWizard({
                   onChange={() => setDestination('group')}
                 />
                 <div>
-                  <strong>This group</strong>
-                  <p className="muted small">Shared by everyone in the current group chat.</p>
+                  <strong>{intl.formatMessage({ id: 'importDestGroup' })}</strong>
+                  <p className="muted small">{intl.formatMessage({ id: 'importDestGroupHint' })}</p>
                 </div>
               </label>
             )}
@@ -267,9 +267,9 @@ export function ImportLorebookWizard({
                   onChange={() => setDestination('chat')}
                 />
                 <div>
-                  <strong>This chat only</strong>
+                  <strong>{intl.formatMessage({ id: 'importDestChat' })}</strong>
                   <p className="muted small">
-                    Try a book in one conversation without touching your library.
+                    {intl.formatMessage({ id: 'importDestChatHint' })}
                   </p>
                 </div>
               </label>
@@ -282,20 +282,20 @@ export function ImportLorebookWizard({
         <div className="modal-actions wizard-nav">
           {step > 0 ? (
             <button className="ghost" onClick={() => setStep(step - 1)} disabled={busy}>
-              Back
+              {intl.formatMessage({ id: 'back' })}
             </button>
           ) : (
-            <button className="ghost" onClick={onClose}>Cancel</button>
+            <button className="ghost" onClick={onClose}>{intl.formatMessage({ id: 'cancel' })}</button>
           )}
           <button
             disabled={!canProceed || busy}
             onClick={() => (step < 2 ? setStep(step + 1) : void commit())}
           >
             {step < 2
-              ? 'Next'
+              ? intl.formatMessage({ id: 'castNext' })
               : busy
-                ? 'Importing…'
-                : `Import ${review?.entryCount ?? 0} entries`}
+                ? intl.formatMessage({ id: 'importBusy' })
+                : intl.formatMessage({ id: 'importEntriesButton' }, { count: review?.entryCount ?? 0 })}
           </button>
         </div>
       </div>

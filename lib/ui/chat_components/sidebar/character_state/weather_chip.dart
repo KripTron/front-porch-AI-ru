@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/season_labels.dart';
 import 'package:front_porch_ai/services/chat/weather_skins.dart';
 import 'package:front_porch_ai/services/services.dart';
@@ -31,37 +32,35 @@ class WeatherChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final now = chat.currentSegmentWeather;
     final tomorrow = chat.upcomingWeather;
     if (now == null || tomorrow == null) return const SizedBox.shrink();
 
     final changing = tomorrow.condition != now.day.condition;
     final climate = chat.activeChatBiome;
-    final climateNote = climate.id != 'temperate' ? '\nClimate: ${climate.displayName}' : '';
+    final climateNote = climate.id != 'temperate' ? '\n${l10n.weatherClimateLabel(climate.displayName)}' : '';
+    final chipLabel = skinnedChipLabel(now, climate, fahrenheit: fahrenheit);
+    final tomorrowEmoji = skinnedEmoji(climate, tomorrow.condition);
     return Tooltip(
       message:
-          'Now (${now.segment.name}): '
-          '${skinnedChipLabel(now, climate, fahrenheit: fahrenheit)}\n'
-          'Today: ${skinnedConditionLabel(climate, now.day.condition)} · '
-          '${seasonDisplayName(now.day.season, climate.seasonLabels)}\n'
-          'Tomorrow: ${skinnedEmoji(climate, tomorrow.condition)} '
-          '${skinnedConditionLabel(climate, tomorrow.condition)}'
+          '${l10n.weatherTooltipMain(now.segment.name, chipLabel, skinnedConditionLabel(climate, now.day.condition), seasonDisplayName(now.day.season, climate.seasonLabels), tomorrowEmoji, skinnedConditionLabel(climate, tomorrow.condition))}'
           '$climateNote\n'
-          'Story weather — deterministic for this chat, day, and hour.',
+          '${l10n.weatherStoryNote}',
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(skinnedEmoji(climate, now.condition), style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 3),
           Text(
-            skinnedChipLabel(now, climate, fahrenheit: fahrenheit),
+            chipLabel,
             style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
           ),
           if (changing) ...[
             const SizedBox(width: 4),
             Text('→', style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context))),
             const SizedBox(width: 2),
-            Text(skinnedEmoji(climate, tomorrow.condition), style: const TextStyle(fontSize: 11)),
+            Text(tomorrowEmoji, style: const TextStyle(fontSize: 11)),
           ],
         ],
       ),

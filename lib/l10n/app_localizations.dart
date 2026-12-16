@@ -2241,6 +2241,4639 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
+
+  /// No description provided for @sidebarToggleBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle Sidebar'**
+  String get sidebarToggleBar;
+
+  /// No description provided for @hostSubtitleCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} character} other {{count} characters}}'**
+  String hostSubtitleCharacters(num count);
+
+  /// No description provided for @hostSubtitleWithTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} character} other {{count} characters}} • {turnOrder}'**
+  String hostSubtitleWithTurn(num count, Object turnOrder);
+
+  /// No description provided for @sidebarResetToDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get sidebarResetToDefault;
+
+  /// No description provided for @sidebarResetTitleDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset sidebar to default?'**
+  String get sidebarResetTitleDesktop;
+
+  /// No description provided for @sidebarResetBodyDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sidebar order is shared by all chats. Resetting puts every section and accordion leaf back in the order the app shipped with, and the arrangement you set is lost.'**
+  String get sidebarResetBodyDesktop;
+
+  /// No description provided for @sidebarResetConfirmWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the sidebar to its shipped order? Your arrangement is shared by all chats and will be lost.'**
+  String get sidebarResetConfirmWeb;
+
+  /// No description provided for @sidebarKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get sidebarKeepMine;
+
+  /// No description provided for @sidebarResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get sidebarResetAction;
+
+  /// No description provided for @sidebarLockLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock layout'**
+  String get sidebarLockLayout;
+
+  /// No description provided for @sidebarLayoutLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Layout locked'**
+  String get sidebarLayoutLocked;
+
+  /// No description provided for @sidebarLockTooltipLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow dragging the sidebar again'**
+  String get sidebarLockTooltipLocked;
+
+  /// No description provided for @sidebarLockTooltipUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the sidebar from being dragged by accident'**
+  String get sidebarLockTooltipUnlocked;
+
+  /// No description provided for @sidebarDragToReorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder'**
+  String get sidebarDragToReorder;
+
+  /// No description provided for @sidebarMainSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Main Settings'**
+  String get sidebarMainSettings;
+
+  /// No description provided for @sidebarMenuChatSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Settings'**
+  String get sidebarMenuChatSettings;
+
+  /// No description provided for @sidebarMenuModelSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Model Settings'**
+  String get sidebarMenuModelSettings;
+
+  /// No description provided for @sidebarMenuUiSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'UI Settings'**
+  String get sidebarMenuUiSettings;
+
+  /// No description provided for @sidebarMenuTtsSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'TTS Settings'**
+  String get sidebarMenuTtsSettings;
+
+  /// No description provided for @sidebarMenuEditGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit group…'**
+  String get sidebarMenuEditGroup;
+
+  /// No description provided for @portraitNextLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Next look'**
+  String get portraitNextLook;
+
+  /// No description provided for @portraitPrevLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous look'**
+  String get portraitPrevLook;
+
+  /// No description provided for @castPresenceWithYou.
+  ///
+  /// In en, this message translates to:
+  /// **'With you'**
+  String get castPresenceWithYou;
+
+  /// No description provided for @castPresenceAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Away'**
+  String get castPresenceAway;
+
+  /// No description provided for @castPresenceAtWork.
+  ///
+  /// In en, this message translates to:
+  /// **'At work'**
+  String get castPresenceAtWork;
+
+  /// No description provided for @castPresenceMarkAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as away'**
+  String get castPresenceMarkAway;
+
+  /// No description provided for @castSendAway.
+  ///
+  /// In en, this message translates to:
+  /// **'Send away'**
+  String get castSendAway;
+
+  /// No description provided for @castBringBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get castBringBack;
+
+  /// No description provided for @castQueueToSpeakNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue to speak next'**
+  String get castQueueToSpeakNext;
+
+  /// No description provided for @castCancelQueuedTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel queued turn'**
+  String get castCancelQueuedTurn;
+
+  /// No description provided for @castQueuedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued to speak next — tap to cancel'**
+  String get castQueuedTooltip;
+
+  /// No description provided for @castQueueTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue {name} to answer the next turn'**
+  String castQueueTooltip(Object name);
+
+  /// No description provided for @castPromote.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote'**
+  String get castPromote;
+
+  /// No description provided for @castPromoteFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Promote to full member'**
+  String get castPromoteFull;
+
+  /// No description provided for @castStatusTooltipWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Status only — right-click (or long-press) to send away or bring back'**
+  String get castStatusTooltipWeb;
+
+  /// No description provided for @castStatusTooltipDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Status only — right-click this face (or hold) to send away'**
+  String get castStatusTooltipDesktop;
+
+  /// No description provided for @castChaosTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rolls with Chaos Mode'**
+  String castChaosTooltip(Object name);
+
+  /// No description provided for @castNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get castNext;
+
+  /// No description provided for @castNextCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get castNextCaps;
+
+  /// No description provided for @castNextPillIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'⏭ Next'**
+  String get castNextPillIcon;
+
+  /// No description provided for @castQueuedPillIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ NEXT'**
+  String get castQueuedPillIcon;
+
+  /// No description provided for @castNewCharacterLead.
+  ///
+  /// In en, this message translates to:
+  /// **'New character mentioned: '**
+  String get castNewCharacterLead;
+
+  /// No description provided for @castAddToScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to scene'**
+  String get castAddToScene;
+
+  /// No description provided for @guestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'GUEST'**
+  String get guestBadge;
+
+  /// No description provided for @groupDynamicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Group Dynamics'**
+  String get groupDynamicsTitle;
+
+  /// No description provided for @groupDynamicsHowFeels.
+  ///
+  /// In en, this message translates to:
+  /// **'How {member} feels about the others. Read-only.'**
+  String groupDynamicsHowFeels(Object member);
+
+  /// No description provided for @groupDynamicsBarTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'{member} toward {other}. Moves as they talk and act around each other.'**
+  String groupDynamicsBarTooltip(Object member, Object other);
+
+  /// No description provided for @groupDynamicsTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Feelings between characters are tracked in groups of two to four characters.'**
+  String get groupDynamicsTooSmall;
+
+  /// No description provided for @timeStripDateDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{date} · Day {day}'**
+  String timeStripDateDay(Object date, Object day);
+
+  /// No description provided for @timeBack30.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 30 minutes'**
+  String get timeBack30;
+
+  /// No description provided for @timeForward30.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 30 minutes'**
+  String get timeForward30;
+
+  /// No description provided for @timeClockPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Story clock is paused'**
+  String get timeClockPaused;
+
+  /// No description provided for @timeNudgeEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'◀ Earlier'**
+  String get timeNudgeEarlier;
+
+  /// No description provided for @timeNudgeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later ▶'**
+  String get timeNudgeLater;
+
+  /// No description provided for @timeDawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get timeDawn;
+
+  /// No description provided for @timeMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get timeMorning;
+
+  /// No description provided for @timeLateMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Late Morning'**
+  String get timeLateMorning;
+
+  /// No description provided for @timeAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get timeAfternoon;
+
+  /// No description provided for @timeEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get timeEvening;
+
+  /// No description provided for @timeNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get timeNight;
+
+  /// No description provided for @timeClearToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear today'**
+  String get timeClearToday;
+
+  /// No description provided for @todayClearPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear today\'s plan'**
+  String get todayClearPlan;
+
+  /// No description provided for @todayHoldHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get todayHoldHeader;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'📅 Story Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @calendarStoryBegins.
+  ///
+  /// In en, this message translates to:
+  /// **'Story begins'**
+  String get calendarStoryBegins;
+
+  /// No description provided for @calendarNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get calendarNow;
+
+  /// No description provided for @calendarMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'Memories: '**
+  String get calendarMemories;
+
+  /// No description provided for @calendarClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get calendarClearButton;
+
+  /// No description provided for @calendarNoDated.
+  ///
+  /// In en, this message translates to:
+  /// **'No dated memories yet — {owner}\'s journal marks the calendar as the story unfolds.'**
+  String calendarNoDated(Object owner);
+
+  /// No description provided for @calendarTapDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a marked day to read what {owner} remembers from it.'**
+  String calendarTapDay(Object owner);
+
+  /// No description provided for @calendarDayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'DAY {day} — {date}'**
+  String calendarDayHeader(Object date, Object day);
+
+  /// No description provided for @calendarFelt.
+  ///
+  /// In en, this message translates to:
+  /// **'felt {feeling}'**
+  String calendarFelt(Object feeling);
+
+  /// No description provided for @calendarFeltPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'felt {feeling} · pinned'**
+  String calendarFeltPinned(Object feeling);
+
+  /// No description provided for @pinnedSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · pinned'**
+  String get pinnedSuffix;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dayLabel(Object day);
+
+  /// No description provided for @undatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Undated'**
+  String get undatedLabel;
+
+  /// No description provided for @loadingEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loadingEllipsis;
+
+  /// No description provided for @failedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get failedToLoad;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Save failed'**
+  String get saveFailed;
+
+  /// No description provided for @authorNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Author\'s Note'**
+  String get authorNoteTitle;
+
+  /// No description provided for @noteSubOff.
+  ///
+  /// In en, this message translates to:
+  /// **'off'**
+  String get noteSubOff;
+
+  /// No description provided for @noteSubActive.
+  ///
+  /// In en, this message translates to:
+  /// **'active · strength {strength}'**
+  String noteSubActive(Object strength);
+
+  /// No description provided for @noteSaveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save note'**
+  String get noteSaveButton;
+
+  /// No description provided for @notePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Steer the narrative (injected near the end of context)…'**
+  String get notePlaceholder;
+
+  /// No description provided for @noteStrengthPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Strength: '**
+  String get noteStrengthPrefix;
+
+  /// No description provided for @noteStrengthTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{strength} — {tier}'**
+  String noteStrengthTier(Object strength, Object tier);
+
+  /// No description provided for @noteTierTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls how forcefully the author\'s note is applied.\nSubtle: a gentle suggestion the AI may follow.\nModerate: standard injection into context.\nStrong: an urgent directive the AI should apply immediately.'**
+  String get noteTierTooltip;
+
+  /// No description provided for @noteTierSubtle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtle'**
+  String get noteTierSubtle;
+
+  /// No description provided for @noteTierModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderate'**
+  String get noteTierModerate;
+
+  /// No description provided for @noteTierStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get noteTierStrong;
+
+  /// No description provided for @tierOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get tierOff;
+
+  /// No description provided for @noteInstructionsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions injected into context...'**
+  String get noteInstructionsPlaceholder;
+
+  /// No description provided for @groupLorebookUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This group\'s lorebook couldn\'t be read, so its entries aren\'t being used. Open Edit group, Lorebook tab, to bring it back.'**
+  String get groupLorebookUnreadable;
+
+  /// No description provided for @characterStateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Character State'**
+  String get characterStateTitle;
+
+  /// No description provided for @realismEngineSwitchAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Realism engine'**
+  String get realismEngineSwitchAria;
+
+  /// No description provided for @realismOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Realism off'**
+  String get realismOffNote;
+
+  /// No description provided for @realismOffPorchLifeNoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'The Realism Engine is off in Porch Life, so no chat runs it. This chat\'s own choice is kept.'**
+  String get realismOffPorchLifeNoChat;
+
+  /// No description provided for @realismOffPorchLifeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The Realism Engine is off in Porch Life. This chat\'s own choice is kept.'**
+  String get realismOffPorchLifeKept;
+
+  /// No description provided for @realismStartsAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Realism starts again when this reply finishes.'**
+  String get realismStartsAgain;
+
+  /// No description provided for @realismOffThisChat.
+  ///
+  /// In en, this message translates to:
+  /// **'The Realism Engine is off for this chat — flip the switch to track bond, trust, mood, and scene time for this character.'**
+  String get realismOffThisChat;
+
+  /// No description provided for @realismOffMember.
+  ///
+  /// In en, this message translates to:
+  /// **'The Realism Engine is off for {name} in this chat — flip the switch to track bond, trust, mood, and scene time for them.'**
+  String realismOffMember(Object name);
+
+  /// No description provided for @liteNpcNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Lite NPC — no realism or needs tracking for this guest.'**
+  String get liteNpcNote;
+
+  /// No description provided for @thisCharacter.
+  ///
+  /// In en, this message translates to:
+  /// **'This character'**
+  String get thisCharacter;
+
+  /// No description provided for @bondShortTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-Term Bond'**
+  String get bondShortTerm;
+
+  /// No description provided for @bondLongTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-Term Bond'**
+  String get bondLongTerm;
+
+  /// No description provided for @bondShortTermTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Short-term Dynamic: The immediate \"tension in the room\" or how they feel about you right now. Evolves quickly based on recent events.'**
+  String get bondShortTermTooltip;
+
+  /// No description provided for @bondLongTermTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-term Relationship: Your deep, overarching history together. Evolves slowly and sets the foundation for your interactions.'**
+  String get bondLongTermTooltip;
+
+  /// No description provided for @trustLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust'**
+  String get trustLabel;
+
+  /// No description provided for @trustTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Trust: Paranoia vs absolute faith. Dictates whether the character questions your motives or readily believes you.'**
+  String get trustTooltip;
+
+  /// No description provided for @afterglowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterglow'**
+  String get afterglowLabel;
+
+  /// No description provided for @afterglowSwitchAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterglow'**
+  String get afterglowSwitchAria;
+
+  /// No description provided for @lustLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lust'**
+  String get lustLabel;
+
+  /// No description provided for @lustTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Lust: how much they want it. It shapes how they act, not when they finish.'**
+  String get lustTooltip;
+
+  /// No description provided for @lustBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lust: {tier}'**
+  String lustBarLabel(Object tier);
+
+  /// No description provided for @heatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat'**
+  String get heatLabel;
+
+  /// No description provided for @heatTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat: how close they are to release. It only builds during intimate contact, and falls when it stops.'**
+  String get heatTooltip;
+
+  /// No description provided for @heatBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Heat: {tier}'**
+  String heatBarLabel(Object tier);
+
+  /// No description provided for @fixationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixation'**
+  String get fixationLabel;
+
+  /// No description provided for @needsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get needsLabel;
+
+  /// No description provided for @needsSwitchAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get needsSwitchAria;
+
+  /// No description provided for @needsOffPorchLife.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in Porch Life, so no chat runs Needs. This chat\'s choice is kept.'**
+  String get needsOffPorchLife;
+
+  /// No description provided for @needHunger.
+  ///
+  /// In en, this message translates to:
+  /// **'Hunger'**
+  String get needHunger;
+
+  /// No description provided for @needBladder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bladder'**
+  String get needBladder;
+
+  /// No description provided for @needEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get needEnergy;
+
+  /// No description provided for @needSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get needSocial;
+
+  /// No description provided for @needFun.
+  ///
+  /// In en, this message translates to:
+  /// **'Fun'**
+  String get needFun;
+
+  /// No description provided for @needHygiene.
+  ///
+  /// In en, this message translates to:
+  /// **'Hygiene'**
+  String get needHygiene;
+
+  /// No description provided for @needComfort.
+  ///
+  /// In en, this message translates to:
+  /// **'Comfort'**
+  String get needComfort;
+
+  /// No description provided for @pocketsWardrobeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pockets & Wardrobe'**
+  String get pocketsWardrobeLabel;
+
+  /// No description provided for @pocketsWardrobeSwitchAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Pockets & Wardrobe'**
+  String get pocketsWardrobeSwitchAria;
+
+  /// No description provided for @pocketsGateTitleWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Pockets & Wardrobe for {who}?'**
+  String pocketsGateTitleWeb(Object who);
+
+  /// No description provided for @pocketsGateBodyWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no catch-up mechanic implemented. If you turn this off, their current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?'**
+  String get pocketsGateBodyWeb;
+
+  /// No description provided for @pocketsGateBodyDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no catch-up mechanic implemented. If you turn this off, {whose} current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?'**
+  String pocketsGateBodyDesktop(Object whose);
+
+  /// No description provided for @pocketsGateNoKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'No, keep on'**
+  String get pocketsGateNoKeep;
+
+  /// No description provided for @pocketsGateYesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, turn off'**
+  String get pocketsGateYesOff;
+
+  /// No description provided for @pocketsGateOffWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in Porch Life, so no chat tracks pockets. This chat\'s choice is kept.'**
+  String get pocketsGateOffWeb;
+
+  /// No description provided for @pocketsGateOffDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pockets & Wardrobe is off in Porch Life. This chat keeps its own choice for when it comes back.'**
+  String get pocketsGateOffDesktop;
+
+  /// No description provided for @pocketsRetainedNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s inventory is retained, not tracked. Turn it back on to follow the story again.'**
+  String pocketsRetainedNamed(Object name);
+
+  /// No description provided for @pocketsRetainedNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory retained, not tracked. Turn it back on to follow the story again.'**
+  String get pocketsRetainedNoName;
+
+  /// No description provided for @pocketsNameFallbackUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'Your character'**
+  String get pocketsNameFallbackUpper;
+
+  /// No description provided for @pocketsNameFallbackLower.
+  ///
+  /// In en, this message translates to:
+  /// **'your character'**
+  String get pocketsNameFallbackLower;
+
+  /// No description provided for @pocketsWearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Wearing'**
+  String get pocketsWearing;
+
+  /// No description provided for @pocketsCarrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Carrying'**
+  String get pocketsCarrying;
+
+  /// No description provided for @pocketsSetAside.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get pocketsSetAside;
+
+  /// No description provided for @pocketsPutClothesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Put clothes on'**
+  String get pocketsPutClothesOn;
+
+  /// No description provided for @pocketsPutOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Put on'**
+  String get pocketsPutOn;
+
+  /// No description provided for @pocketsGive.
+  ///
+  /// In en, this message translates to:
+  /// **'Give'**
+  String get pocketsGive;
+
+  /// No description provided for @pocketsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get pocketsAdd;
+
+  /// No description provided for @pocketsGiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it over in-scene — they\'ll know it came from you'**
+  String get pocketsGiveTooltip;
+
+  /// No description provided for @pocketsAddTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Slip it in quietly — they\'ll be surprised to find it'**
+  String get pocketsAddTooltip;
+
+  /// No description provided for @pocketsPutOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Record that they\'re wearing this — next reply they\'re just dressed'**
+  String get pocketsPutOnTooltip;
+
+  /// No description provided for @pocketsRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the record'**
+  String get pocketsRemoveTooltip;
+
+  /// No description provided for @pocketPlaceholderWorn.
+  ///
+  /// In en, this message translates to:
+  /// **'red sundress'**
+  String get pocketPlaceholderWorn;
+
+  /// No description provided for @pocketPlaceholderCarried.
+  ///
+  /// In en, this message translates to:
+  /// **'brass key (scuffed)'**
+  String get pocketPlaceholderCarried;
+
+  /// No description provided for @boonsBogiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Boons & Bogies'**
+  String get boonsBogiesTitle;
+
+  /// No description provided for @boonsBogiesSwitchAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Boons & Bogies'**
+  String get boonsBogiesSwitchAria;
+
+  /// No description provided for @boonsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Boons'**
+  String get boonsHeader;
+
+  /// No description provided for @bogiesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Bogies'**
+  String get bogiesHeader;
+
+  /// No description provided for @bbOffDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in Porch Life — this chat keeps its choice for when it returns.'**
+  String get bbOffDesktop;
+
+  /// No description provided for @bbOffWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Off in Porch Life, so no chat runs Boons & Bogies. This chat\'s choice is kept.'**
+  String get bbOffWeb;
+
+  /// No description provided for @bbEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No boons or bogies yet — a card kit seeds when a chat opens.'**
+  String get bbEmpty;
+
+  /// No description provided for @bbChipBoonUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'BOON'**
+  String get bbChipBoonUpper;
+
+  /// No description provided for @bbChipBogeyUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'BOGEY'**
+  String get bbChipBogeyUpper;
+
+  /// No description provided for @bbChipBoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Boon'**
+  String get bbChipBoon;
+
+  /// No description provided for @bbChipBogey.
+  ///
+  /// In en, this message translates to:
+  /// **'Bogey'**
+  String get bbChipBogey;
+
+  /// No description provided for @bbTierNovice.
+  ///
+  /// In en, this message translates to:
+  /// **'Novice'**
+  String get bbTierNovice;
+
+  /// No description provided for @bbTierSkilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Skilled'**
+  String get bbTierSkilled;
+
+  /// No description provided for @bbTierMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Master'**
+  String get bbTierMaster;
+
+  /// No description provided for @bbBogeyCap.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {cap}'**
+  String bbBogeyCap(Object cap, Object count);
+
+  /// No description provided for @bogeyNotLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked to a boon'**
+  String get bogeyNotLinked;
+
+  /// No description provided for @bogeyHeldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Held back by {content} ({tier})'**
+  String bogeyHeldBy(Object content, Object tier);
+
+  /// No description provided for @bogeyLinkButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get bogeyLinkButton;
+
+  /// No description provided for @bogeyChangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get bogeyChangeButton;
+
+  /// No description provided for @bogeyPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Which boon holds this back?'**
+  String get bogeyPickerTitle;
+
+  /// No description provided for @bogeyPickerNoBoon.
+  ///
+  /// In en, this message translates to:
+  /// **'No boon'**
+  String get bogeyPickerNoBoon;
+
+  /// No description provided for @momentsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Moments'**
+  String get momentsHeader;
+
+  /// No description provided for @momentsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String momentsUnread(Object count);
+
+  /// No description provided for @momentsAsksBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'ASKS'**
+  String get momentsAsksBadge;
+
+  /// No description provided for @momentsReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get momentsReject;
+
+  /// No description provided for @momentsAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get momentsAccept;
+
+  /// No description provided for @momentsReplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay'**
+  String get momentsReplay;
+
+  /// No description provided for @bogeyCapFullNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner} already carries three bogies — overcome one first.'**
+  String bogeyCapFullNotice(Object owner);
+
+  /// No description provided for @ambitionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambitions'**
+  String get ambitionsLabel;
+
+  /// No description provided for @ambitionStepToward.
+  ///
+  /// In en, this message translates to:
+  /// **'A step toward: {text}'**
+  String ambitionStepToward(Object text);
+
+  /// No description provided for @stateOn.
+  ///
+  /// In en, this message translates to:
+  /// **'on'**
+  String get stateOn;
+
+  /// No description provided for @wikiScopeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks up this wiki only (MediaWiki / Fandom). Not Google.'**
+  String get wikiScopeNote;
+
+  /// No description provided for @wikiNoneOff.
+  ///
+  /// In en, this message translates to:
+  /// **'None (off for this chat)'**
+  String get wikiNoneOff;
+
+  /// No description provided for @memoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get memoryTitle;
+
+  /// No description provided for @memoryRagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory (RAG)'**
+  String get memoryRagTitle;
+
+  /// No description provided for @useMemoryRag.
+  ///
+  /// In en, this message translates to:
+  /// **'Use memory (RAG)'**
+  String get useMemoryRag;
+
+  /// No description provided for @memoryOffEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory is off for every chat. Turn it on in a one-on-one chat\'s sidebar. This group\'s choice is kept.'**
+  String get memoryOffEverywhere;
+
+  /// No description provided for @memorySetupDesktopOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory setup runs on the desktop app (one ~550 MB local model).'**
+  String get memorySetupDesktopOnly;
+
+  /// No description provided for @memoryEngineReadyWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory engine ready — private on this computer.'**
+  String get memoryEngineReadyWeb;
+
+  /// No description provided for @memoryEngineReadyDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory engine ready'**
+  String get memoryEngineReadyDesktop;
+
+  /// No description provided for @memoryRunsFully.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs fully on this computer.'**
+  String get memoryRunsFully;
+
+  /// No description provided for @memorySettingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up memory…'**
+  String get memorySettingUp;
+
+  /// No description provided for @memoryPleaseWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait.'**
+  String get memoryPleaseWait;
+
+  /// No description provided for @memorySetupFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup failed'**
+  String get memorySetupFailedTitle;
+
+  /// No description provided for @memorySetupFailedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup failed: {error}. Use the desktop app to retry the download.'**
+  String memorySetupFailedWeb(Object error);
+
+  /// No description provided for @memoryModelFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Model found, but it won\'t start'**
+  String get memoryModelFound;
+
+  /// No description provided for @memoryEngineStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting memory engine…'**
+  String get memoryEngineStarting;
+
+  /// No description provided for @memoryLoadingLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the local model.'**
+  String get memoryLoadingLocal;
+
+  /// No description provided for @memoryModelMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory model not installed'**
+  String get memoryModelMissingTitle;
+
+  /// No description provided for @memoryModelMissingWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory model not installed yet. Open this chat on the desktop app and turn Memory on to download it (~550 MB, one time).'**
+  String get memoryModelMissingWeb;
+
+  /// No description provided for @memoryOneFreeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'One free download (~550 MB). Nothing leaves your machine after that.'**
+  String get memoryOneFreeDownload;
+
+  /// No description provided for @ragRetrySetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry setup'**
+  String get ragRetrySetup;
+
+  /// No description provided for @ragDownloadModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model (~550 MB)'**
+  String get ragDownloadModel;
+
+  /// No description provided for @receiptNothingScrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: nothing had scrolled out of view — no lookup needed.'**
+  String get receiptNothingScrolled;
+
+  /// No description provided for @receiptEngineError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: tried to search the archive but the memory engine hit an error — nothing was brought back.'**
+  String get receiptEngineError;
+
+  /// No description provided for @receiptNoCues.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: older messages had scrolled out of view, but there was no cue to look them up (quote the line to reach back).'**
+  String get receiptNoCues;
+
+  /// No description provided for @receiptNotOperationalWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: older messages had scrolled out of view, but the memory engine is not ready — install/start Memory on the desktop host to look them up.'**
+  String get receiptNotOperationalWeb;
+
+  /// No description provided for @receiptNotOperationalDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: older messages had scrolled out of view, but the memory engine is not ready — install/start Memory to look them up.'**
+  String get receiptNotOperationalDesktop;
+
+  /// No description provided for @receiptSearchedNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: searched the archive — nothing relevant enough to bring back.'**
+  String get receiptSearchedNothing;
+
+  /// No description provided for @receiptWovenIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply: {count} {count, plural, one {memory} other {memories}} woven in.'**
+  String receiptWovenIn(num count);
+
+  /// No description provided for @receiptSuffixTrimmed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} trimmed for space'**
+  String receiptSuffixTrimmed(Object count);
+
+  /// No description provided for @receiptSuffixDeduped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} already covered by the journal'**
+  String receiptSuffixDeduped(Object count);
+
+  /// No description provided for @receiptStampOtherChat.
+  ///
+  /// In en, this message translates to:
+  /// **'another chat'**
+  String get receiptStampOtherChat;
+
+  /// No description provided for @sourcesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get sourcesLabel;
+
+  /// No description provided for @sourcesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources ({count})'**
+  String sourcesCount(Object count);
+
+  /// No description provided for @dataBankTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Bank'**
+  String get dataBankTitle;
+
+  /// No description provided for @bankHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Bank — {owner}'**
+  String bankHeader(Object owner);
+
+  /// No description provided for @bankIncludeOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Include memories from other characters:'**
+  String get bankIncludeOthers;
+
+  /// No description provided for @bankNoOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'No other characters available.'**
+  String get bankNoOthers;
+
+  /// No description provided for @bankIncludeFromName.
+  ///
+  /// In en, this message translates to:
+  /// **'Include memories from {name}'**
+  String bankIncludeFromName(Object name);
+
+  /// No description provided for @bankImportFileAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file into the Data Bank'**
+  String get bankImportFileAria;
+
+  /// No description provided for @bankStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{entries} entries, {embedded} embedded'**
+  String bankStats(Object embedded, Object entries);
+
+  /// No description provided for @bankStatsUnembedded.
+  ///
+  /// In en, this message translates to:
+  /// **', {count} need embedding'**
+  String bankStatsUnembedded(Object count);
+
+  /// No description provided for @bankImporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Importing…'**
+  String get bankImporting;
+
+  /// No description provided for @bankDeleting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting…'**
+  String get bankDeleting;
+
+  /// No description provided for @bankEmbedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedding…'**
+  String get bankEmbedding;
+
+  /// No description provided for @bankEditEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Entry'**
+  String get bankEditEntry;
+
+  /// No description provided for @bankNewEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'New Entry'**
+  String get bankNewEntry;
+
+  /// No description provided for @bankFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get bankFieldTitle;
+
+  /// No description provided for @bankFieldContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Content'**
+  String get bankFieldContent;
+
+  /// No description provided for @bankTitlePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g., \"Backstory\", \"World Lore\", \"Character History\"'**
+  String get bankTitlePlaceholder;
+
+  /// No description provided for @bankContentPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter knowledge text...'**
+  String get bankContentPlaceholder;
+
+  /// No description provided for @bankAddEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Entry'**
+  String get bankAddEntry;
+
+  /// No description provided for @bankImportFileButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import File'**
+  String get bankImportFileButton;
+
+  /// No description provided for @bankEmbedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Embed ({count})'**
+  String bankEmbedButton(Object count);
+
+  /// No description provided for @bankSupports.
+  ///
+  /// In en, this message translates to:
+  /// **'Supports: .txt, .md, .pdf, .json, .csv, .xml, .html, .yml'**
+  String get bankSupports;
+
+  /// No description provided for @bankEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries yet'**
+  String get bankEmptyTitle;
+
+  /// No description provided for @bankEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add text or import files to build a knowledge base.'**
+  String get bankEmptyBody;
+
+  /// No description provided for @bankEmptyRag.
+  ///
+  /// In en, this message translates to:
+  /// **'RAG retrieves matching entries during conversations.'**
+  String get bankEmptyRag;
+
+  /// No description provided for @bankEmbeddedAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded'**
+  String get bankEmbeddedAria;
+
+  /// No description provided for @bankNotEmbeddedAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Not embedded'**
+  String get bankNotEmbeddedAria;
+
+  /// No description provided for @bankWords.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}w'**
+  String bankWords(Object count);
+
+  /// No description provided for @bankEditAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {title}'**
+  String bankEditAria(Object title);
+
+  /// No description provided for @bankDeleteAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}'**
+  String bankDeleteAria(Object title);
+
+  /// No description provided for @ragPastMoments.
+  ///
+  /// In en, this message translates to:
+  /// **'Past moments per reply'**
+  String get ragPastMoments;
+
+  /// No description provided for @ragAllValue.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get ragAllValue;
+
+  /// No description provided for @ragBringBackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back every strong match (can get long).'**
+  String get ragBringBackHint;
+
+  /// No description provided for @ragWeaveHintDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'How many old moments to weave into each reply.'**
+  String get ragWeaveHintDesktop;
+
+  /// No description provided for @ragWeaveHintWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'How many old moments to weave into each reply (0 = all strong matches).'**
+  String get ragWeaveHintWeb;
+
+  /// No description provided for @ragMomentKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of a moment to keep'**
+  String get ragMomentKeep;
+
+  /// No description provided for @ragWindowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each saved memory is a short stretch of chat. Larger keeps more of the original scene; smaller is tighter.'**
+  String get ragWindowHint;
+
+  /// No description provided for @ragPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Private on this computer — uses a local embedding model, not the cloud.'**
+  String get ragPrivateNote;
+
+  /// No description provided for @messagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} messages'**
+  String messagesLabel(Object count);
+
+  /// No description provided for @ragMessagesPerMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages per moment'**
+  String get ragMessagesPerMoment;
+
+  /// No description provided for @ragSceneKeepHintWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'How much of each past scene to keep (3–10 messages).'**
+  String get ragSceneKeepHintWeb;
+
+  /// No description provided for @journalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Journal'**
+  String get journalTitle;
+
+  /// No description provided for @journalAndMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal & Memory'**
+  String get journalAndMemory;
+
+  /// No description provided for @journalOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal on'**
+  String get journalOn;
+
+  /// No description provided for @journalOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal off'**
+  String get journalOff;
+
+  /// No description provided for @ragOn.
+  ///
+  /// In en, this message translates to:
+  /// **'RAG on'**
+  String get ragOn;
+
+  /// No description provided for @ragOff.
+  ///
+  /// In en, this message translates to:
+  /// **'RAG off'**
+  String get ragOff;
+
+  /// No description provided for @journalPlantMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant a memory'**
+  String get journalPlantMemory;
+
+  /// No description provided for @journalPlantIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant a memory in {name}\'s journal'**
+  String journalPlantIn(Object name);
+
+  /// No description provided for @journalEditMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get journalEditMemory;
+
+  /// No description provided for @journalEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s journal is empty — plant a memory, or wait for the next pass.'**
+  String journalEmpty(Object name);
+
+  /// No description provided for @journalReviewBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'📖 Journal updates ready — {count} proposal(s) waiting. Tap to review.'**
+  String journalReviewBanner(Object count);
+
+  /// No description provided for @journalPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} proposed update(s) — tap to review'**
+  String journalPendingCount(Object count);
+
+  /// No description provided for @journalReadUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal has read up to message #{count}'**
+  String journalReadUpTo(Object count);
+
+  /// No description provided for @journalNoMemories.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has no memories of this chat yet — entries appear as you talk.'**
+  String journalNoMemories(Object name);
+
+  /// No description provided for @journalRetireTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Retire this memory'**
+  String get journalRetireTooltip;
+
+  /// No description provided for @journalRetireConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Retire this memory from the journal? The conversation is untouched.'**
+  String get journalRetireConfirm;
+
+  /// No description provided for @journalReceiptGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to message #{count}'**
+  String journalReceiptGo(Object count);
+
+  /// No description provided for @journalReceiptFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From message #{count}'**
+  String journalReceiptFrom(Object count);
+
+  /// No description provided for @journalCatAboutUser.
+  ///
+  /// In en, this message translates to:
+  /// **'about user'**
+  String get journalCatAboutUser;
+
+  /// No description provided for @journalCatAboutUs.
+  ///
+  /// In en, this message translates to:
+  /// **'about us'**
+  String get journalCatAboutUs;
+
+  /// No description provided for @journalCatMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'moment'**
+  String get journalCatMoment;
+
+  /// No description provided for @journalCatPromise.
+  ///
+  /// In en, this message translates to:
+  /// **'promise'**
+  String get journalCatPromise;
+
+  /// No description provided for @journalFeelingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Feeling (optional)'**
+  String get journalFeelingLabel;
+
+  /// No description provided for @journalFeelingPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'warm, wistful, proud…'**
+  String get journalFeelingPlaceholder;
+
+  /// No description provided for @journalMemoryPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'One memory in their words — \"I left my keys on the hall table.\"'**
+  String get journalMemoryPlaceholder;
+
+  /// No description provided for @journalOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get journalOpen;
+
+  /// No description provided for @recapWhereWeAre.
+  ///
+  /// In en, this message translates to:
+  /// **'Where we are'**
+  String get recapWhereWeAre;
+
+  /// No description provided for @recapJournalOffWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal is off: long-term memory and this recap are paused, so the character only remembers what still fits in the context window.'**
+  String get recapJournalOffWeb;
+
+  /// No description provided for @recapJournalOffDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal is off: long-term memory and this recap are paused, so the character only remembers what still fits in the context window. Turn it back on to resume the diary of what happened and how it felt.'**
+  String get recapJournalOffDesktop;
+
+  /// No description provided for @recapJournalOffMemoryWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal off: long-term memory AND the \"Where we are\" recap are paused — the character only remembers what still fits in the context window.'**
+  String get recapJournalOffMemoryWeb;
+
+  /// No description provided for @recapTurningOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning the Journal off also stops long-term memory AND this \"Where we are\" recap — the character only remembers what still fits in the context window.'**
+  String get recapTurningOff;
+
+  /// No description provided for @recapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get recapDone;
+
+  /// No description provided for @recapGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating…'**
+  String get recapGenerating;
+
+  /// No description provided for @recapNoRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'No recap yet. It will generate after enough messages...'**
+  String get recapNoRecap;
+
+  /// No description provided for @recapPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'The character\'s recap of where things stand…'**
+  String get recapPlaceholder;
+
+  /// No description provided for @recapDoubleClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Double-click to edit'**
+  String get recapDoubleClick;
+
+  /// No description provided for @recapPauseUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause journal updates'**
+  String get recapPauseUpdates;
+
+  /// No description provided for @recapUpdateEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Update every'**
+  String get recapUpdateEvery;
+
+  /// No description provided for @recapRegen.
+  ///
+  /// In en, this message translates to:
+  /// **'Regen'**
+  String get recapRegen;
+
+  /// No description provided for @recapReviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Review updates first'**
+  String get recapReviewFirst;
+
+  /// No description provided for @recapReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed journal changes wait below for your approval instead of saving automatically.'**
+  String get recapReviewNote;
+
+  /// No description provided for @recapMafiaImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Mafia game nights'**
+  String get recapMafiaImport;
+
+  /// No description provided for @recapMafiaNoteWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant LLMerta Mafia nights into The Journal when you open a matching chat; the character brings up the night on their next reply.'**
+  String get recapMafiaNoteWeb;
+
+  /// No description provided for @recapMafiaNoteDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'When you open a chat, plant diary cards from finished LLMerta games (matching persona + character) and have the character bring up the night on their next reply.'**
+  String get recapMafiaNoteDesktop;
+
+  /// No description provided for @recapLlmNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your active LLM — consumes tokens on paid APIs.'**
+  String get recapLlmNote;
+
+  /// No description provided for @promiseBadgeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'⏳ Open'**
+  String get promiseBadgeOpen;
+
+  /// No description provided for @promiseBadgeKept.
+  ///
+  /// In en, this message translates to:
+  /// **'✅ Kept'**
+  String get promiseBadgeKept;
+
+  /// No description provided for @promiseBadgeBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'💔 Broken'**
+  String get promiseBadgeBroken;
+
+  /// No description provided for @promiseYourWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Your word'**
+  String get promiseYourWord;
+
+  /// No description provided for @promiseOwnerWord.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner}\'s word'**
+  String promiseOwnerWord(Object owner);
+
+  /// No description provided for @promiseOwnerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Their'**
+  String get promiseOwnerFallback;
+
+  /// No description provided for @promiseEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No promises yet. When someone gives their word in this chat, it lands here — and you can mark it kept or broken yourself if the app misses the moment.'**
+  String get promiseEmpty;
+
+  /// No description provided for @promiseMarkKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark kept'**
+  String get promiseMarkKept;
+
+  /// No description provided for @promiseMarkBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark broken'**
+  String get promiseMarkBroken;
+
+  /// No description provided for @belongingsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No belongings notes yet. When {name} set something down, hand it over, or change outfits, a short placement memory lands here — so \"where are my keys?\" has an answer without scrolling the whole diary.'**
+  String belongingsEmpty(Object name);
+
+  /// No description provided for @belongingsOwnerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'they'**
+  String get belongingsOwnerFallback;
+
+  /// No description provided for @growthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth 🌱'**
+  String get growthSummary;
+
+  /// No description provided for @growthDotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth · {name}'**
+  String growthDotName(Object name);
+
+  /// No description provided for @growthSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth settings'**
+  String get growthSettings;
+
+  /// No description provided for @growthCharacterGrowth.
+  ///
+  /// In en, this message translates to:
+  /// **'Character growth'**
+  String get growthCharacterGrowth;
+
+  /// No description provided for @growthRingsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters grow small, evidence-backed \"rings\" as you chat — the original card is always preserved.'**
+  String get growthRingsNote;
+
+  /// No description provided for @growthCheckForEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for growth every'**
+  String get growthCheckForEvery;
+
+  /// No description provided for @growthCheckEveryMsgs.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every (msgs)'**
+  String get growthCheckEveryMsgs;
+
+  /// No description provided for @growthReviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Review growth before it applies'**
+  String get growthReviewFirst;
+
+  /// No description provided for @journalReviewFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Review journal before it applies'**
+  String get journalReviewFirst;
+
+  /// No description provided for @growthOffDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Off (default): characters grow on their own. On: proposed rings wait for your approval.'**
+  String get growthOffDefault;
+
+  /// No description provided for @growthCheckNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Check now'**
+  String get growthCheckNow;
+
+  /// No description provided for @checkingEllipsis.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get checkingEllipsis;
+
+  /// No description provided for @growthPlantRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant a ring'**
+  String get growthPlantRing;
+
+  /// No description provided for @growthPlantRingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Plant a ring for {name}'**
+  String growthPlantRingFor(Object name);
+
+  /// No description provided for @growthSeedFromCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed from card'**
+  String get growthSeedFromCard;
+
+  /// No description provided for @growthResetConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset {name}\'s growth?'**
+  String growthResetConfirm(Object name);
+
+  /// No description provided for @growthResetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every ring in this chat is removed — including past growth and the pre-rings archive. The original character card is untouched. This cannot be undone.'**
+  String get growthResetBody;
+
+  /// No description provided for @growthLegacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth recorded under the old system still applies — it converts to rings at the next check.'**
+  String get growthLegacyNote;
+
+  /// No description provided for @growthHasntGrown.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} hasn\'t grown yet — rings appear as the story changes them.'**
+  String growthHasntGrown(Object name);
+
+  /// No description provided for @growthGrownBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has grown — {count} proposal(s) waiting. Tap to review.'**
+  String growthGrownBanner(Object count, Object name);
+
+  /// No description provided for @growthPastToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Past growth ({count})'**
+  String growthPastToggle(Object count);
+
+  /// No description provided for @growthTierEstablished.
+  ///
+  /// In en, this message translates to:
+  /// **'Established'**
+  String get growthTierEstablished;
+
+  /// No description provided for @growthTierDeveloping.
+  ///
+  /// In en, this message translates to:
+  /// **'Developing'**
+  String get growthTierDeveloping;
+
+  /// No description provided for @growthTierEmerging.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerging'**
+  String get growthTierEmerging;
+
+  /// No description provided for @growthCatTrait.
+  ///
+  /// In en, this message translates to:
+  /// **'trait'**
+  String get growthCatTrait;
+
+  /// No description provided for @growthCatStance.
+  ///
+  /// In en, this message translates to:
+  /// **'stance'**
+  String get growthCatStance;
+
+  /// No description provided for @growthCatHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'habit'**
+  String get growthCatHabit;
+
+  /// No description provided for @growthCatSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'skill'**
+  String get growthCatSkill;
+
+  /// No description provided for @growthCatScar.
+  ///
+  /// In en, this message translates to:
+  /// **'scar'**
+  String get growthCatScar;
+
+  /// No description provided for @growthCatBogey.
+  ///
+  /// In en, this message translates to:
+  /// **'bogey'**
+  String get growthCatBogey;
+
+  /// No description provided for @growthPreRingsChip.
+  ///
+  /// In en, this message translates to:
+  /// **'pre-rings archive'**
+  String get growthPreRingsChip;
+
+  /// No description provided for @growthPreRingsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'PRE-RINGS ARCHIVE'**
+  String get growthPreRingsHeader;
+
+  /// No description provided for @growthRingActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Ring actions'**
+  String get growthRingActions;
+
+  /// No description provided for @growthEditWording.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit wording'**
+  String get growthEditWording;
+
+  /// No description provided for @growthRetireToPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Retire to past'**
+  String get growthRetireToPast;
+
+  /// No description provided for @growthBringBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back'**
+  String get growthBringBack;
+
+  /// No description provided for @growthDeleteForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete forever'**
+  String get growthDeleteForever;
+
+  /// No description provided for @growthUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get growthUndo;
+
+  /// No description provided for @growthUndoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last change'**
+  String get growthUndoTooltip;
+
+  /// No description provided for @growthUndoConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo the last change?'**
+  String get growthUndoConfirmTitle;
+
+  /// No description provided for @growthUndoConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This reverts \"{content}\" to the value it had before the last growth change. There is no redo.'**
+  String growthUndoConfirmBody(Object content);
+
+  /// No description provided for @growthKeepIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get growthKeepIt;
+
+  /// No description provided for @growthPinNeverFades.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin (never fades)'**
+  String get growthPinNeverFades;
+
+  /// No description provided for @growthPinNeverFadesAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin (never fades on its own)'**
+  String get growthPinNeverFadesAlone;
+
+  /// No description provided for @growthUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get growthUnpin;
+
+  /// No description provided for @growthPinnedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned — never fades'**
+  String get growthPinnedTooltip;
+
+  /// No description provided for @growthDeleteConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this ring forever?'**
+  String get growthDeleteConfirmTitle;
+
+  /// No description provided for @growthCannotUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone.'**
+  String get growthCannotUndone;
+
+  /// No description provided for @growthSeenAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'{old} — seen again'**
+  String growthSeenAgain(Object old);
+
+  /// No description provided for @growthMetaKit.
+  ///
+  /// In en, this message translates to:
+  /// **'kit'**
+  String get growthMetaKit;
+
+  /// No description provided for @growthMetaCooldown.
+  ///
+  /// In en, this message translates to:
+  /// **'cooldown {count}'**
+  String growthMetaCooldown(Object count);
+
+  /// No description provided for @growthEditorPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'One sentence of change — \"Has started guarding {user}\'s sleep.\"'**
+  String growthEditorPlaceholder(Object user);
+
+  /// No description provided for @growthEditRing.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit ring'**
+  String get growthEditRing;
+
+  /// No description provided for @growthReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'🌱 Growth to review'**
+  String get growthReviewTitle;
+
+  /// No description provided for @journalReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'📖 Journal to review'**
+  String get journalReviewTitle;
+
+  /// No description provided for @reviewNothingWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waiting — it was settled elsewhere.'**
+  String get reviewNothingWaiting;
+
+  /// No description provided for @reviewUncheckHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncheck anything that doesn\'t ring true, then apply.'**
+  String get reviewUncheckHint;
+
+  /// No description provided for @growthOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner}\'s growth'**
+  String growthOwnerLabel(Object owner);
+
+  /// No description provided for @journalOwnerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{owner}\'s journal'**
+  String journalOwnerLabel(Object owner);
+
+  /// No description provided for @reviewActionNewRing.
+  ///
+  /// In en, this message translates to:
+  /// **'New ring'**
+  String get reviewActionNewRing;
+
+  /// No description provided for @reviewActionStronger.
+  ///
+  /// In en, this message translates to:
+  /// **'Stronger'**
+  String get reviewActionStronger;
+
+  /// No description provided for @reviewActionReworded.
+  ///
+  /// In en, this message translates to:
+  /// **'Reworded'**
+  String get reviewActionReworded;
+
+  /// No description provided for @reviewActionOutgrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgrown'**
+  String get reviewActionOutgrown;
+
+  /// No description provided for @reviewActionNewMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'New memory'**
+  String get reviewActionNewMemory;
+
+  /// No description provided for @reviewActionRetire.
+  ///
+  /// In en, this message translates to:
+  /// **'Retire'**
+  String get reviewActionRetire;
+
+  /// No description provided for @reviewActionPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get reviewActionPin;
+
+  /// No description provided for @reviewActionRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'Recap'**
+  String get reviewActionRecap;
+
+  /// No description provided for @reviewDiscardAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard all'**
+  String get reviewDiscardAll;
+
+  /// No description provided for @reviewApplying.
+  ///
+  /// In en, this message translates to:
+  /// **'Applying…'**
+  String get reviewApplying;
+
+  /// No description provided for @reviewApplySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply selected'**
+  String get reviewApplySelected;
+
+  /// No description provided for @reviewLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load review'**
+  String get reviewLoadFailed;
+
+  /// No description provided for @reviewApplyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to apply'**
+  String get reviewApplyFailed;
+
+  /// No description provided for @growthKitBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Kit from the cards'**
+  String get growthKitBannerTitle;
+
+  /// No description provided for @kitOfferDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'The character cards carry a Boons & Bogies kit for {who} ({count} {count, plural, one {entry} other {entries}}). Seed it into this chat?'**
+  String kitOfferDesktop(num count, Object who);
+
+  /// No description provided for @kitOfferWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'the character cards carry a Boons & Bogies kit for {who} ({count} {count, plural, one {entry} other {entries}}). Seed it into this chat?'**
+  String kitOfferWeb(num count, Object who);
+
+  /// No description provided for @kitNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get kitNotNow;
+
+  /// No description provided for @kitSeedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Seed kit'**
+  String get kitSeedButton;
+
+  /// No description provided for @directorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Director'**
+  String get directorTitle;
+
+  /// No description provided for @stepOutOfChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Step out to direct'**
+  String get stepOutOfChat;
+
+  /// No description provided for @directorOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Step out of the story to direct it behind the scenes'**
+  String get directorOffTooltip;
+
+  /// No description provided for @directorOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'You are directing — step back in to chat'**
+  String get directorOnTooltip;
+
+  /// No description provided for @directorGroupOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Step out to direct; the scene still belongs to all members'**
+  String get directorGroupOffTooltip;
+
+  /// No description provided for @directorGroupOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'You are directing; step back in to chat'**
+  String get directorGroupOnTooltip;
+
+  /// No description provided for @directorGuestOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not directing'**
+  String get directorGuestOff;
+
+  /// No description provided for @directorGuestOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are directing'**
+  String get directorGuestOn;
+
+  /// No description provided for @directorStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re directing — the scene is being controlled behind the scenes. Step back in when you want to take part.'**
+  String get directorStatus;
+
+  /// No description provided for @directorStatusGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re directing — the scene is being controlled behind the scenes. Step back in when you want to take part. The scene still belongs to all members; this is just a directing seat.'**
+  String get directorStatusGroup;
+
+  /// No description provided for @directorMode.
+  ///
+  /// In en, this message translates to:
+  /// **'🎭 directing'**
+  String get directorMode;
+
+  /// No description provided for @directorStepBackIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Step back in'**
+  String get directorStepBackIn;
+
+  /// No description provided for @directorYouAreHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get directorYouAreHere;
+
+  /// No description provided for @directorStepBackInTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here. Step back in to join the conversation.'**
+  String get directorStepBackInTooltip;
+
+  /// No description provided for @directorOutSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'OUT — directing'**
+  String get directorOutSeat;
+
+  /// No description provided for @directorInSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'IN — you are here'**
+  String get directorInSeat;
+
+  /// No description provided for @directorCast.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast'**
+  String get directorCast;
+
+  /// No description provided for @directorCastMember.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String directorCastMember(Object name);
+
+  /// No description provided for @directorCastMemberGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {role}'**
+  String directorCastMemberGroup(Object name, Object role);
+
+  /// No description provided for @directorCastEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cast yet — every member is directing.'**
+  String get directorCastEmpty;
+
+  /// No description provided for @directorCastEmptyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No cast — everyone is directing.'**
+  String get directorCastEmptyGroup;
+
+  /// No description provided for @directorCastAddMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a member'**
+  String get directorCastAddMember;
+
+  /// No description provided for @directorCastEditMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get directorCastEditMember;
+
+  /// No description provided for @directorCastRemoveMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get directorCastRemoveMember;
+
+  /// No description provided for @directorCastNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'unnamed'**
+  String get directorCastNoName;
+
+  /// No description provided for @directorCastRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'role'**
+  String get directorCastRoleLabel;
+
+  /// No description provided for @directorCastAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get directorCastAdd;
+
+  /// No description provided for @directorCastRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get directorCastRemove;
+
+  /// No description provided for @directorCastEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get directorCastEdit;
+
+  /// No description provided for @directorCastNoRole.
+  ///
+  /// In en, this message translates to:
+  /// **'(no role)'**
+  String get directorCastNoRole;
+
+  /// No description provided for @directorCastRoleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this character is, e.g. \"the shopkeeper\"'**
+  String get directorCastRoleHint;
+
+  /// No description provided for @directorCastPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. the shopkeeper'**
+  String get directorCastPlaceholder;
+
+  /// No description provided for @directorCastMemberAria.
+  ///
+  /// In en, this message translates to:
+  /// **'directing as {name}'**
+  String directorCastMemberAria(Object name);
+
+  /// No description provided for @directorCastYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get directorCastYou;
+
+  /// No description provided for @directorCastPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'pinned'**
+  String get directorCastPinned;
+
+  /// No description provided for @directorCastNextPillIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'⏭ Next'**
+  String get directorCastNextPillIcon;
+
+  /// No description provided for @directorCastQueuedPillIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ NEXT'**
+  String get directorCastQueuedPillIcon;
+
+  /// No description provided for @directorCastAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cast member'**
+  String get directorCastAddTitle;
+
+  /// No description provided for @directorCastEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit cast member'**
+  String get directorCastEditTitle;
+
+  /// No description provided for @directorCastRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from cast?'**
+  String get directorCastRemoveTitle;
+
+  /// No description provided for @directorCastRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the cast? Their lines and beats stay in the story.'**
+  String directorCastRemoveConfirm(Object name);
+
+  /// No description provided for @directorCastNextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get directorCastNextTitle;
+
+  /// No description provided for @directorCastNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get directorCastNext;
+
+  /// No description provided for @directorCastNextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What this character should do next.'**
+  String get directorCastNextHint;
+
+  /// No description provided for @directorCastBeatsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {beat} other {beats}}'**
+  String directorCastBeatsCount(num count);
+
+  /// No description provided for @directorCastQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get directorCastQueue;
+
+  /// No description provided for @directorCastEditBeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit beat'**
+  String get directorCastEditBeat;
+
+  /// No description provided for @directorCastRemoveBeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove beat'**
+  String get directorCastRemoveBeat;
+
+  /// No description provided for @directorCastBeatPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'A beat for this character…'**
+  String get directorCastBeatPlaceholder;
+
+  /// No description provided for @directorCastPinnedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned — stays until you unpin it'**
+  String get directorCastPinnedTooltip;
+
+  /// No description provided for @directorCastPinnedAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get directorCastPinnedAction;
+
+  /// No description provided for @directorCastPinnedAria.
+  ///
+  /// In en, this message translates to:
+  /// **'pinned'**
+  String get directorCastPinnedAria;
+
+  /// No description provided for @directorCastNextHintAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Next beat: {beat}'**
+  String directorCastNextHintAria(Object beat);
+
+  /// No description provided for @chaosModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos mode'**
+  String get chaosModeLabel;
+
+  /// No description provided for @chaosOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos off — this chat stays predictable'**
+  String get chaosOffTooltip;
+
+  /// No description provided for @chaosOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos on — reality keeps surprising you'**
+  String get chaosOnTooltip;
+
+  /// No description provided for @chaosGroupOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos off for this chat; the group stays predictable'**
+  String get chaosGroupOffTooltip;
+
+  /// No description provided for @chaosGroupOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos on for this chat; reality keeps surprising you'**
+  String get chaosGroupOnTooltip;
+
+  /// No description provided for @chaosBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos'**
+  String get chaosBadge;
+
+  /// No description provided for @chaosBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos mode — reality may surprise you'**
+  String get chaosBadgeTooltip;
+
+  /// No description provided for @afkBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK'**
+  String get afkBadge;
+
+  /// No description provided for @afkBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Away from keyboard'**
+  String get afkBadgeTooltip;
+
+  /// No description provided for @afkOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK off — they reply immediately'**
+  String get afkOffTooltip;
+
+  /// No description provided for @afkOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK on — they reply slowly and distracted'**
+  String get afkOnTooltip;
+
+  /// No description provided for @afkGroupOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK off for this chat; they reply immediately'**
+  String get afkGroupOffTooltip;
+
+  /// No description provided for @afkGroupOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK on for this chat; they reply slowly and distracted'**
+  String get afkGroupOnTooltip;
+
+  /// No description provided for @afkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'AFK — away'**
+  String get afkMode;
+
+  /// No description provided for @afkStepBackInTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back from AFK'**
+  String get afkStepBackInTooltip;
+
+  /// No description provided for @objectivesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Objectives'**
+  String get objectivesLabel;
+
+  /// No description provided for @objectivesGuestOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You are directing — no quests run for you. Step back in to take quests.'**
+  String get objectivesGuestOn;
+
+  /// No description provided for @objectivesGuestOff.
+  ///
+  /// In en, this message translates to:
+  /// **'On. Quests are active — you may complete any in your next reply.'**
+  String get objectivesGuestOff;
+
+  /// No description provided for @objectivesActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'⚔️ Quests'**
+  String get objectivesActiveBadge;
+
+  /// No description provided for @objectivesOnBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests on — you may complete any in your next reply'**
+  String get objectivesOnBadgeTooltip;
+
+  /// No description provided for @objectivesOffBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests off — nothing forces you toward any'**
+  String get objectivesOffBadgeTooltip;
+
+  /// No description provided for @questMainBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'🎯 MAIN QUEST'**
+  String get questMainBadge;
+
+  /// No description provided for @questMainTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Main quest — your next reply may complete it'**
+  String get questMainTooltip;
+
+  /// No description provided for @questSubBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'📋 SIDE QUESTS'**
+  String get questSubBadge;
+
+  /// No description provided for @questSubTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Side quests — your next reply may complete any'**
+  String get questSubTooltip;
+
+  /// No description provided for @questStartBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'🚀 STARTING QUEST'**
+  String get questStartBadge;
+
+  /// No description provided for @questStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting quest — the first one is about to fire'**
+  String get questStartTooltip;
+
+  /// No description provided for @questMainLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Main quest'**
+  String get questMainLabel;
+
+  /// No description provided for @questSubLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Side quests'**
+  String get questSubLabel;
+
+  /// No description provided for @questStartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting quest'**
+  String get questStartLabel;
+
+  /// No description provided for @questStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'📋 Quests'**
+  String get questStatus;
+
+  /// No description provided for @questStatusTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests are active for this chat'**
+  String get questStatusTooltip;
+
+  /// No description provided for @questsOnBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests on'**
+  String get questsOnBadge;
+
+  /// No description provided for @questsOffBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests off'**
+  String get questsOffBadge;
+
+  /// No description provided for @questsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests'**
+  String get questsBadge;
+
+  /// No description provided for @questsOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests on — you may complete any in your next reply'**
+  String get questsOnTooltip;
+
+  /// No description provided for @questsOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Quests off — nothing forces you toward any'**
+  String get questsOffTooltip;
+
+  /// No description provided for @goalDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe a quest: \"find the lost heirloom, return to town\"'**
+  String get goalDescription;
+
+  /// No description provided for @setAsideBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside'**
+  String get setAsideBadge;
+
+  /// No description provided for @oneShotLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval'**
+  String get oneShotLabel;
+
+  /// No description provided for @oneShotOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval off — this chat keeps evaluating every turn'**
+  String get oneShotOffTooltip;
+
+  /// No description provided for @oneShotOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval on — this chat evaluates less often'**
+  String get oneShotOnTooltip;
+
+  /// No description provided for @oneShotGroupOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval off for this chat; every turn is evaluated'**
+  String get oneShotGroupOffTooltip;
+
+  /// No description provided for @oneShotGroupOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval on for this chat; fewer evaluations'**
+  String get oneShotGroupOnTooltip;
+
+  /// No description provided for @oneShotBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot'**
+  String get oneShotBadge;
+
+  /// No description provided for @oneShotBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval — this chat evaluates less often'**
+  String get oneShotBadgeTooltip;
+
+  /// No description provided for @oneShotOffEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval is off for every chat. Turn it on in a one-on-one chat\'s sidebar. This group\'s choice is kept.'**
+  String get oneShotOffEverywhere;
+
+  /// No description provided for @oneShotAutoTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto — local models run one-shot when your backend supports it; hosted APIs stay multi-call (one eval per turn).'**
+  String get oneShotAutoTooltip;
+
+  /// No description provided for @toolPillGroupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get toolPillGroupTitle;
+
+  /// No description provided for @autoExpandToSteer.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-expand to steer'**
+  String get autoExpandToSteer;
+
+  /// No description provided for @toolPillDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get toolPillDetails;
+
+  /// No description provided for @toolCallingEnabledAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling is on'**
+  String get toolCallingEnabledAria;
+
+  /// No description provided for @toolCallingDisabledAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling is off'**
+  String get toolCallingDisabledAria;
+
+  /// No description provided for @toolCallingOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools are on: the model can call tools it knows.'**
+  String get toolCallingOnTooltip;
+
+  /// No description provided for @toolCallingOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools are off: no tool calls will run this chat.'**
+  String get toolCallingOffTooltip;
+
+  /// No description provided for @toolCallingGroupOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools are off for this chat; no tool calls will run.'**
+  String get toolCallingGroupOffTooltip;
+
+  /// No description provided for @toolCallingGroupOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools are on for this chat; the model can call tools it knows.'**
+  String get toolCallingGroupOnTooltip;
+
+  /// No description provided for @toolCallingOffBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'🛠️ Tools are off'**
+  String get toolCallingOffBadgeTooltip;
+
+  /// No description provided for @toolCallingOnBadgeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'🛠️ Tools are on'**
+  String get toolCallingOnBadgeTooltip;
+
+  /// No description provided for @toolCallingBadgeAria.
+  ///
+  /// In en, this message translates to:
+  /// **'🛠️ tool calling'**
+  String get toolCallingBadgeAria;
+
+  /// No description provided for @autoExpandOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'🛠️ Auto-steer is on: new tools surface automatically.'**
+  String get autoExpandOnTooltip;
+
+  /// No description provided for @autoExpandOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'🛠️ Auto-steer is off: new tools stay collapsed.'**
+  String get autoExpandOffTooltip;
+
+  /// No description provided for @toolPillTesting.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: testing…'**
+  String get toolPillTesting;
+
+  /// No description provided for @toolPillPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: paused this run'**
+  String get toolPillPaused;
+
+  /// No description provided for @toolPillSupportedJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: supported — using JSON'**
+  String get toolPillSupportedJson;
+
+  /// No description provided for @toolPillSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: supported'**
+  String get toolPillSupported;
+
+  /// No description provided for @toolPillUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: not supported'**
+  String get toolPillUnsupported;
+
+  /// No description provided for @toolPillNotTested.
+  ///
+  /// In en, this message translates to:
+  /// **'Tool calling: not tested'**
+  String get toolPillNotTested;
+
+  /// No description provided for @toolPillDetailAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking the model for a tool call'**
+  String get toolPillDetailAsking;
+
+  /// No description provided for @toolPillDetailEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty answers this session — click to retry'**
+  String get toolPillDetailEmpty;
+
+  /// No description provided for @toolPillDetailOff.
+  ///
+  /// In en, this message translates to:
+  /// **'You turned native tool calls off in Generation settings'**
+  String get toolPillDetailOff;
+
+  /// No description provided for @toolPillDetailNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Realism, Journal & Growth use native tool calls'**
+  String get toolPillDetailNative;
+
+  /// No description provided for @toolPillDetailFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Using the text fallback — still works'**
+  String get toolPillDetailFallback;
+
+  /// No description provided for @toolPillDetailClick.
+  ///
+  /// In en, this message translates to:
+  /// **'Click to test the current model'**
+  String get toolPillDetailClick;
+
+  /// No description provided for @toolPillDetailSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from an earlier test. Click to ask again.'**
+  String get toolPillDetailSaved;
+
+  /// No description provided for @toolPillTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the current model can answer engine evaluations (Realism, Journal, Growth Rings) with native tool calls. Without it a text fallback is used — chats still work. Click to retest; retests also run when you switch models.'**
+  String get toolPillTitle;
+
+  /// No description provided for @workingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on it now: {step}'**
+  String workingNow(Object step);
+
+  /// No description provided for @ambitionsProgressNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress moves when quests that serve it complete.'**
+  String get ambitionsProgressNote;
+
+  /// No description provided for @realismOffNoteTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Realism off · {time}'**
+  String realismOffNoteTime(Object time);
+
+  /// No description provided for @realismOffMemberFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'this character'**
+  String get realismOffMemberFallback;
+
+  /// No description provided for @pocketsGateTitleNoName.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Pockets & Wardrobe?'**
+  String get pocketsGateTitleNoName;
+
+  /// No description provided for @weatherTooltipMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Now ({segment}): {chip}\nToday: {today} · {season}\nTomorrow: {tomorrowEmoji} {tomorrowCondition}'**
+  String weatherTooltipMain(
+    Object chip,
+    Object season,
+    Object segment,
+    Object today,
+    Object tomorrowCondition,
+    Object tomorrowEmoji,
+  );
+
+  /// No description provided for @weatherClimateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate: {climate}'**
+  String weatherClimateLabel(Object climate);
+
+  /// No description provided for @weatherStoryNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Story weather — deterministic for this chat, day, and hour.'**
+  String get weatherStoryNote;
+
+  /// No description provided for @recapPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get recapPaused;
+
+  /// No description provided for @recapAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get recapAuto;
+
+  /// No description provided for @memoryRagOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrieve relevant past messages that have fallen out of context, including from other characters\' conversations.'**
+  String get memoryRagOffNote;
+
+  /// No description provided for @growthCatArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'archive'**
+  String get growthCatArchive;
+
+  /// No description provided for @receiptCountsWrap.
+  ///
+  /// In en, this message translates to:
+  /// **' ({parts})'**
+  String receiptCountsWrap(Object parts);
+
+  /// No description provided for @bogeyPickerOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{content} ({tier})'**
+  String bogeyPickerOption(Object content, Object tier);
+
+  /// No description provided for @oneShotAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get oneShotAuto;
+
+  /// No description provided for @oneShotOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get oneShotOn;
+
+  /// No description provided for @oneShotOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get oneShotOff;
+
+  /// No description provided for @oneShotModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval {name}'**
+  String oneShotModeLabel(Object name);
+
+  /// No description provided for @oneShotDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuses the realism evals into a single LLM call for roughly double the processing speed. Auto uses it on remote AI services that support tool calls, and keeps the safer multi-call path on local models, where small models can struggle with the combined prompt.'**
+  String get oneShotDescription;
+
+  /// No description provided for @toolPillEmptyRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty answers this session — tap to retry'**
+  String get toolPillEmptyRetry;
+
+  /// No description provided for @toolPillFallbackWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'This model uses the text fallback — still works'**
+  String get toolPillFallbackWorks;
+
+  /// No description provided for @toolPillUntestedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to test the current model'**
+  String get toolPillUntestedHint;
+
+  /// No description provided for @toolPillSavedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved from an earlier test. Tap to ask again.'**
+  String get toolPillSavedHint;
+
+  /// No description provided for @toolPillTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Whether the current model can answer engine evaluations (Realism, Journal, Growth Rings) with native tool calls. Models without tool calling automatically use a text fallback — chats still work, structured results are just a bit less reliable. Turn Native tool calling off under Generation settings to prefer JSON even when tools work. Tap to retest; retests also run automatically when you switch models or backends.'**
+  String get toolPillTooltip;
+
+  /// No description provided for @objectivesSubAutoSteer.
+  ///
+  /// In en, this message translates to:
+  /// **'auto · expand to steer'**
+  String get objectivesSubAutoSteer;
+
+  /// No description provided for @afkPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic Responses (AFK)'**
+  String get afkPanelTitle;
+
+  /// No description provided for @afkReplyEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply every'**
+  String get afkReplyEvery;
+
+  /// No description provided for @afkMessagesBeforeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages before stopping'**
+  String get afkMessagesBeforeStop;
+
+  /// No description provided for @afkStoryTimePerScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Story time per scene'**
+  String get afkStoryTimePerScene;
+
+  /// No description provided for @afkPaceFewHours.
+  ///
+  /// In en, this message translates to:
+  /// **'a few hours'**
+  String get afkPaceFewHours;
+
+  /// No description provided for @afkPaceHalfDay.
+  ///
+  /// In en, this message translates to:
+  /// **'half the day'**
+  String get afkPaceHalfDay;
+
+  /// No description provided for @afkPaceFullDay.
+  ///
+  /// In en, this message translates to:
+  /// **'a full day'**
+  String get afkPaceFullDay;
+
+  /// No description provided for @afkStepAwayDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'While you step away, the character keeps living their day — a few short solitary scenes so the world feels alive. Type anything to stop. Also available as /afk.'**
+  String get afkStepAwayDescription;
+
+  /// No description provided for @afkSidebarSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {maxMessages} {maxMessages, plural, one {scene} other {scenes}} · one every {interval}'**
+  String afkSidebarSubtitle(Object interval, num maxMessages);
+
+  /// No description provided for @afkUnitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'min'**
+  String get afkUnitMinutes;
+
+  /// No description provided for @afkUnitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'s'**
+  String get afkUnitSeconds;
+
+  /// No description provided for @noteGroupTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Author\'s Note — injected for every character in the group.\nFor per-character author\'s notes, go to Edit group → Advanced Prompts.'**
+  String get noteGroupTooltip;
+
+  /// No description provided for @noteCharacterTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Author\'s Note — injected into the character\'s context.'**
+  String get noteCharacterTooltip;
+
+  /// No description provided for @noteSwitchOffTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the note off without losing what you wrote.'**
+  String get noteSwitchOffTooltip;
+
+  /// No description provided for @noteSwitchOnTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'The note is kept but not sent. Turn it on to send it again.'**
+  String get noteSwitchOnTooltip;
+
+  /// No description provided for @chaosPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos Mode'**
+  String get chaosPanelTitle;
+
+  /// No description provided for @chaosPanelTitleMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Chaos Mode · {name}'**
+  String chaosPanelTitleMember(Object name);
+
+  /// No description provided for @chaosPressureLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure: {pressure}%'**
+  String chaosPressureLabel(Object pressure);
+
+  /// No description provided for @chaosIncludeSpicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Include spicy events'**
+  String get chaosIncludeSpicy;
+
+  /// No description provided for @chaosEventPending.
+  ///
+  /// In en, this message translates to:
+  /// **'EVENT PENDING'**
+  String get chaosEventPending;
+
+  /// No description provided for @chaosSpinNow.
+  ///
+  /// In en, this message translates to:
+  /// **'SPIN NOW'**
+  String get chaosSpinNow;
+
+  /// No description provided for @chaosAutoTriggersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-triggers grow more likely each turn.\nBase: {base}% · +{growth}% per turn · cap: 100%'**
+  String chaosAutoTriggersHint(Object base, Object growth);
+
+  /// No description provided for @placesNoSettingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No setting yet'**
+  String get placesNoSettingYet;
+
+  /// No description provided for @placesPickPlaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a place to own weather, seasons, and the room description for this chat.'**
+  String get placesPickPlaceHint;
+
+  /// No description provided for @placesRoleSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'SETTING'**
+  String get placesRoleSetting;
+
+  /// No description provided for @placesRoleLore.
+  ///
+  /// In en, this message translates to:
+  /// **'LORE'**
+  String get placesRoleLore;
+
+  /// No description provided for @placesMoveToLoreTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to lore'**
+  String get placesMoveToLoreTooltip;
+
+  /// No description provided for @placesMoveToLoreConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to lore?'**
+  String get placesMoveToLoreConfirmTitle;
+
+  /// No description provided for @placesMoveToLoreConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to lore? Weather will turn off for this chat.'**
+  String get placesMoveToLoreConfirmBody;
+
+  /// No description provided for @placesRemoveSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove setting'**
+  String get placesRemoveSetting;
+
+  /// No description provided for @placesInsideName.
+  ///
+  /// In en, this message translates to:
+  /// **'inside {name}'**
+  String placesInsideName(Object name);
+
+  /// No description provided for @placesMoveSceneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the scene'**
+  String get placesMoveSceneLabel;
+
+  /// No description provided for @placesHereSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (here)'**
+  String placesHereSuffix(Object name);
+
+  /// No description provided for @placesOldPlaceStays.
+  ///
+  /// In en, this message translates to:
+  /// **'The old place stays as a lore place for the rest of the scene.'**
+  String get placesOldPlaceStays;
+
+  /// No description provided for @placesUseAsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Use as setting'**
+  String get placesUseAsSetting;
+
+  /// No description provided for @placesReplaceSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace setting?'**
+  String get placesReplaceSettingTitle;
+
+  /// No description provided for @placesReplaceSettingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace setting? Weather and room description will switch to {name}.'**
+  String placesReplaceSettingBody(Object name);
+
+  /// No description provided for @placesPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Places'**
+  String get placesPanelTitle;
+
+  /// No description provided for @placesAttachPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach place'**
+  String get placesAttachPlace;
+
+  /// No description provided for @placesOneSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One setting owns the weather and the room. Lore places only add entries.'**
+  String get placesOneSettingHint;
+
+  /// No description provided for @placesSettingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting'**
+  String get placesSettingLabel;
+
+  /// No description provided for @placesWeatherOffUntilSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather stays off until you choose a setting.'**
+  String get placesWeatherOffUntilSetting;
+
+  /// No description provided for @placesLoreOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting is lore-only — no weather.'**
+  String get placesLoreOnlyNote;
+
+  /// No description provided for @placesWeatherOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather is off for {name}, so this place has none.'**
+  String placesWeatherOffNote(Object name);
+
+  /// No description provided for @placesClimateForChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate for this chat'**
+  String get placesClimateForChat;
+
+  /// No description provided for @placesWeatherFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather from {name}'**
+  String placesWeatherFrom(Object name);
+
+  /// No description provided for @placesCustomName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (custom)'**
+  String placesCustomName(Object name);
+
+  /// No description provided for @placesCustomActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom: {name}'**
+  String placesCustomActive(Object name);
+
+  /// No description provided for @placesClimateChangedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Climate is {climate} from day {day} on. Earlier story days keep the old weather.'**
+  String placesClimateChangedSnack(Object climate, Object day);
+
+  /// No description provided for @placesLorePlacesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore places'**
+  String get placesLorePlacesLabel;
+
+  /// No description provided for @placesExtraBooksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra books for the chat. No weather.'**
+  String get placesExtraBooksHint;
+
+  /// No description provided for @placesNoPlacesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No places yet — open Worlds to create one.'**
+  String get placesNoPlacesYet;
+
+  /// No description provided for @placesNoneYetLore.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet. Tap + to add a lore place.'**
+  String get placesNoneYetLore;
+
+  /// No description provided for @placesAllAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'All places are already attached.'**
+  String get placesAllAttached;
+
+  /// No description provided for @placesWillBeSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be used as setting'**
+  String get placesWillBeSetting;
+
+  /// No description provided for @placesWillBeLore.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be added as lore'**
+  String get placesWillBeLore;
+
+  /// No description provided for @placesAttachName.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach {name}'**
+  String placesAttachName(Object name);
+
+  /// No description provided for @placesAttachChooseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as lore, or replace the current setting?'**
+  String get placesAttachChooseQuestion;
+
+  /// No description provided for @placesAddAsLore.
+  ///
+  /// In en, this message translates to:
+  /// **'Add as lore'**
+  String get placesAddAsLore;
+
+  /// No description provided for @objectivesNewPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'New Primary Objective'**
+  String get objectivesNewPrimary;
+
+  /// No description provided for @objectivesNewSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'New Secondary Objective'**
+  String get objectivesNewSecondary;
+
+  /// No description provided for @objectivesGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal description'**
+  String get objectivesGoalHint;
+
+  /// No description provided for @objectivesMemberPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s primary objective'**
+  String objectivesMemberPrimary(Object name);
+
+  /// No description provided for @objectivesNoPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'No primary objective set.'**
+  String get objectivesNoPrimary;
+
+  /// No description provided for @objectivesSetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set'**
+  String get objectivesSetButton;
+
+  /// No description provided for @objectivesSecondariesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Secondary objectives'**
+  String get objectivesSecondariesLabel;
+
+  /// No description provided for @objectivesNoneSet.
+  ///
+  /// In en, this message translates to:
+  /// **'None set.'**
+  String get objectivesNoneSet;
+
+  /// No description provided for @objectivesStartQuestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTING QUEST'**
+  String get objectivesStartQuestBadge;
+
+  /// No description provided for @objectivesStartQuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give them something to be working on, or leave it — they will propose their own goals as the story moves.'**
+  String get objectivesStartQuestHint;
+
+  /// No description provided for @objectivesSetStartingQuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a starting quest...'**
+  String get objectivesSetStartingQuestHint;
+
+  /// No description provided for @objectivesAddGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new goal...'**
+  String get objectivesAddGoalHint;
+
+  /// No description provided for @objectivesAsPrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'As Primary'**
+  String get objectivesAsPrimary;
+
+  /// No description provided for @objectivesAsSide.
+  ///
+  /// In en, this message translates to:
+  /// **'As Side'**
+  String get objectivesAsSide;
+
+  /// No description provided for @objectivesPrimaryQuestBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'PRIMARY QUEST'**
+  String get objectivesPrimaryQuestBadge;
+
+  /// No description provided for @objectivesNsfwTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'NSFW Tasks'**
+  String get objectivesNsfwTasks;
+
+  /// No description provided for @objectivesGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get objectivesGenerating;
+
+  /// No description provided for @objectivesGenerateTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate Tasks'**
+  String get objectivesGenerateTasks;
+
+  /// No description provided for @objectivesAddTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task manually...'**
+  String get objectivesAddTaskHint;
+
+  /// No description provided for @objectivesCheckEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Check every'**
+  String get objectivesCheckEvery;
+
+  /// No description provided for @objectivesSideQuestsBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'SIDE QUESTS'**
+  String get objectivesSideQuestsBadge;
+
+  /// No description provided for @objectivesSetAsideNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for now'**
+  String get objectivesSetAsideNowLabel;
+
+  /// No description provided for @objectivesSetAsideNowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside for now: the story cannot act on it yet. It comes back when it can.'**
+  String get objectivesSetAsideNowTooltip;
+
+  /// No description provided for @objectivesSetAsideTag.
+  ///
+  /// In en, this message translates to:
+  /// **'set aside'**
+  String get objectivesSetAsideTag;
+
+  /// No description provided for @chatLorebookThisChat.
+  ///
+  /// In en, this message translates to:
+  /// **'This Chat'**
+  String get chatLorebookThisChat;
+
+  /// No description provided for @chatLorebookEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore for this conversation only — nothing here yet.'**
+  String get chatLorebookEmpty;
+
+  /// No description provided for @lorePillSticky.
+  ///
+  /// In en, this message translates to:
+  /// **'sticky {count}'**
+  String lorePillSticky(Object count);
+
+  /// No description provided for @lorebookSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lorebook'**
+  String get lorebookSectionTitle;
+
+  /// No description provided for @lorebookNoEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No lorebook entries.'**
+  String get lorebookNoEntries;
+
+  /// No description provided for @lorebookNoEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'No enabled entries.'**
+  String get lorebookNoEnabled;
+
+  /// No description provided for @lorebookAlwaysActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Always Active'**
+  String get lorebookAlwaysActive;
+
+  /// No description provided for @lorebookNoActiveEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'No active lorebook entries.'**
+  String get lorebookNoActiveEntries;
+
+  /// No description provided for @loreInPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'lore in prompt: {used} / {budget} tokens'**
+  String loreInPrompt(Object budget, Object used);
+
+  /// No description provided for @loreInPromptOverflow.
+  ///
+  /// In en, this message translates to:
+  /// **'lore in prompt: {used} / {budget} tokens — {dropped} dropped'**
+  String loreInPromptOverflow(Object budget, Object dropped, Object used);
+
+  /// No description provided for @wouldTriggerNext.
+  ///
+  /// In en, this message translates to:
+  /// **'WOULD TRIGGER NEXT'**
+  String get wouldTriggerNext;
+
+  /// No description provided for @moreCountBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String moreCountBadge(Object count);
+
+  /// No description provided for @storyToolsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Tools'**
+  String get storyToolsTitle;
+
+  /// No description provided for @directorActiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The cast plays on without you. Type a note to steer the scene. Bond and trust toward you hold still.'**
+  String get directorActiveHint;
+
+  /// No description provided for @directorIdleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step out to watch the cast play the scene and steer it with notes.'**
+  String get directorIdleHint;
+
+  /// No description provided for @directorAutoChatDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-chat delay'**
+  String get directorAutoChatDelay;
+
+  /// No description provided for @directorPillDirecting.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re directing'**
+  String get directorPillDirecting;
+
+  /// No description provided for @directorPillInScene.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in the scene'**
+  String get directorPillInScene;
+
+  /// No description provided for @directorCueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cue who speaks next'**
+  String get directorCueLabel;
+
+  /// No description provided for @directorCueHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Cue who speaks next — {name} is held'**
+  String directorCueHeld(Object name);
+
+  /// No description provided for @directorFacilitatorsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario facilitators take turns in Player mode.'**
+  String get directorFacilitatorsNote;
+
+  /// No description provided for @directorQuickBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick beats'**
+  String get directorQuickBeats;
+
+  /// No description provided for @directorSceneGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene goal'**
+  String get directorSceneGoal;
+
+  /// No description provided for @directorClearGoalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the scene goal'**
+  String get directorClearGoalTooltip;
+
+  /// No description provided for @directorGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where should the scene go?'**
+  String get directorGoalHint;
+
+  /// No description provided for @directorPinGoalTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin the scene goal'**
+  String get directorPinGoalTooltip;
+
+  /// No description provided for @directorWhispers.
+  ///
+  /// In en, this message translates to:
+  /// **'Whispers'**
+  String get directorWhispers;
+
+  /// No description provided for @directorWhisperHint.
+  ///
+  /// In en, this message translates to:
+  /// **'/whisper [name] [direction] tells one character something the others don\'t know.'**
+  String get directorWhisperHint;
+
+  /// No description provided for @directorClearWhisperTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the whisper to {name}'**
+  String directorClearWhisperTooltip(Object name);
+
+  /// No description provided for @directorAutoChatRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-chat run'**
+  String get directorAutoChatRun;
+
+  /// No description provided for @directorNoLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit'**
+  String get directorNoLimit;
+
+  /// No description provided for @taskRowStaleDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'{description}  · stale-skipped'**
+  String taskRowStaleDescription(Object description);
+
+  /// No description provided for @chipChaos.
+  ///
+  /// In en, this message translates to:
+  /// **'chaos'**
+  String get chipChaos;
+
+  /// No description provided for @chipRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'recap'**
+  String get chipRecap;
+
+  /// No description provided for @chipPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'places'**
+  String get chipPlaces;
+
+  /// No description provided for @chipLore.
+  ///
+  /// In en, this message translates to:
+  /// **'lore'**
+  String get chipLore;
+
+  /// No description provided for @promisesPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Promises'**
+  String get promisesPanelTitle;
+
+  /// No description provided for @belongingsPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Belongings'**
+  String get belongingsPanelTitle;
+
+  /// No description provided for @objectivesOpenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} open'**
+  String objectivesOpenCount(Object count);
+
+  /// No description provided for @lorebookHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Lorebook'**
+  String get lorebookHeader;
+
+  /// No description provided for @lorePromptUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'lore in prompt: {tokens} / {budget} tokens'**
+  String lorePromptUsage(Object budget, Object tokens);
+
+  /// No description provided for @loreDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} dropped'**
+  String loreDropped(Object count);
+
+  /// No description provided for @loreAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'always'**
+  String get loreAlways;
+
+  /// No description provided for @loreSticky.
+  ///
+  /// In en, this message translates to:
+  /// **'sticky {count}'**
+  String loreSticky(Object count);
+
+  /// No description provided for @loreWouldTrigger.
+  ///
+  /// In en, this message translates to:
+  /// **'Would trigger next'**
+  String get loreWouldTrigger;
+
+  /// No description provided for @loreMoreChips.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String loreMoreChips(Object count);
+
+  /// No description provided for @loreManageChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage this chat\'s lore…'**
+  String get loreManageChat;
+
+  /// No description provided for @loreImportBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a lorebook…'**
+  String get loreImportBook;
+
+  /// No description provided for @weatherTodayPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Today:'**
+  String get weatherTodayPrefix;
+
+  /// No description provided for @weatherTomorrowPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow:'**
+  String get weatherTomorrowPrefix;
+
+  /// No description provided for @growthReceiptEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned at message #{count}'**
+  String growthReceiptEarned(Object count);
+
+  /// No description provided for @growthKitOfferAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Card kit offer'**
+  String get growthKitOfferAria;
+
+  /// No description provided for @promiseMarkedKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked kept — trust and bond updated.'**
+  String get promiseMarkedKept;
+
+  /// No description provided for @promiseMarkedBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked broken — trust and bond updated.'**
+  String get promiseMarkedBroken;
+
+  /// No description provided for @promiseResolveBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t resolve it right now — wait for the current reply to finish, then try again.'**
+  String get promiseResolveBusy;
+
+  /// No description provided for @promiseUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach the app — try again.'**
+  String get promiseUnreachable;
+
+  /// No description provided for @placesUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update places'**
+  String get placesUpdateFailed;
+
+  /// No description provided for @placesClimateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not set climate'**
+  String get placesClimateFailed;
+
+  /// No description provided for @placesCustomThisChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom (this chat)'**
+  String get placesCustomThisChat;
+
+  /// No description provided for @placesMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get placesMoveUp;
+
+  /// No description provided for @placesMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get placesMoveDown;
+
+  /// No description provided for @placesDetach.
+  ///
+  /// In en, this message translates to:
+  /// **'Detach'**
+  String get placesDetach;
+
+  /// No description provided for @placesChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose…'**
+  String get placesChoose;
+
+  /// No description provided for @placesChooseNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a nearby place…'**
+  String get placesChooseNearby;
+
+  /// No description provided for @placesNoPlacesLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'No places in the library yet.'**
+  String get placesNoPlacesLibrary;
+
+  /// No description provided for @placesNoneYet.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet.'**
+  String get placesNoneYet;
+
+  /// No description provided for @placesSwitchFromDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching applies from day {day} on; earlier days keep the old weather.'**
+  String placesSwitchFromDay(Object day);
+
+  /// No description provided for @placesAsSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'(as setting)'**
+  String get placesAsSetting;
+
+  /// No description provided for @chatLorebookModalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat\'s lorebook'**
+  String get chatLorebookModalTitle;
+
+  /// No description provided for @chatLorebookModalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lore for this conversation only — it never touches the character or your Worlds library.'**
+  String get chatLorebookModalHint;
+
+  /// No description provided for @importLorebookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Lorebook'**
+  String get importLorebookTitle;
+
+  /// No description provided for @importStepPickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a file'**
+  String get importStepPickFile;
+
+  /// No description provided for @importStepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get importStepReview;
+
+  /// No description provided for @importStepDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get importStepDestination;
+
+  /// No description provided for @importNoEntriesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries were found in this file.'**
+  String get importNoEntriesFound;
+
+  /// No description provided for @importReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read this file as a lorebook. Supported: SillyTavern, Chub, NovelAI, AgnAI, RisuAI, Front Porch.'**
+  String get importReadFailed;
+
+  /// No description provided for @importLorebookFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed'**
+  String get importLorebookFailed;
+
+  /// No description provided for @importWhereWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'the world \"{name}\"'**
+  String importWhereWorld(Object name);
+
+  /// No description provided for @importWhereCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {# character} other {# characters}}'**
+  String importWhereCharacters(num count);
+
+  /// No description provided for @importWhereGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'the group \"{name}\"'**
+  String importWhereGroup(Object name);
+
+  /// No description provided for @importWhereChat.
+  ///
+  /// In en, this message translates to:
+  /// **'this chat'**
+  String get importWhereChat;
+
+  /// No description provided for @importReviewSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {count, plural, one {# entry} other {# entries}} · ~{tokens, plural, one {# token} other {# tokens}}'**
+  String importReviewSummary(num count, Object name, num tokens);
+
+  /// No description provided for @importEntriesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Import {count, plural, one {# entry} other {# entries}}'**
+  String importEntriesButton(num count);
+
+  /// No description provided for @importImportedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count, plural, one {# entry} other {# entries}} into {where}.'**
+  String importImportedNote(num count, Object where);
+
+  /// No description provided for @importChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a lorebook file…'**
+  String get importChooseFile;
+
+  /// No description provided for @importFormatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON from SillyTavern, Chub, NovelAI, AgnAI, RisuAI, or Front Porch — the format is detected automatically.'**
+  String get importFormatHint;
+
+  /// No description provided for @importDestNewWorld.
+  ///
+  /// In en, this message translates to:
+  /// **'New World'**
+  String get importDestNewWorld;
+
+  /// No description provided for @importDestWorldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared library — attach to any character, group, or chat.'**
+  String get importDestWorldHint;
+
+  /// No description provided for @importWorldName.
+  ///
+  /// In en, this message translates to:
+  /// **'World name'**
+  String get importWorldName;
+
+  /// No description provided for @importWorldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get importWorldDescription;
+
+  /// No description provided for @importDestCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'Into character(s)'**
+  String get importDestCharacters;
+
+  /// No description provided for @importDestCharactersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Becomes part of their card and travels with them.'**
+  String get importDestCharactersHint;
+
+  /// No description provided for @importDestGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'This group'**
+  String get importDestGroup;
+
+  /// No description provided for @importDestGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared by everyone in the current group chat.'**
+  String get importDestGroupHint;
+
+  /// No description provided for @importDestChat.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat only'**
+  String get importDestChat;
+
+  /// No description provided for @importDestChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a book in one conversation without touching your library.'**
+  String get importDestChatHint;
+
+  /// No description provided for @directorAutoChatDelayAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-chat delay in seconds'**
+  String get directorAutoChatDelayAria;
+
+  /// No description provided for @directorPauseAutoChatTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause auto-chat; Resume picks up the turns left'**
+  String get directorPauseAutoChatTooltip;
+
+  /// No description provided for @directorResumePausedTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the paused run back up'**
+  String get directorResumePausedTooltip;
+
+  /// No description provided for @directorAutoChatStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the cast keep talking on their own'**
+  String get directorAutoChatStartTooltip;
+
+  /// No description provided for @directorPauseAutoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause auto-chat'**
+  String get directorPauseAutoChat;
+
+  /// No description provided for @directorResumeAutoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume auto-chat'**
+  String get directorResumeAutoChat;
+
+  /// No description provided for @directorResumeAutoChatLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume auto-chat ({turnsLeft} left)'**
+  String directorResumeAutoChatLeft(Object turnsLeft);
+
+  /// No description provided for @directorAutoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-chat'**
+  String get directorAutoChat;
+
+  /// No description provided for @directorStopAutoChatTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'End this auto-chat run'**
+  String get directorStopAutoChatTooltip;
+
+  /// No description provided for @directorStopAutoChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop auto-chat'**
+  String get directorStopAutoChat;
+
+  /// No description provided for @directorStepInTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk back into the scene; a character greets you'**
+  String get directorStepInTooltip;
+
+  /// No description provided for @directorStepOutTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the scene to direct it; the cast keeps talking'**
+  String get directorStepOutTooltip;
+
+  /// No description provided for @directorYouSteppedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You stepped out to direct'**
+  String get directorYouSteppedOut;
+
+  /// No description provided for @directorMemberLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} left the scene'**
+  String directorMemberLeft(Object name);
+
+  /// No description provided for @directorCueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Cue'**
+  String get directorCueShort;
+
+  /// No description provided for @directorBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats'**
+  String get directorBeats;
+
+  /// No description provided for @directorCueHeldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued to speak next — click to cancel'**
+  String get directorCueHeldTitle;
+
+  /// No description provided for @directorCueHoldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold {name} for the next turn'**
+  String directorCueHoldTitle(Object name);
+
+  /// No description provided for @directorGoalPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene goal: where should the scene go?'**
+  String get directorGoalPlaceholder;
+
+  /// No description provided for @directorAutoChatRunAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-chat run length'**
+  String get directorAutoChatRunAria;
+
+  /// No description provided for @directorTurnsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {# turn} other {# turns}}'**
+  String directorTurnsCount(num count);
+
+  /// No description provided for @directorTurnsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} left'**
+  String directorTurnsLeft(Object count);
+
+  /// No description provided for @avatarGalleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar Gallery — {name}'**
+  String avatarGalleryTitle(Object name);
+
+  /// No description provided for @pocketsGateConfirmWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off Pockets & Wardrobe for {name}? There is no catch-up mechanic implemented. If you turn this off, their current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?'**
+  String pocketsGateConfirmWithName(Object name);
+
+  /// No description provided for @journalToggleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal (memories + recap)'**
+  String get journalToggleLabel;
+
+  /// No description provided for @journalIntervalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Every (msgs)'**
+  String get journalIntervalLabel;
+
+  /// No description provided for @chaosPressureStat.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressure'**
+  String get chaosPressureStat;
+
+  /// No description provided for @chaosEventReadySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' · event ready'**
+  String get chaosEventReadySuffix;
+
+  /// No description provided for @chaosAllowNsfw.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow NSFW events'**
+  String get chaosAllowNsfw;
+
+  /// No description provided for @chaosSettlingDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Settling down: no events for {cooldownTurns} more {cooldownTurns, plural, one {message} other {messages}}.'**
+  String chaosSettlingDown(num cooldownTurns);
+
+  /// No description provided for @chaosBaseLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Base: {base}% · +{growth}% per turn · cap: 100%'**
+  String chaosBaseLine(Object base, Object growth);
+
+  /// No description provided for @journalUpdatesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal updates ready'**
+  String get journalUpdatesReady;
+
+  /// No description provided for @journalProposalsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {# proposal waiting} other {# proposals waiting}}. Tap to review.'**
+  String journalProposalsWaiting(num count);
+
+  /// No description provided for @objCheckingTag.
+  ///
+  /// In en, this message translates to:
+  /// **' · checking…'**
+  String get objCheckingTag;
+
+  /// No description provided for @objCheckingCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking objective & task completion…'**
+  String get objCheckingCompletion;
+
+  /// No description provided for @nsfwTasksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NSFW tasks'**
+  String get nsfwTasksLabel;
+
+  /// No description provided for @generateTasksButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate tasks'**
+  String get generateTasksButton;
+
+  /// No description provided for @taskCountAria.
+  ///
+  /// In en, this message translates to:
+  /// **'Task count'**
+  String get taskCountAria;
+
+  /// No description provided for @addTaskManualPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task manually…'**
+  String get addTaskManualPlaceholder;
+
+  /// No description provided for @goalPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a goal for this character…'**
+  String get goalPlaceholder;
+
+  /// No description provided for @objectivesClearButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get objectivesClearButton;
+
+  /// No description provided for @objectivesAddButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get objectivesAddButton;
+
+  /// No description provided for @objectivesTaskRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get objectivesTaskRemove;
+
+  /// No description provided for @objectivesMakePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Make primary'**
+  String get objectivesMakePrimary;
+
+  /// No description provided for @objectivesEmptyTag.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get objectivesEmptyTag;
+
+  /// No description provided for @oneShotModeAria.
+  ///
+  /// In en, this message translates to:
+  /// **'One-Shot Eval mode'**
+  String get oneShotModeAria;
 }
 
 class _AppLocalizationsDelegate

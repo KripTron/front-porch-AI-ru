@@ -6,6 +6,7 @@
 // mode uses; Discard writes nothing (cursor still advances).
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api, ApiError } from '../api/client';
 
 interface ReviewOp {
@@ -22,11 +23,11 @@ interface ReviewBatch {
   owners: Array<{ ownerName: string; ops: ReviewOp[] }>;
 }
 
-const ACTION_LABEL: Record<ReviewOp['action'], string> = {
-  add: 'New memory',
-  revise: 'Reworded',
-  retire: 'Retire',
-  pin: 'Pin',
+const ACTION_LABEL_ID: Record<ReviewOp['action'], string> = {
+  add: 'reviewActionNewMemory',
+  revise: 'reviewActionReworded',
+  retire: 'reviewActionRetire',
+  pin: 'reviewActionPin',
 };
 
 function opBody(op: ReviewOp): string {
@@ -45,6 +46,7 @@ function opBody(op: ReviewOp): string {
 }
 
 export function JournalReviewModal({ onClose }: { onClose: () => void }) {
+  const intl = useIntl();
   const [batch, setBatch] = useState<ReviewBatch | null>(null);
   const [rejected, setRejected] = useState<Set<string>>(new Set());
   const [recapOn, setRecapOn] = useState(true);
@@ -58,8 +60,8 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
         setBatch(b);
         setRecapOn(b.recapAccepted !== false);
       })
-      .catch((e) => setError(e instanceof ApiError ? e.message : 'Failed to load review'));
-  }, []);
+      .catch((e) => setError(e instanceof ApiError ? e.message : intl.formatMessage({ id: 'reviewLoadFailed' })));
+  }, [intl]);
 
   const toggle = (key: string) =>
     setRejected((prev) => {
@@ -80,7 +82,7 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
       });
       onClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Failed to apply');
+      setError(e instanceof ApiError ? e.message : intl.formatMessage({ id: 'reviewApplyFailed' }));
       setBusy(false);
     }
   };
@@ -89,21 +91,21 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
     <div className="drawer-backdrop center" onClick={() => !busy && onClose()}>
       <div className="modal growth-review-modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>📖 Journal to review</span>
-          <button className="link-btn" onClick={onClose} disabled={busy}>Close</button>
+          <span>{intl.formatMessage({ id: 'journalReviewTitle' })}</span>
+          <button className="link-btn" onClick={onClose} disabled={busy}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         {!batch && !error && <div className="centered"><div className="spinner" /></div>}
         {batch && !batch.pending && (
-          <p className="muted small">Nothing waiting — it was settled elsewhere.</p>
+          <p className="muted small">{intl.formatMessage({ id: 'reviewNothingWaiting' })}</p>
         )}
         {batch?.pending && (
           <>
-            <p className="muted small">Uncheck anything that doesn&apos;t ring true, then apply.</p>
+            <p className="muted small">{intl.formatMessage({ id: 'reviewUncheckHint' })}</p>
             <div className="growth-review-list">
               {batch.owners.map((owner, o) => (
                 <div key={o}>
                   {batch.owners.length > 1 && (
-                    <div className="growth-review-owner">{owner.ownerName}&apos;s journal</div>
+                    <div className="growth-review-owner">{intl.formatMessage({ id: 'journalOwnerLabel' }, { owner: owner.ownerName })}</div>
                   )}
                   {owner.ops.map((op, i) => {
                     const key = `${o}:${i}`;
@@ -116,7 +118,7 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
                           onChange={() => toggle(key)}
                         />
                         <span>
-                          <span className={`growth-chip act-${op.action}`}>{ACTION_LABEL[op.action]}</span>
+                          <span className={`growth-chip act-${op.action}`}>{intl.formatMessage({ id: ACTION_LABEL_ID[op.action] })}</span>
                           <span className={op.action === 'retire' ? 'struck' : ''}> {opBody(op)}</span>
                         </span>
                       </label>
@@ -132,7 +134,7 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
                     onChange={() => setRecapOn((v) => !v)}
                   />
                   <span>
-                    <span className="growth-chip act-add">Recap</span>
+                    <span className="growth-chip act-add">{intl.formatMessage({ id: 'reviewActionRecap' })}</span>
                     <span> {batch.recap}</span>
                   </span>
                 </label>
@@ -140,9 +142,9 @@ export function JournalReviewModal({ onClose }: { onClose: () => void }) {
             </div>
             {error && <p className="error">{error}</p>}
             <div className="modal-actions">
-              <button className="danger" onClick={() => settle(false)} disabled={busy}>Discard all</button>
+              <button className="danger" onClick={() => settle(false)} disabled={busy}>{intl.formatMessage({ id: 'reviewDiscardAll' })}</button>
               <button className="primary" onClick={() => settle(true)} disabled={busy}>
-                {busy ? 'Applying…' : 'Apply selected'}
+                {busy ? intl.formatMessage({ id: 'reviewApplying' }) : intl.formatMessage({ id: 'reviewApplySelected' })}
               </button>
             </div>
           </>

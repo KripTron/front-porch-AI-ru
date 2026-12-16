@@ -18,12 +18,11 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/pass_support.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'sidebar_tokens.dart';
-
-const _savedDetail = 'Saved from an earlier test. Tap to ask again.';
 
 class ToolCallingPill extends StatelessWidget {
   final ChatService chatService;
@@ -34,6 +33,7 @@ class ToolCallingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final testing = chatService.isTestingToolSupport;
     final support = chatService.toolCallSupport;
     final json = chatService.toolSupportJson;
@@ -48,47 +48,40 @@ class ToolCallingPill extends StatelessWidget {
     if (testing) {
       accent = AppColors.porchHoneyOf(context);
       icon = Icons.build_circle_outlined;
-      label = 'Tool calling: testing…';
-      detail = 'Asking the model for a tool call';
+      label = l10n.toolPillTesting;
+      detail = l10n.toolPillDetailAsking;
     } else if (paused) {
       accent = AppColors.porchAmberOf(context);
       icon = Icons.pause_circle_outline;
-      label = 'Tool calling: paused this run';
-      detail = 'Empty answers this session — tap to retry';
+      label = l10n.toolPillPaused;
+      detail = l10n.toolPillEmptyRetry;
     } else if (support == ToolCallSupport.supported && preferText) {
       accent = AppColors.porchAmberOf(context);
       icon = Icons.check_circle_outline;
-      label = 'Tool calling: supported — using JSON';
-      detail = 'You turned native tool calls off in Generation settings';
+      label = l10n.toolPillSupportedJson;
+      detail = l10n.toolPillDetailOff;
     } else {
       switch (support) {
         case ToolCallSupport.supported:
           accent = AppColors.bondHighOf(context);
           icon = Icons.check_circle;
-          label = 'Tool calling: supported';
-          detail = saved ? _savedDetail : 'Realism, Journal & Growth use native tool calls';
+          label = l10n.toolPillSupported;
+          detail = saved ? l10n.toolPillSavedHint : l10n.toolPillDetailNative;
         case ToolCallSupport.unsupported:
           accent = AppColors.taskAccentOf(context);
           icon = Icons.build_circle_outlined;
-          label = 'Tool calling: not supported';
-          detail = saved ? _savedDetail : 'This model uses the text fallback — still works';
+          label = l10n.toolPillUnsupported;
+          detail = saved ? l10n.toolPillSavedHint : l10n.toolPillFallbackWorks;
         case ToolCallSupport.untested:
           accent = AppColors.textTertiary(context);
           icon = Icons.help_outline;
-          label = 'Tool calling: not tested';
-          detail = 'Tap to test the current model';
+          label = l10n.toolPillNotTested;
+          detail = l10n.toolPillUntestedHint;
       }
     }
 
     return Tooltip(
-      message:
-          'Whether the current model can answer engine evaluations '
-          '(Realism, Journal, Growth Rings) with native tool calls. Models '
-          'without tool calling automatically use a text fallback — chats '
-          'still work, structured results are just a bit less reliable. '
-          'Turn Native tool calling off under Generation settings to prefer '
-          'JSON even when tools work. Tap to retest; retests also run '
-          'automatically when you switch models or backends.',
+      message: l10n.toolPillTooltip,
       waitDuration: const Duration(milliseconds: 400),
       child: Material(
         color: Colors.transparent,

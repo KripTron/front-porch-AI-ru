@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'sidebar_tokens.dart';
 
@@ -28,6 +29,7 @@ class LiteNpcBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       margin: const EdgeInsets.only(bottom: SidebarTokens.sectionGap),
@@ -43,13 +45,13 @@ class LiteNpcBanner extends StatelessWidget {
           Icon(Icons.visibility_off, size: 16, color: AppColors.iconSecondary(context)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Lite NPC — no realism or needs tracking for this guest.', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+            child: Text(l10n.liteNpcNote, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
             decoration: BoxDecoration(color: AppColors.porchAmberOf(context).withValues(alpha: 0.18), borderRadius: BorderRadius.circular(4)),
             child: Text(
-              'GUEST',
+              l10n.guestBadge,
               style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: AppColors.porchAmberOf(context)),
             ),
           ),

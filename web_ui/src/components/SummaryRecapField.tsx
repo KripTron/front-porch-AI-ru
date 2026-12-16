@@ -9,6 +9,7 @@
 // text — not the object identity — means an identical refetch is a no-op.
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { ExpandableText } from './ExpandableText';
 
 /** Free-text field that commits on blur, keeping the half-typed draft alive
@@ -53,13 +54,14 @@ export function SummaryRecapField({
   onStartEditing: () => void;
   onStopEditing: () => void;
 }) {
+  const intl = useIntl();
   const showEditor = editing || !value.trim();
   if (showEditor) {
     return (
       <TextField
         value={value}
         rows={4}
-        placeholder="The character's recap of where things stand…"
+        placeholder={intl.formatMessage({ id: 'recapPlaceholder' })}
         onCommit={(text) => {
           onCommit(text);
           if (text.trim()) onStopEditing();
@@ -71,7 +73,7 @@ export function SummaryRecapField({
     <div
       className="summary-recap-view"
       onDoubleClick={onStartEditing}
-      title="Double-click to edit"
+      title={intl.formatMessage({ id: 'recapDoubleClick' })}
     >
       <ExpandableText text={value} lines={4} />
     </div>

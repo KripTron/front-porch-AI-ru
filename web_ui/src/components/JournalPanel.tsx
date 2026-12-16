@@ -6,6 +6,7 @@
 // review-first banner. Group-aware via focused participant id.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import { editorOwner, type EditorOwner } from '../editorOwner';
 import { JournalReviewModal } from './JournalReviewModal';
@@ -50,6 +51,7 @@ function CardEditor({
   onSave: (text: string, category: string, feeling: string) => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
   const startCategory = CATEGORIES.includes(initialCategory) ? initialCategory : 'moment';
   const [text, setText] = useState(initialText);
   const [category, setCategory] = useState(startCategory);
@@ -65,13 +67,13 @@ function CardEditor({
       <div className="modal growth-editor" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
           <span>{title}</span>
-          <button className="link-btn" onClick={dismiss}>Close</button>
+          <button className="link-btn" onClick={dismiss}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         <textarea
           rows={3}
           autoFocus
           maxLength={400}
-          placeholder='One memory in their words — "I left my keys on the hall table."'
+          placeholder={intl.formatMessage({ id: 'journalMemoryPlaceholder' })}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
@@ -89,21 +91,21 @@ function CardEditor({
           </div>
         )}
         <label className="field" style={{ marginTop: 8 }}>
-          <span className="muted small">Feeling (optional)</span>
+          <span className="muted small">{intl.formatMessage({ id: 'journalFeelingLabel' })}</span>
           <input
             value={feeling}
             onChange={(e) => setFeeling(e.target.value)}
-            placeholder="warm, wistful, proud…"
+            placeholder={intl.formatMessage({ id: 'journalFeelingPlaceholder' })}
           />
         </label>
         <div className="modal-actions">
-          <button onClick={dismiss}>Cancel</button>
+          <button onClick={dismiss}>{intl.formatMessage({ id: 'cancel' })}</button>
           <button
             className="primary"
             disabled={!text.trim()}
             onClick={() => onSave(text.trim(), category, feeling.trim())}
           >
-            Save
+            {intl.formatMessage({ id: 'save' })}
           </button>
         </div>
       </div>
@@ -122,6 +124,7 @@ export function JournalPanel({
    *  transcript, as the desktop diary's source lines do. */
   onJumpToMessage?: (index: number) => void;
 }) {
+  const intl = useIntl();
   const [d, setD] = useState<JournalData | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [editor, setEditor] = useState<
@@ -167,28 +170,28 @@ export function JournalPanel({
         <span className={`growth-chip cat-${c.category}`}>
           {c.category.replace('_', ' ')}
         </span>
-        {c.pinned && <span className="growth-pin" title="Pinned — never fades">📌</span>}
+        {c.pinned && <span className="growth-pin" title={intl.formatMessage({ id: 'growthPinnedTooltip' })}>📌</span>}
         {c.feeling && <span className="muted small">{c.feeling}</span>}
         <span className="grow" />
         <button
           className="icon-btn"
-          title={c.pinned ? 'Unpin' : 'Pin (never fades)'}
+          title={c.pinned ? intl.formatMessage({ id: 'growthUnpin' }) : intl.formatMessage({ id: 'growthPinNeverFades' })}
           onClick={() => act('pin', { cardId: c.id })}
         >
           {c.pinned ? '📍' : '📌'}
         </button>
         <button
           className="icon-btn"
-          title="Edit wording"
+          title={intl.formatMessage({ id: 'growthEditWording' })}
           onClick={() => setEditor({ mode: 'edit', card: c, owner: editorOwner(d.ownerId, d.name) })}
         >
           ✏️
         </button>
         <button
           className="icon-btn"
-          title="Retire this memory"
+          title={intl.formatMessage({ id: 'journalRetireTooltip' })}
           onClick={() =>
-            window.confirm('Retire this memory from the journal? The conversation is untouched.') &&
+            window.confirm(intl.formatMessage({ id: 'journalRetireConfirm' })) &&
             act('retire', { cardId: c.id })
           }
         >
@@ -198,7 +201,7 @@ export function JournalPanel({
       <ExpandableText text={c.content} lines={4} className="growth-ring-text" />
       <div className="growth-ring-meta">
         {c.storyDay != null && (
-          <span className="muted small">Day {c.storyDay}</span>
+          <span className="muted small">{intl.formatMessage({ id: 'dayLabel' }, { day: c.storyDay })}</span>
         )}
         {c.receipts.slice(0, 3).map((p) => (
           <button
@@ -207,8 +210,8 @@ export function JournalPanel({
             disabled={!onJumpToMessage}
             title={
               onJumpToMessage
-                ? `Go to message #${p + 1}`
-                : `From message #${p + 1}`
+                ? intl.formatMessage({ id: 'journalReceiptGo' }, { count: p + 1 })
+                : intl.formatMessage({ id: 'journalReceiptFrom' }, { count: p + 1 })
             }
             onClick={() => onJumpToMessage?.(p)}
           >
@@ -226,26 +229,26 @@ export function JournalPanel({
     <div className="growth-panel">
       {(d.reviewPending ?? 0) > 0 && (
         <button className="growth-review-banner" onClick={() => setShowReview(true)}>
-          📖 <strong>Journal updates ready</strong> — {d.reviewPending} proposal(s) waiting. Tap to review.
+          📖 <strong>{intl.formatMessage({ id: 'journalUpdatesReady' })}</strong> — {intl.formatMessage({ id: 'journalProposalsWaiting' }, { count: d.reviewPending })}
         </button>
       )}
       {d.cards.length === 0 && (
         <p className="muted small">
-          {d.name}&apos;s journal is empty — plant a memory, or wait for the next pass.
+          {intl.formatMessage({ id: 'journalEmpty' }, { name: d.name })}
         </p>
       )}
       {d.cards.map(cardRow)}
       <div className="tool-row growth-actions">
         <button className="small" disabled={d.passRunning} onClick={() => act('check')}>
-          {d.passRunning ? 'Checking…' : 'Check now'}
+          {d.passRunning ? intl.formatMessage({ id: 'checkingEllipsis' }) : intl.formatMessage({ id: 'growthCheckNow' })}
         </button>
         <button className="small" onClick={() => setEditor({ mode: 'plant', owner: editorOwner(d.ownerId, d.name) })}>
-          Plant a memory
+          {intl.formatMessage({ id: 'journalPlantMemory' })}
         </button>
       </div>
       {editor?.mode === 'plant' && (
         <CardEditor
-          title={`Plant a memory in ${editor.owner.name}'s journal`}
+          title={intl.formatMessage({ id: 'journalPlantIn' }, { name: editor.owner.name })}
           onClose={() => setEditor(null)}
           onSave={(text, category, feeling) => {
             saveFor(editor.owner, 'plant', { text, category, feeling: feeling || undefined });
@@ -255,7 +258,7 @@ export function JournalPanel({
       )}
       {editor?.mode === 'edit' && (
         <CardEditor
-          title={`Edit ${editor.owner.name}'s memory`}
+          title={intl.formatMessage({ id: 'journalEditMemoryFor' }, { name: editor.owner.name })}
           initialText={editor.card.content}
           initialCategory={editor.card.category}
           initialFeeling={editor.card.feeling ?? ''}

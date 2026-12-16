@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart' show Objective;
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/group_objectives/group_objectives.dart';
@@ -109,11 +110,12 @@ class _GroupObjectivesPanelState extends State<GroupObjectivesPanel> {
   List<Objective> get _secondaries => _objectives.where((o) => !o.isPrimary && o.active).toList();
 
   Future<void> _add({required bool isPrimary}) async {
+    final l10n = stringsOf(context);
     final goal = await promptForObjectiveText(
       context,
-      title: isPrimary ? 'New Primary Objective' : 'New Secondary Objective',
-      confirmLabel: 'Add',
-      hint: 'Goal description',
+      title: isPrimary ? l10n.objectivesNewPrimary : l10n.objectivesNewSecondary,
+      confirmLabel: l10n.directorCastAdd,
+      hint: l10n.objectivesGoalHint,
     );
     if (goal == null || !mounted) return;
     await _edit('adding a goal', () => _chat.setObjective(goal, isPrimary: isPrimary, targetCharacter: widget.member));
@@ -148,6 +150,7 @@ class _GroupObjectivesPanelState extends State<GroupObjectivesPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     if (_loading) {
       return const Padding(
         padding: EdgeInsets.all(12),
@@ -160,7 +163,7 @@ class _GroupObjectivesPanelState extends State<GroupObjectivesPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("${widget.member.name}'s primary objective", style: label),
+        Text(l10n.objectivesMemberPrimary(widget.member.name), style: label),
         const SizedBox(height: 6),
         if (primary != null)
           _card(primary, isPrimary: true)
@@ -169,32 +172,32 @@ class _GroupObjectivesPanelState extends State<GroupObjectivesPanel> {
             children: [
               Expanded(
                 child: Text(
-                  'No primary objective set.',
+                  l10n.objectivesNoPrimary,
                   style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textTertiary(context)),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => _add(isPrimary: true),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Set', style: TextStyle(fontSize: 12)),
+                label: Text(l10n.objectivesSetButton, style: const TextStyle(fontSize: 12)),
               ),
             ],
           ),
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: Text('Secondary objectives', style: label)),
+            Expanded(child: Text(l10n.objectivesSecondariesLabel, style: label)),
             if (secondaries.length < kMaxSecondaryObjectives)
               TextButton.icon(
                 onPressed: () => _add(isPrimary: false),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Add', style: TextStyle(fontSize: 12)),
+                label: Text(l10n.directorCastAdd, style: const TextStyle(fontSize: 12)),
               ),
           ],
         ),
         if (secondaries.isEmpty)
           Text(
-            'None set.',
+            l10n.objectivesNoneSet,
             style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textTertiary(context)),
           )
         else

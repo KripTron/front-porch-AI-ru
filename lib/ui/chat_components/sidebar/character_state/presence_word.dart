@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 enum PresenceWhere { withYou, away, atWork }
@@ -20,20 +21,19 @@ class PresenceWord extends StatelessWidget {
 
   const PresenceWord({super.key, required this.where, this.padTop = true, this.onToggle});
 
-  String get label => switch (where) {
-    PresenceWhere.withYou => 'With you',
-    PresenceWhere.away => 'Away',
-    PresenceWhere.atWork => 'At work',
-  };
-
   bool get dimCard => where != PresenceWhere.withYou;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final onScene = where == PresenceWhere.withYou;
     final color = onScene ? AppColors.porchAmberOf(context) : AppColors.textSecondary(context);
     final word = Text(
-      label,
+      switch (where) {
+        PresenceWhere.withYou => l10n.castPresenceWithYou,
+        PresenceWhere.away => l10n.castPresenceAway,
+        PresenceWhere.atWork => l10n.castPresenceAtWork,
+      },
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(fontSize: 12, height: 1.3, fontWeight: FontWeight.w600, color: color),
@@ -44,7 +44,7 @@ class PresenceWord extends StatelessWidget {
       child: toggle == null
           ? word
           : Tooltip(
-              message: onScene ? 'Mark as away' : 'Bring back',
+              message: onScene ? l10n.castPresenceMarkAway : l10n.castBringBack,
               child: _ToggleWord(word: word, icon: onScene ? Icons.logout : Icons.login, color: color, onTap: toggle),
             ),
     );

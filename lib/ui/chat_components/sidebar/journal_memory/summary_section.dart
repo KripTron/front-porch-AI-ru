@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import '../sidebar_tokens.dart';
@@ -77,6 +78,7 @@ class SummarySectionState extends State<SummarySection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final enabled = storage.memorySettings.journalEnabled;
     final accent = AppColors.journalAccentOf(context);
@@ -86,7 +88,7 @@ class SummarySectionState extends State<SummarySection> {
       children: [
         SidebarSubHeader(
           icon: Icons.auto_stories,
-          label: 'Where we are',
+          label: l10n.recapWhereWeAre,
           accent: accent,
           dragHandle: widget.dragHandle,
           trailing: Row(
@@ -102,9 +104,7 @@ class SummarySectionState extends State<SummarySection> {
                 child: FittedBox(
                   child: Tooltip(
                     message:
-                        'Turning the Journal off also stops long-term memory '
-                        'AND this "Where we are" recap — the character only '
-                        'remembers what still fits in the context window.',
+                        l10n.recapTurningOff,
                     child: Switch(
                       value: enabled,
                       onChanged: (val) => storage.memorySettings.setJournalEnabled(val),
@@ -121,10 +121,7 @@ class SummarySectionState extends State<SummarySection> {
           Padding(
             padding: const EdgeInsets.only(top: 4, left: 20),
             child: Text(
-              'Journal is off: long-term memory and this recap are paused, '
-              'so the character only remembers what still fits in the '
-              'context window. Turn it back on to resume the diary of what '
-              'happened and how it felt.',
+              l10n.recapJournalOffDesktop,
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             ),
           ),
@@ -160,7 +157,7 @@ class SummarySectionState extends State<SummarySection> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          widget.chatService.summaryPaused ? 'Paused' : 'Auto',
+                          widget.chatService.summaryPaused ? l10n.recapPaused : l10n.recapAuto,
                           style: TextStyle(
                             fontSize: 10,
                             color: widget.chatService.summaryPaused ? AppColors.taskAccentOf(context) : AppColors.textSecondary(context),
@@ -178,7 +175,7 @@ class SummarySectionState extends State<SummarySection> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                       child: Text(
-                        _editingRecap ? 'Done' : 'Edit',
+                        _editingRecap ? l10n.recapDone : l10n.edit,
                         style: TextStyle(fontSize: 10, color: _editingRecap ? accent : AppColors.textSecondary(context)),
                       ),
                     ),
@@ -203,7 +200,7 @@ class SummarySectionState extends State<SummarySection> {
                       children: [
                         Icon(Icons.refresh, size: 14, color: widget.chatService.isSummaryGenerating ? AppColors.textTertiary(context) : accent),
                         const SizedBox(width: 4),
-                        Text('Regen', style: TextStyle(fontSize: 10, color: widget.chatService.isSummaryGenerating ? AppColors.textTertiary(context) : accent)),
+                        Text(l10n.recapRegen, style: TextStyle(fontSize: 10, color: widget.chatService.isSummaryGenerating ? AppColors.textTertiary(context) : accent)),
                       ],
                     ),
                   ),
@@ -215,8 +212,7 @@ class SummarySectionState extends State<SummarySection> {
             Padding(
               padding: const EdgeInsets.only(top: 4, left: 24),
               child: Text(
-                'Journal has read up to message '
-                '#${widget.chatService.summaryLastIndex}',
+                l10n.journalReadUpTo(widget.chatService.summaryLastIndex),
                 style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
               ),
             ),
@@ -237,7 +233,7 @@ class SummarySectionState extends State<SummarySection> {
                   children: [
                     Row(
                       children: [
-                        Text('Update every', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                        Text(l10n.recapUpdateEvery, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                         const Spacer(),
                         Text(
                           '${(_dragJournalInterval ?? storage.memorySettings.journalInterval.toDouble()).round()} messages',
@@ -265,7 +261,7 @@ class SummarySectionState extends State<SummarySection> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text('Review updates first', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                          child: Text(l10n.recapReviewFirst, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                         ),
                         SizedBox(
                           height: 24,
@@ -280,15 +276,14 @@ class SummarySectionState extends State<SummarySection> {
                       ],
                     ),
                     Text(
-                      'Proposed journal changes wait below for your approval '
-                      'instead of saving automatically.',
+                      l10n.recapReviewNote,
                       style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
-                          child: Text('Import Mafia game nights', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                          child: Text(l10n.recapMafiaImport, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                         ),
                         SizedBox(
                           height: 24,
@@ -303,9 +298,7 @@ class SummarySectionState extends State<SummarySection> {
                       ],
                     ),
                     Text(
-                      'When you open a chat, plant diary cards from finished '
-                      'LLMerta games (matching persona + character) and have '
-                      'the character bring up the night on their next reply.',
+                      l10n.recapMafiaNoteDesktop,
                       style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
                     ),
                     const SizedBox(height: 6),
@@ -315,7 +308,7 @@ class SummarySectionState extends State<SummarySection> {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            'Uses your active LLM — consumes tokens on paid APIs.',
+                            l10n.recapLlmNote,
                             style: TextStyle(fontSize: 10, color: AppColors.porchAmberOf(context)),
                           ),
                         ),

@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart' show Objective;
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -80,6 +81,7 @@ class EditableTaskRowState extends State<EditableTaskRow> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
@@ -130,7 +132,7 @@ class EditableTaskRowState extends State<EditableTaskRow> {
                 : GestureDetector(
                     onTap: widget.stale ? null : widget.onToggle,
                     child: Text(
-                      widget.stale ? '${widget.description}  · stale-skipped' : widget.description,
+                      widget.stale ? l10n.taskRowStaleDescription(widget.description) : widget.description,
                       style: TextStyle(
                         fontSize: 11,
                         fontStyle: widget.stale ? FontStyle.italic : FontStyle.normal,
@@ -183,13 +185,14 @@ class AmbitionServedChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final text = servedAmbition?.trim() ?? '';
     if (text.isEmpty) return const SizedBox.shrink();
     final amber = AppColors.porchAmberOf(context);
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Tooltip(
-        message: 'A step toward: $text',
+        message: l10n.ambitionStepToward(text),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -217,24 +220,23 @@ class ObjectiveSetAsideTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     if (!dormant) return const SizedBox.shrink();
     final color = AppColors.textTertiary(context);
     return Semantics(
-      label: 'Set aside for now',
+      label: l10n.objectivesSetAsideNowLabel,
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.only(top: 4),
         child: Tooltip(
-          message:
-              'Set aside for now: the story cannot act on it yet. It '
-              'comes back when it can.',
+          message: l10n.objectivesSetAsideNowTooltip,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.bedtime_outlined, size: 11, color: color),
               const SizedBox(width: 4),
               Text(
-                'set aside',
+                l10n.objectivesSetAsideTag,
                 style: TextStyle(fontSize: 9.5, fontStyle: FontStyle.italic, color: color),
               ),
             ],

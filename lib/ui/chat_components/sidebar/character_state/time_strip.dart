@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show StoryClock;
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/story_calendar_dialog.dart';
@@ -33,6 +34,7 @@ class TimeStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final time = chat.timeService.timeOfDay;
     final day = chat.timeService.dayCount;
     final canNudge =
@@ -56,17 +58,17 @@ class TimeStrip extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(timeEmoji(time), style: const TextStyle(fontSize: 13)),
-                    Text(timeLabel(time), style: timeStyle),
+                    Text(timeLabel(context, time), style: timeStyle),
                     Text('·', style: timeStyle),
                     Text(chat.timeService.displayClock, style: timeStyle),
-                    if (canNudge) _nudgeChevron(context: context, tooltip: 'Back 30 minutes', icon: Icons.chevron_left, delta: -1),
-                    if (canNudge) _nudgeChevron(context: context, tooltip: 'Forward 30 minutes', icon: Icons.chevron_right, delta: 1),
+                    if (canNudge) _nudgeChevron(context: context, tooltip: l10n.timeBack30, icon: Icons.chevron_left, delta: -1),
+                    if (canNudge) _nudgeChevron(context: context, tooltip: l10n.timeForward30, icon: Icons.chevron_right, delta: 1),
                   ],
                 ),
                 GestureDetector(
                   onTap: () => StoryCalendarDialog.show(context, chatService: chat),
                   child: Text(
-                    '${chat.timeService.displayShortDate} · Day $day',
+                    l10n.timeStripDateDay(chat.timeService.displayShortDate, day),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -138,20 +140,21 @@ class TimeStrip extends StatelessWidget {
     }
   }
 
-  static String timeLabel(String time) {
+  static String timeLabel(BuildContext context, String time) {
+    final l10n = stringsOf(context);
     switch (time) {
       case 'dawn':
-        return 'Dawn';
+        return l10n.timeDawn;
       case 'morning':
-        return 'Morning';
+        return l10n.timeMorning;
       case 'late_morning':
-        return 'Late Morning';
+        return l10n.timeLateMorning;
       case 'afternoon':
-        return 'Afternoon';
+        return l10n.timeAfternoon;
       case 'evening':
-        return 'Evening';
+        return l10n.timeEvening;
       case 'night':
-        return 'Night';
+        return l10n.timeNight;
       default:
         return time;
     }

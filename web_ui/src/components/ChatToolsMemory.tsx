@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { useIntl } from 'react-intl';
 import { ExpandableText } from './ExpandableText';
 import { GrowthPanel } from './GrowthPanel';
 import { JournalPanel } from './JournalPanel';
@@ -19,10 +20,6 @@ import {
   type ToolsState,
   type ToolsToggle,
 } from './ChatToolsShared';
-
-/** Under a group's greyed Memory switch (desktop: MemoryOffEverywhereNote). */
-export const MEMORY_OFF_EVERYWHERE =
-  "Memory is off for every chat. Turn it on in a one-on-one chat's sidebar. This group's choice is kept.";
 
 function wikiHostLabel(url: string): string {
   try {
@@ -62,16 +59,17 @@ function WikiPicker({
   saved: string[];
   onSave: (url: string) => void;
 }) {
+  const intl = useIntl();
   const urls = [...saved];
   if (value && !urls.includes(value)) urls.unshift(value);
   if (urls.length === 0 && !value) return null;
   return (
     <details className="tool-section" data-testid="wiki-picker" open>
-      <summary>Wiki</summary>
+      <summary>{intl.formatMessage({ id: 'wikiChip' })}</summary>
       <div className="tool-body">
-        <p className="muted small">Looks up this wiki only (MediaWiki / Fandom). Not Google.</p>
+        <p className="muted small">{intl.formatMessage({ id: 'wikiScopeNote' })}</p>
         <label className="tool-toggle">
-          <span>None (off for this chat)</span>
+          <span>{intl.formatMessage({ id: 'wikiNoneOff' })}</span>
           <input
             type="radio"
             name="wiki-pick"
@@ -96,16 +94,17 @@ function WikiPicker({
 }
 
 function EmbeddingStatus({ t }: { t: ToolsState }) {
+  const intl = useIntl();
   const e = t.memory.embedding;
   if (!e) {
     return (
       <p className="muted small">
-        Memory setup runs on the desktop app (one ~550&nbsp;MB local model).
+        {intl.formatMessage({ id: 'memorySetupDesktopOnly' })}
       </p>
     );
   }
   if (e.available) {
-    return <p className="muted small">Memory engine ready — private on this computer.</p>;
+    return <p className="muted small">{intl.formatMessage({ id: 'memoryEngineReadyWeb' })}</p>;
   }
   if (e.settingUp) {
     const pct =
@@ -114,7 +113,7 @@ function EmbeddingStatus({ t }: { t: ToolsState }) {
         : null;
     return (
       <div className="rag-engine-status">
-        <p className="muted small">{e.setupStatus || 'Setting up memory…'}</p>
+        <p className="muted small">{e.setupStatus || intl.formatMessage({ id: 'memorySettingUp' })}</p>
         <div className="rag-progress-track" aria-hidden>
           <div
             className="rag-progress-fill"
@@ -128,55 +127,51 @@ function EmbeddingStatus({ t }: { t: ToolsState }) {
   if (e.setupError || e.lastEngineError) {
     return (
       <p className="muted small rag-engine-error">
-        Setup failed: {e.setupError || e.lastEngineError}. Use the desktop app to
-        retry the download.
+        {intl.formatMessage({ id: 'memorySetupFailedWeb' }, { error: e.setupError || e.lastEngineError })}
       </p>
     );
   }
   if (!e.modelOnDisk) {
     return (
       <p className="muted small">
-        Memory model not installed yet. Open this chat on the desktop app and turn
-        Memory on to download it (~550&nbsp;MB, one time).
+        {intl.formatMessage({ id: 'memoryModelMissingWeb' })}
       </p>
     );
   }
-  return <p className="muted small">Starting memory engine…</p>;
+  return <p className="muted small">{intl.formatMessage({ id: 'memoryEngineStarting' })}</p>;
 }
 
 function LastRagReceipt({ t }: { t: ToolsState }) {
+  const intl = useIntl();
   const r = t.memory.lastRagReceipt;
   const status = r?.status ?? 'ok';
   const counts = r
     ? [
-        r.budget_trimmed > 0 ? `${r.budget_trimmed} trimmed for space` : null,
-        r.journal_deduped > 0 ? `${r.journal_deduped} already covered by the journal` : null,
+        r.budget_trimmed > 0 ? intl.formatMessage({ id: 'receiptSuffixTrimmed' }, { count: r.budget_trimmed }) : null,
+        r.journal_deduped > 0 ? intl.formatMessage({ id: 'receiptSuffixDeduped' }, { count: r.journal_deduped }) : null,
       ].filter(Boolean)
     : [];
-  const suffix = counts.length ? ` (${counts.join(', ')})` : '';
+  const suffix = counts.length ? intl.formatMessage({ id: 'receiptCountsWrap' }, { parts: counts.join(', ') }) : '';
   let summary: string;
   if (!r) {
-    summary = 'Last reply: nothing had scrolled out of view — no lookup needed.';
+    summary = intl.formatMessage({ id: 'receiptNothingScrolled' });
   } else if (status === 'error') {
-    summary =
-      'Last reply: tried to search the archive but the memory engine hit an error — nothing was brought back.';
+    summary = intl.formatMessage({ id: 'receiptEngineError' });
   } else if (status === 'skipped_no_cues') {
-    summary =
-      'Last reply: older messages had scrolled out of view, but there was no cue to look them up (quote the line to reach back).';
+    summary = intl.formatMessage({ id: 'receiptNoCues' });
   } else if (status === 'not_operational') {
-    summary =
-      'Last reply: older messages had scrolled out of view, but the memory engine is not ready — install/start Memory on the desktop host to look them up.';
+    summary = intl.formatMessage({ id: 'receiptNotOperationalWeb' });
   } else if (r.injected.length === 0) {
-    summary = `Last reply: searched the archive — nothing relevant enough to bring back.${suffix}`;
+    summary = intl.formatMessage({ id: 'receiptSearchedNothing' }) + suffix;
   } else {
-    summary = `Last reply: ${r.injected.length} ${r.injected.length === 1 ? 'memory' : 'memories'} woven in.${suffix}`;
+    summary = intl.formatMessage({ id: 'receiptWovenIn' }, { count: r.injected.length }) + suffix;
   }
   return (
     <div className="rag-receipt">
       <p className="muted small">{summary}</p>
       {status === 'ok' && r?.injected.map((line, i) => (
         <div key={i} className="rag-receipt-line">
-          <strong>{line.other_chat ? 'another chat' : line.day != null ? `Day ${line.day}` : ''}</strong>{' '}
+          <strong>{line.other_chat ? intl.formatMessage({ id: 'receiptStampOtherChat' }) : line.day != null ? intl.formatMessage({ id: 'dayLabel' }, { day: line.day }) : ''}</strong>{' '}
           <ExpandableText text={line.preview} lines={4} className="muted small" />
         </div>
       ))}
@@ -199,20 +194,21 @@ export function ChatToolsMemory({
    *  cards, as the desktop sidebar does. */
   onJumpToMessage?: (index: number) => void;
 }) {
+  const intl = useIntl();
   const memoryLocked = t.memory.ragScope === 'group' && t.memory.ragGlobalEnabled === false;
   const memoryRuns = t.memory.ragEnabled && !memoryLocked;
   return (
     <>
       <details className="tool-section">
-        <summary>Memory</summary>
+        <summary>{intl.formatMessage({ id: 'memoryTitle' })}</summary>
         <div className="tool-body">
           <Toggle
-            label="Use memory (RAG)"
+            label={intl.formatMessage({ id: 'useMemoryRag' })}
             value={t.memory.ragEnabled}
             disabled={memoryLocked}
             onChange={(v) => settings({ ragEnabled: v })}
           />
-          {memoryLocked && <p className="muted small">{MEMORY_OFF_EVERYWHERE}</p>}
+          {memoryLocked && <p className="muted small">{intl.formatMessage({ id: 'memoryOffEverywhere' })}</p>}
           {memoryRuns && (
             <>
               <EmbeddingStatus t={t} />
@@ -222,28 +218,28 @@ export function ChatToolsMemory({
                 settings={
                   <>
                     <NumField
-                      label="Past moments per reply"
+                      label={intl.formatMessage({ id: 'ragPastMoments' })}
                       value={t.memory.ragRetrievalCount}
                       onCommit={(v) => settings({ ragRetrievalCount: v })}
                     />
-                    <p className="muted small">How many old moments to weave into each reply (0 = all strong matches).</p>
+                    <p className="muted small">{intl.formatMessage({ id: 'ragWeaveHintWeb' })}</p>
                     <NumField
-                      label="Messages per moment"
+                      label={intl.formatMessage({ id: 'ragMessagesPerMoment' })}
                       value={t.memory.ragWindowSize}
                       onCommit={(v) => settings({ ragWindowSize: v })}
                     />
-                    <p className="muted small">How much of each past scene to keep (3–10 messages).</p>
+                    <p className="muted small">{intl.formatMessage({ id: 'ragSceneKeepHintWeb' })}</p>
                   </>
                 }
               />
             </>
           )}
-          <Toggle label="Journal (memories + recap)" value={t.memory.journalEnabled} onChange={(v) => settings({ journalEnabled: v })} />
+          <Toggle label={intl.formatMessage({ id: 'journalToggleLabel' })} value={t.memory.journalEnabled} onChange={(v) => settings({ journalEnabled: v })} />
           {t.memory.journalEnabled ? (
             <>
-              <NumField label="Every (msgs)" value={t.memory.journalInterval} onCommit={(v) => settings({ journalInterval: v })} />
+              <NumField label={intl.formatMessage({ id: 'journalIntervalLabel' })} value={t.memory.journalInterval} onCommit={(v) => settings({ journalInterval: v })} />
               <Toggle
-                label="Review journal before it applies"
+                label={intl.formatMessage({ id: 'journalReviewFirst' })}
                 value={t.memory.journalReviewFirst ?? false}
                 onChange={(v) => settings({ journalReviewFirst: v })}
               />
@@ -255,38 +251,34 @@ export function ChatToolsMemory({
             </>
           ) : (
             <p className="muted small">
-              Journal off: long-term memory AND the &quot;Where we are&quot; recap are
-              paused — the character only remembers what still fits in the
-              context window.
+              {intl.formatMessage({ id: 'recapJournalOffMemoryWeb' })}
             </p>
           )}
           <Toggle
-            label="Import Mafia game nights"
+            label={intl.formatMessage({ id: 'recapMafiaImport' })}
             value={t.memory.importLlmertaPorchMemories ?? true}
             onChange={(v) => settings({ importLlmertaPorchMemories: v })}
           />
           <p className="muted small">
-            Plant LLMerta Mafia nights into The Journal when you open a matching
-            chat; the character brings up the night on their next reply.
+            {intl.formatMessage({ id: 'recapMafiaNoteWeb' })}
           </p>
         </div>
       </details>
 
       <details className="tool-section">
-        <summary>Growth 🌱</summary>
+        <summary>{intl.formatMessage({ id: 'growthSummary' })}</summary>
         <div className="tool-body">
-          <Toggle label="Character growth" value={t.memory.growthEnabled} onChange={(v) => settings({ growthEnabled: v })} />
+          <Toggle label={intl.formatMessage({ id: 'growthCharacterGrowth' })} value={t.memory.growthEnabled} onChange={(v) => settings({ growthEnabled: v })} />
           {!t.memory.growthEnabled && (
             <p className="muted small">
-              Characters grow small, evidence-backed &quot;rings&quot; as you chat — the
-              original card is always preserved.
+              {intl.formatMessage({ id: 'growthRingsNote' })}
             </p>
           )}
           {t.memory.growthEnabled && (
             <>
-              <NumField label="Check every (msgs)" value={t.memory.growthInterval} onCommit={(v) => settings({ growthInterval: v })} />
+              <NumField label={intl.formatMessage({ id: 'growthCheckEveryMsgs' })} value={t.memory.growthInterval} onCommit={(v) => settings({ growthInterval: v })} />
               <Toggle
-                label="Review growth before it applies"
+                label={intl.formatMessage({ id: 'growthReviewFirst' })}
                 value={t.memory.growthReviewFirst}
                 onChange={(v) => settings({ growthReviewFirst: v })}
               />
@@ -316,6 +308,7 @@ export function ChatToolsRecap({
   toggle: ToolsToggle;
   reloadKey: number;
 }) {
+  const intl = useIntl();
   const [editingRecap, setEditingRecap] = useState(false);
   useEffect(() => {
     setEditingRecap(false);
@@ -325,13 +318,11 @@ export function ChatToolsRecap({
 
   return (
       <details className="tool-section">
-        <summary>Where we are</summary>
+        <summary>{intl.formatMessage({ id: 'recapWhereWeAre' })}</summary>
         <div className="tool-body">
           {!journalOn ? (
             <p className="muted small">
-              Journal is off: long-term memory and this recap are paused,
-              so the character only remembers what still fits in the
-              context window.
+              {intl.formatMessage({ id: 'recapJournalOffWeb' })}
             </p>
           ) : (
             <>
@@ -348,7 +339,7 @@ export function ChatToolsRecap({
                     type="button"
                     onClick={() => setEditingRecap((v) => !v)}
                   >
-                    {editingRecap ? 'Done' : 'Edit'}
+                    {editingRecap ? intl.formatMessage({ id: 'recapDone' }) : intl.formatMessage({ id: 'edit' })}
                   </button>
                 )}
                 <button
@@ -356,10 +347,10 @@ export function ChatToolsRecap({
                   disabled={t.summary.isGenerating}
                   onClick={() => apply(api.post<ToolsState>(`/api/chat/tools/summary${q}`, { action: 'regenerate' }))}
                 >
-                  {t.summary.isGenerating ? 'Generating…' : 'Regenerate'}
+                  {t.summary.isGenerating ? intl.formatMessage({ id: 'recapGenerating' }) : intl.formatMessage({ id: 'regenerate' })}
                 </button>
               </div>
-              <Toggle label="Pause journal updates" value={t.summary.paused} onChange={(v) => toggle('summaryPaused', v)} />
+              <Toggle label={intl.formatMessage({ id: 'recapPauseUpdates' })} value={t.summary.paused} onChange={(v) => toggle('summaryPaused', v)} />
             </>
           )}
         </div>

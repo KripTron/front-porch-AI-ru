@@ -9,6 +9,8 @@
 // nothing (the reviewed window counts as handled either way).
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { translate } from '../i18n/language';
 import { api, ApiError } from '../api/client';
 
 interface ReviewOp {
@@ -22,10 +24,10 @@ interface ReviewBatch {
 }
 
 const ACTION_LABEL: Record<ReviewOp['action'], string> = {
-  add: 'New ring',
-  reinforce: 'Stronger',
-  revise: 'Reworded',
-  retire: 'Outgrown',
+  add: 'reviewActionNewRing',
+  reinforce: 'reviewActionStronger',
+  revise: 'reviewActionReworded',
+  retire: 'reviewActionOutgrown',
 };
 
 function opBody(op: ReviewOp): string {
@@ -33,7 +35,7 @@ function opBody(op: ReviewOp): string {
     case 'add':
       return op.text;
     case 'reinforce':
-      return `${op.oldContent} — seen again`;
+      return translate('growthSeenAgain', { old: op.oldContent });
     case 'revise':
       return `${op.oldContent} → ${op.text}`;
     case 'retire':
@@ -42,6 +44,7 @@ function opBody(op: ReviewOp): string {
 }
 
 export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
+  const intl = useIntl();
   const [batch, setBatch] = useState<ReviewBatch | null>(null);
   const [rejected, setRejected] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
@@ -51,8 +54,8 @@ export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
     api
       .get<ReviewBatch>('/api/chat/tools/growth/review')
       .then(setBatch)
-      .catch((e) => setError(e instanceof ApiError ? e.message : 'Failed to load review'));
-  }, []);
+      .catch((e) => setError(e instanceof ApiError ? e.message : intl.formatMessage({ id: 'reviewLoadFailed' })));
+  }, [intl]);
 
   const toggle = (key: string) =>
     setRejected((prev) => {
@@ -72,7 +75,7 @@ export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
       });
       onClose();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Failed to apply');
+      setError(e instanceof ApiError ? e.message : intl.formatMessage({ id: 'reviewApplyFailed' }));
       setBusy(false);
     }
   };
@@ -81,21 +84,21 @@ export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
     <div className="drawer-backdrop center" onClick={() => !busy && onClose()}>
       <div className="modal growth-review-modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>🌱 Growth to review</span>
-          <button className="link-btn" onClick={onClose} disabled={busy}>Close</button>
+          <span>{intl.formatMessage({ id: 'growthReviewTitle' })}</span>
+          <button className="link-btn" onClick={onClose} disabled={busy}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         {!batch && !error && <div className="centered"><div className="spinner" /></div>}
         {batch && !batch.pending && (
-          <p className="muted small">Nothing waiting — it was settled elsewhere.</p>
+          <p className="muted small">{intl.formatMessage({ id: 'reviewNothingWaiting' })}</p>
         )}
         {batch?.pending && (
           <>
-            <p className="muted small">Uncheck anything that doesn&apos;t ring true, then apply.</p>
+            <p className="muted small">{intl.formatMessage({ id: 'reviewUncheckHint' })}</p>
             <div className="growth-review-list">
               {batch.owners.map((owner, o) => (
                 <div key={o}>
                   {batch.owners.length > 1 && (
-                    <div className="growth-review-owner">{owner.ownerName}&apos;s growth</div>
+                    <div className="growth-review-owner">{intl.formatMessage({ id: 'growthOwnerLabel' }, { owner: owner.ownerName })}</div>
                   )}
                   {owner.ops.map((op, i) => {
                     const key = `${o}:${i}`;
@@ -108,7 +111,7 @@ export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
                           onChange={() => toggle(key)}
                         />
                         <span>
-                          <span className={`growth-chip act-${op.action}`}>{ACTION_LABEL[op.action]}</span>
+                          <span className={`growth-chip act-${op.action}`}>{intl.formatMessage({ id: ACTION_LABEL[op.action] })}</span>
                           <span className={op.action === 'retire' ? 'struck' : ''}> {opBody(op)}</span>
                         </span>
                       </label>
@@ -119,9 +122,9 @@ export function GrowthReviewModal({ onClose }: { onClose: () => void }) {
             </div>
             {error && <p className="error">{error}</p>}
             <div className="modal-actions">
-              <button className="danger" onClick={() => settle(false)} disabled={busy}>Discard all</button>
+              <button className="danger" onClick={() => settle(false)} disabled={busy}>{intl.formatMessage({ id: 'reviewDiscardAll' })}</button>
               <button className="primary" onClick={() => settle(true)} disabled={busy}>
-                {busy ? 'Applying…' : 'Apply selected'}
+                {busy ? intl.formatMessage({ id: 'reviewApplying' }) : intl.formatMessage({ id: 'reviewApplySelected' })}
               </button>
             </div>
           </>

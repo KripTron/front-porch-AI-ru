@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import '../sidebar_tokens.dart';
@@ -39,22 +40,24 @@ class _AfkPanelState extends State<AfkPanel> {
   double? _dragInterval; // live value while dragging (before persist)
   double? _dragMessages;
 
-  String _fmtInterval(int seconds) => seconds % 60 == 0 ? '${seconds ~/ 60} min' : '${seconds}s';
-
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final accent = AppColors.porchHoneyOf(context);
     final enabled = storage.generationSettings.dynamicResponses;
     final interval = storage.generationSettings.dynamicResponseInterval;
     final maxMessages = storage.generationSettings.dynamicResponseMaxMessages;
 
+    String fmtInterval(int seconds) =>
+        seconds % 60 == 0 ? '${seconds ~/ 60} ${l10n.afkUnitMinutes}' : '$seconds${l10n.afkUnitSeconds}';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SidebarSubHeader(
           icon: Icons.bedtime_outlined,
-          label: 'Dynamic Responses (AFK)',
+          label: l10n.afkPanelTitle,
           accent: accent,
           dragHandle: widget.dragHandle,
           trailing: Row(
@@ -91,8 +94,7 @@ class _AfkPanelState extends State<AfkPanel> {
           Padding(
             padding: const EdgeInsets.only(left: 20),
             child: Text(
-              'Up to $maxMessages ${maxMessages == 1 ? 'scene' : 'scenes'} · '
-              'one every ${_fmtInterval(interval)}',
+              l10n.afkSidebarSubtitle(fmtInterval(interval), maxMessages),
               style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
             ),
           ),
@@ -113,10 +115,10 @@ class _AfkPanelState extends State<AfkPanel> {
                 children: [
                   Row(
                     children: [
-                      Text('Reply every', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                      Text(l10n.afkReplyEvery, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                       const Spacer(),
                       Text(
-                        _fmtInterval((_dragInterval ?? interval.toDouble()).round()),
+                        fmtInterval((_dragInterval ?? interval.toDouble()).round()),
                         style: TextStyle(fontSize: 11, color: accent, fontWeight: FontWeight.w600),
                       ),
                     ],
@@ -140,7 +142,7 @@ class _AfkPanelState extends State<AfkPanel> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text('Messages before stopping', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                      Text(l10n.afkMessagesBeforeStop, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                       const Spacer(),
                       Text(
                         '${(_dragMessages ?? maxMessages.toDouble()).round()}',
@@ -167,7 +169,7 @@ class _AfkPanelState extends State<AfkPanel> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Text('Story time per scene', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                      Text(l10n.afkStoryTimePerScene, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                       const Spacer(),
                       DropdownButton<int>(
                         value: const [1, 3, 6].contains(storage.generationSettings.dynamicResponsePacePeriods)
@@ -177,10 +179,10 @@ class _AfkPanelState extends State<AfkPanel> {
                         dropdownColor: AppColors.cardOf(context),
                         style: TextStyle(fontSize: 11, color: accent),
                         underline: const SizedBox.shrink(),
-                        items: const [
-                          DropdownMenuItem(value: 1, child: Text('a few hours')),
-                          DropdownMenuItem(value: 3, child: Text('half the day')),
-                          DropdownMenuItem(value: 6, child: Text('a full day')),
+                        items: [
+                          DropdownMenuItem(value: 1, child: Text(l10n.afkPaceFewHours)),
+                          DropdownMenuItem(value: 3, child: Text(l10n.afkPaceHalfDay)),
+                          DropdownMenuItem(value: 6, child: Text(l10n.afkPaceFullDay)),
                         ],
                         onChanged: (v) {
                           if (v != null) {
@@ -192,9 +194,7 @@ class _AfkPanelState extends State<AfkPanel> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'While you step away, the character keeps living their day '
-                    '— a few short solitary scenes so the world feels alive. '
-                    'Type anything to stop. Also available as /afk.',
+                    l10n.afkStepAwayDescription,
                     style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context), height: 1.4),
                   ),
                 ],

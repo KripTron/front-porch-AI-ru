@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/world_chain.dart';
@@ -15,6 +16,7 @@ class ChatPlaceEmptySettingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(10),
@@ -26,12 +28,12 @@ class ChatPlaceEmptySettingCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'No setting yet',
+            l10n.placesNoSettingYet,
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary(context)),
           ),
           const SizedBox(height: 4),
           Text(
-            'Pick a place to own weather, seasons, and the room description for this chat.',
+            l10n.placesPickPlaceHint,
             style: TextStyle(fontSize: 10.5, height: 1.3, color: AppColors.textTertiary(context)),
           ),
         ],
@@ -50,6 +52,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final repo = worlds;
     List<String> liveLore() => chat.chatLoreWorldIds;
     String? livePrimary() => chat.chatPrimaryWorldId;
@@ -69,7 +72,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const ChatPlaceRolePill(label: 'SETTING', accent: true),
+              ChatPlaceRolePill(label: l10n.placesRoleSetting, accent: true),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -79,13 +82,13 @@ class ChatPlaceSettingCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Move to lore',
+                tooltip: l10n.placesMoveToLoreTooltip,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.arrow_downward, size: 16, color: AppColors.textTertiary(context)),
                 onPressed: chat.isGenerating
                     ? null
                     : () async {
-                        final ok = await confirmChatPlaceChange(context, title: 'Move to lore?', body: 'Move to lore? Weather will turn off for this chat.');
+                        final ok = await confirmChatPlaceChange(context, title: l10n.placesMoveToLoreConfirmTitle, body: l10n.placesMoveToLoreConfirmBody);
                         if (!ok) return;
                         await chat.setChatPlaceSlots(
                           primaryId: null,
@@ -98,7 +101,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
                       },
               ),
               IconButton(
-                tooltip: 'Remove setting',
+                tooltip: l10n.placesRemoveSetting,
                 visualDensity: VisualDensity.compact,
                 icon: Icon(Icons.close, size: 16, color: AppColors.textTertiary(context)),
                 onPressed: chat.isGenerating
@@ -112,7 +115,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
           if (parentWorld != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 2, 8, 0),
-              child: Text('inside ${parentWorld.name}', style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context))),
+              child: Text(l10n.placesInsideName(parentWorld.name), style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context))),
             ),
           if (repo != null && reach.length > 1)
             Padding(
@@ -126,7 +129,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
                 dropdownColor: AppColors.surfaceContainerOf(context),
                 decoration: InputDecoration(
                   isDense: true,
-                  labelText: 'Move the scene',
+                  labelText: l10n.placesMoveSceneLabel,
                   labelStyle: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context)),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   border: OutlineInputBorder(
@@ -139,7 +142,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
                   for (final r in reach)
                     DropdownMenuItem(
                       value: r.id,
-                      child: Text(r.id == world.id ? '${r.name} (here)' : r.name, overflow: TextOverflow.ellipsis),
+                      child: Text(r.id == world.id ? l10n.placesHereSuffix(r.name) : r.name, overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: chat.isGenerating
@@ -165,7 +168,7 @@ class ChatPlaceSettingCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 4, 8, 0),
               child: Text(
-                'The old place stays as a lore place for the rest of the scene.',
+                l10n.placesOldPlaceStays,
                 style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context), height: 1.3),
               ),
             ),
@@ -195,6 +198,8 @@ class ChatPlaceLoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
+    final inside = insideName;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Container(
@@ -210,7 +215,7 @@ class ChatPlaceLoreTile extends StatelessWidget {
               child: Icon(Icons.drag_handle, size: 16, color: AppColors.textTertiary(context)),
             ),
             const SizedBox(width: 6),
-            const ChatPlaceRolePill(label: 'LORE', accent: false),
+            ChatPlaceRolePill(label: l10n.placesRoleLore, accent: false),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -221,9 +226,9 @@ class ChatPlaceLoreTile extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: AppColors.textPrimary(context)),
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (insideName != null)
+                  if (inside != null)
                     Text(
-                      'inside $insideName',
+                      l10n.placesInsideName(inside),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context)),
@@ -232,7 +237,7 @@ class ChatPlaceLoreTile extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Use as setting',
+              tooltip: l10n.placesUseAsSetting,
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.arrow_upward, size: 16, color: AppColors.textTertiary(context)),
               onPressed: chat.isGenerating
@@ -247,8 +252,8 @@ class ChatPlaceLoreTile extends StatelessWidget {
                       if (livePrimary != null) {
                         final ok = await confirmChatPlaceChange(
                           context,
-                          title: 'Replace setting?',
-                          body: 'Replace setting? Weather and room description will switch to ${world.name}.',
+                          title: l10n.placesReplaceSettingTitle,
+                          body: l10n.placesReplaceSettingBody(world.name),
                         );
                         if (!ok) return;
                       }
@@ -256,7 +261,7 @@ class ChatPlaceLoreTile extends StatelessWidget {
                     },
             ),
             IconButton(
-              tooltip: 'Remove',
+              tooltip: l10n.directorCastRemove,
               visualDensity: VisualDensity.compact,
               icon: Icon(Icons.close, size: 16, color: AppColors.textTertiary(context)),
               onPressed: chat.isGenerating

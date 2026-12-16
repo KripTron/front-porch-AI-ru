@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api/client';
+import { useIntl } from 'react-intl';
 
 /** Story Calendar — web twin of the
  *  desktop StoryCalendarDialog: a month grid over the chat's real dates.
@@ -59,6 +60,7 @@ export function StoryCalendarModal({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const intl = useIntl();
   const [data, setData] = useState<CalendarPayload | null>(null);
   const [ownerId, setOwnerId] = useState<string | null>(focusedId ?? null);
   const [month, setMonth] = useState<{ y: number; m: number } | null>(null);
@@ -85,8 +87,8 @@ export function StoryCalendarModal({
     return (
       <div className="drawer-backdrop center" onClick={onClose}>
         <div className="modal story-calendar-modal" onClick={(e) => e.stopPropagation()}>
-          <div className="drawer-head"><span>📅 Story Calendar</span>
-            <button className="link-btn" onClick={onClose}>Close</button>
+          <div className="drawer-head"><span>{intl.formatMessage({ id: 'calendarTitle' })}</span>
+            <button className="link-btn" onClick={onClose}>{intl.formatMessage({ id: 'close' })}</button>
           </div>
           <div className="centered"><div className="spinner" /></div>
         </div>
@@ -129,16 +131,16 @@ export function StoryCalendarModal({
     <div className="drawer-backdrop center" onClick={onClose}>
       <div className="modal story-calendar-modal" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>📅 Story Calendar</span>
-          <button className="link-btn" onClick={onClose}>Close</button>
+          <span>{intl.formatMessage({ id: 'calendarTitle' })}</span>
+          <button className="link-btn" onClick={onClose}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         <p className="muted small">
-          {fmtShort(currentMs)} · Day {data.currentDay}
+          {intl.formatMessage({ id: 'timeStripDateDay' }, { date: fmtShort(currentMs), day: data.currentDay })}
         </p>
         {data.todaySentence && (
           <div className="stat-line" style={{ marginBottom: 8 }}>
             <div>
-              <div className="muted small" style={{ letterSpacing: 0.8, fontWeight: 800 }}>TODAY</div>
+              <div className="muted small" style={{ letterSpacing: 0.8, fontWeight: 800 }}>{intl.formatMessage({ id: 'todayHoldHeader' })}</div>
               <div style={{ fontStyle: 'italic' }}>{data.todaySentence}</div>
             </div>
             {canEdit && (
@@ -146,7 +148,7 @@ export function StoryCalendarModal({
                 className="link-btn"
                 onClick={() => post({ abandonToday: true })}
               >
-                Clear
+                {intl.formatMessage({ id: 'calendarClearButton' })}
               </button>
             )}
           </div>
@@ -191,7 +193,7 @@ export function StoryCalendarModal({
 
         {data.owners.length > 1 && (
           <label className="story-cal-owner muted small">
-            Memories:{' '}
+            {intl.formatMessage({ id: 'calendarMemories' })}
             <select
               value={ownerId ?? ''}
               onChange={(e) => {
@@ -211,18 +213,18 @@ export function StoryCalendarModal({
           {selectedDay == null ? (
             <p className="muted small">
               {data.days.length === 0
-                ? `No dated memories yet — ${ownerName}'s journal marks the calendar as the story unfolds.`
-                : `Tap a marked day to read what ${ownerName} remembers from it.`}
+                ? intl.formatMessage({ id: 'calendarNoDated' }, { owner: ownerName })
+                : intl.formatMessage({ id: 'calendarTapDay' }, { owner: ownerName })}
             </p>
           ) : (
             <>
               <div className="story-cal-detail-head">
-                DAY {selectedDay} — {fmtShort(startMs + (selectedDay - 1) * DAY_MS).toUpperCase()}
+                {intl.formatMessage({ id: 'calendarDayHeader' }, { day: selectedDay, date: fmtShort(startMs + (selectedDay - 1) * DAY_MS).toUpperCase() })}
               </div>
               {selectedCards.map((c, i) => (
                 <div key={i} className="story-cal-card">
                   <div>{c.content}</div>
-                  {c.feeling && <div className="muted small">felt {c.feeling}{c.pinned ? ' · pinned' : ''}</div>}
+                  {c.feeling && <div className="muted small">{intl.formatMessage({ id: 'calendarFelt' }, { feeling: c.feeling })}{c.pinned ? intl.formatMessage({ id: 'pinnedSuffix' }) : ''}</div>}
                 </div>
               ))}
             </>
@@ -232,7 +234,7 @@ export function StoryCalendarModal({
         {canEdit && (
           <div className="story-cal-anchors">
             <label className="muted small">
-              Story begins
+              {intl.formatMessage({ id: 'calendarStoryBegins' })}
               <input
                 type="date"
                 defaultValue={startValue}
@@ -240,7 +242,7 @@ export function StoryCalendarModal({
               />
             </label>
             <label className="muted small">
-              Now
+              {intl.formatMessage({ id: 'calendarNow' })}
               <input
                 type="datetime-local"
                 defaultValue={clockLocalValue}

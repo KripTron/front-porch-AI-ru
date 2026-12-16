@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/identity_chip_lists.dart' show pocketsEnabledOf;
@@ -33,23 +34,21 @@ class PocketsGateLine extends StatelessWidget {
   final bool compact;
 
   Future<void> _confirmOff(BuildContext context) async {
+    final l10n = stringsOf(context);
     final named = characterName.trim();
-    final whose = named.isEmpty ? 'your character' : "$named’s";
+    final whose = named.isEmpty ? l10n.pocketsNameFallbackLower : "$named’s";
     final confirmed = await showWarmDialog<bool>(
       context,
-      title: named.isEmpty ? 'Turn off Pockets & Wardrobe?' : 'Turn off Pockets & Wardrobe for $named?',
+      title: named.isEmpty ? l10n.pocketsGateTitleNoName : l10n.pocketsGateTitleWeb(named),
       icon: Icons.inventory_2_outlined,
       destructive: true,
       content: WarmDialogText(
-        'There is no catch-up mechanic implemented. If you turn this off, '
-        "$whose current inventory and wardrobe will be retained but no "
-        'longer tracked — changes in the chat will not be reflected when '
-        'you turn it back on. Are you sure you want to do this?',
+        l10n.pocketsGateBodyDesktop(whose),
       ),
       actions: [
-        Builder(builder: (ctx) => warmDialogCancel(ctx, label: 'No, keep on', value: false)),
+        Builder(builder: (ctx) => warmDialogCancel(ctx, label: l10n.pocketsGateNoKeep, value: false)),
         Builder(
-          builder: (ctx) => warmDialogConfirm(ctx, label: 'Yes, turn off', onPressed: () => Navigator.of(ctx).pop(true)),
+          builder: (ctx) => warmDialogConfirm(ctx, label: l10n.pocketsGateYesOff, onPressed: () => Navigator.of(ctx).pop(true)),
         ),
       ],
     );
@@ -67,6 +66,7 @@ class PocketsGateLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final allowed = pocketsEnabledOf(context);
     final accent = AppColors.porchTerracottaOf(context);
     final on = chat.pocketsSwitchFor(characterId);
@@ -79,7 +79,7 @@ class PocketsGateLine extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Pockets & Wardrobe',
+                l10n.pocketsWardrobeLabel,
                 style: TextStyle(
                   fontSize: compact ? 11 : 12,
                   fontWeight: FontWeight.w600,
@@ -103,8 +103,7 @@ class PocketsGateLine extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              'Pockets & Wardrobe is off in Porch Life. This chat keeps its '
-              'own choice for when it comes back.',
+              l10n.pocketsGateOffDesktop,
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             ),
           )
@@ -113,10 +112,8 @@ class PocketsGateLine extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2),
             child: Text(
               characterName.trim().isEmpty
-                  ? 'Inventory retained, not tracked. Turn it back on to '
-                        'follow the story again.'
-                  : '$characterName\'s inventory is retained, not tracked. '
-                        'Turn it back on to follow the story again.',
+                  ? l10n.pocketsRetainedNoName
+                  : l10n.pocketsRetainedNamed(characterName),
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             ),
           ),

@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { DirectorTools, type DirectorBeat, type DirectorCueMember, type DirectorWhisper } from './DirectorTools';
+import { useIntl } from 'react-intl';
 
 export interface DirectorState {
   directing: boolean;
@@ -84,6 +85,7 @@ export function DirectorStrip({
   onClearWhisper?: (id: string) => void;
   onTurnBudget?: (turns: number) => void;
 }) {
+  const intl = useIntl();
   const { directing, autoPlay, delaySeconds } = director;
   const paused = !autoPlay && director.autoPlayPaused === true;
   const left = director.turnsLeft;
@@ -100,13 +102,13 @@ export function DirectorStrip({
       {/* The desktop card (director_panel.dart): a header with the status
           pill, one line on what stepping out does, then the button. */}
       <div className="director-head">
-        <span className="director-title">🎬 Director</span>
-        <span className="director-status">{directing ? 'You’re directing' : 'You’re in the scene'}</span>
+        <span className="director-title">🎬 {intl.formatMessage({ id: 'directorTitle' })}</span>
+        <span className="director-status">{directing ? intl.formatMessage({ id: 'directorPillDirecting' }) : intl.formatMessage({ id: 'directorPillInScene' })}</span>
       </div>
       <p className="director-blurb">
         {directing
-          ? 'The cast plays on without you. Type a note to steer the scene. Bond and trust toward you hold still.'
-          : 'Step out to watch the cast play the scene and steer it with notes.'}
+          ? intl.formatMessage({ id: 'directorActiveHint' })
+          : intl.formatMessage({ id: 'directorIdleHint' })}
       </p>
       {directing && (
         <button
@@ -116,26 +118,28 @@ export function DirectorStrip({
           }
           title={
             autoPlay
-              ? 'Pause auto-chat; Resume picks up the turns left'
+              ? intl.formatMessage({ id: 'directorPauseAutoChatTooltip' })
               : paused
-                ? 'Pick the paused run back up'
-                : 'Let the cast keep talking on their own'
+              ? intl.formatMessage({ id: 'directorResumePausedTooltip' })
+              : intl.formatMessage({ id: 'directorAutoChatStartTooltip' })
           }
         >
           {autoPlay
-            ? '⏸ Pause auto-chat'
+            ? `⏸ ${intl.formatMessage({ id: 'directorPauseAutoChat' })}`
             : paused
-              ? `▶ Resume auto-chat${left != null ? ` (${left} left)` : ''}`
-              : '▶ Auto-chat'}
+              ? left != null
+                ? `▶ ${intl.formatMessage({ id: 'directorResumeAutoChatLeft' }, { turnsLeft: left })}`
+                : `▶ ${intl.formatMessage({ id: 'directorResumeAutoChat' })}`
+              : `▶ ${intl.formatMessage({ id: 'directorAutoChat' })}`}
         </button>
       )}
       {directing && (autoPlay || paused) && onPauseAutoPlay && (
         <button
           className="ghost small"
           onClick={() => onAutoPlay(false)}
-          title="End this auto-chat run"
+          title={intl.formatMessage({ id: 'directorStopAutoChatTooltip' })}
         >
-          ⏹ Stop auto-chat
+          ⏹ {intl.formatMessage({ id: 'directorStopAutoChat' })}
         </button>
       )}
       <button
@@ -144,22 +148,22 @@ export function DirectorStrip({
         onClick={() => onCommand(directing ? '/director off' : '/director')}
         title={
           directing
-            ? 'Walk back into the scene; a character greets you'
-            : 'Leave the scene to direct it; the cast keeps talking'
+            ? intl.formatMessage({ id: 'directorStepInTooltip' })
+            : intl.formatMessage({ id: 'directorStepOutTooltip' })
         }
       >
-        {directing ? 'Step back in' : 'Step out to direct'}
+        {directing ? intl.formatMessage({ id: 'directorStepBackIn' }) : intl.formatMessage({ id: 'stepOutOfChat' })}
       </button>
       {directing && delay != null && (
         <label className="director-delay">
-          <span>Auto-chat delay</span>
+          <span>{intl.formatMessage({ id: 'directorAutoChatDelay' })}</span>
           <input
             type="range"
             min={0.5}
             max={60}
             step={0.5}
             value={delay}
-            aria-label="Auto-chat delay in seconds"
+            aria-label={intl.formatMessage({ id: 'directorAutoChatDelayAria' })}
             onChange={(e) => setDraft(Number(e.target.value))}
             onPointerUp={commit}
             onKeyUp={commit}
@@ -191,6 +195,7 @@ export function DirectorStrip({
 }
 
 export function ExitUndoBar({ undo, onUndo }: { undo: ExitUndo | null; onUndo: () => void }) {
+  const intl = useIntl();
   const key = undo ? `${undo.isUser}:${undo.name}` : null;
   const [hidden, setHiddenState] = useState<string | null>(readHiddenUndo);
   const setHidden = (k: string | null) => {
@@ -213,7 +218,7 @@ export function ExitUndoBar({ undo, onUndo }: { undo: ExitUndo | null; onUndo: (
   if (!undo || hidden === key) return null;
   return (
     <div className="undo-bar" role="status">
-      <span>{undo.isUser ? 'You stepped out to direct' : `${undo.name} left the scene`}</span>
+      <span>{undo.isUser ? intl.formatMessage({ id: 'directorYouSteppedOut' }) : intl.formatMessage({ id: 'directorMemberLeft' }, { name: undo.name })}</span>
       <button
         className="ghost small"
         onClick={() => {
@@ -221,7 +226,7 @@ export function ExitUndoBar({ undo, onUndo }: { undo: ExitUndo | null; onUndo: (
           onUndo();
         }}
       >
-        Undo
+        {intl.formatMessage({ id: 'growthUndo' })}
       </button>
     </div>
   );

@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart' show GrowthRingData;
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/growth_boons_bogies.dart';
 import 'package:front_porch_ai/ui/chat_components/sidebar/journal_memory/growth_panel.bb.dart';
@@ -67,6 +68,7 @@ class BbLine extends StatelessWidget {
     required String ownerId,
     required List<MilestoneView> moments,
   }) {
+    final l10n = stringsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,7 +78,7 @@ class BbLine extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Boons & Bogies',
+                l10n.boonsBogiesTitle,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: allowed ? AppColors.textPrimary(context) : AppColors.textTertiary(context)),
               ),
             ),
@@ -95,8 +97,7 @@ class BbLine extends StatelessWidget {
         ),
         if (!allowed)
           Text(
-            'Off in Porch Life — this chat keeps its choice for when it '
-            'returns.',
+            l10n.bbOffDesktop,
             style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
           )
         else if (on) ...[
@@ -108,21 +109,22 @@ class BbLine extends StatelessWidget {
   }
 
   Widget _traits(BuildContext context, String ownerId) {
+    final l10n = stringsOf(context);
     final rings = ownerId.isEmpty
         ? const <GrowthRingData>[]
         : chat.growthRingsForOwner(ownerId).where((r) => BoonsBogies.isBoonOrBogey(r) && !r.retired).toList();
     if (rings.isEmpty) {
-      return Text('No boons or bogies yet — a card kit seeds when a chat opens.', style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)));
+      return Text(l10n.bbEmpty, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)));
     }
     final boons = rings.where(BoonsBogies.isBoon).toList();
     final bogies = rings.where(BoonsBogies.isBogey).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        BoonBogeySection(title: 'Boons', rings: boons, chatService: chat, characterId: ownerId, onJumpToMessage: onJumpToMessage),
+        BoonBogeySection(title: l10n.boonsHeader, rings: boons, chatService: chat, characterId: ownerId, onJumpToMessage: onJumpToMessage),
         BoonBogeySection(
-          title: 'Bogies',
-          trailing: '${bogies.length} of ${BoonsBogies.kMaxActiveBogies}',
+          title: l10n.bogiesHeader,
+          trailing: l10n.bbBogeyCap(bogies.length, BoonsBogies.kMaxActiveBogies),
           rings: bogies,
           chatService: chat,
           characterId: ownerId,

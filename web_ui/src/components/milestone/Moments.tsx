@@ -3,6 +3,7 @@
 
 
 import { useCallback, useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 
 import { api } from '../../api/client';
 import { postMilestoneAction } from './MilestoneModal';
@@ -30,9 +31,10 @@ export function useMoments(query: string, refreshKey: unknown, enabled: boolean)
 
 /** "2 new" — the unread dot on the Boons & Bogies header. */
 export function MomentsUnreadDot({ moments }: { moments: MilestoneViewJson[] }) {
+  const intl = useIntl();
   const unread = moments.filter((m) => !m.seen || m.status === 'pending').length;
   if (unread === 0) return null;
-  return <span className="ms-unread">{unread} new</span>;
+  return <span className="ms-unread">{intl.formatMessage({ id: 'momentsUnread' }, { count: unread })}</span>;
 }
 
 function detail(m: MilestoneViewJson): string {
@@ -54,6 +56,7 @@ export function MomentsSection({
   query: string;
   onChanged: () => void;
 }) {
+  const intl = useIntl();
   const [notice, setNotice] = useState<string | null>(null);
   if (moments.length === 0) return null;
   const act = (
@@ -64,7 +67,7 @@ export function MomentsSection({
     void postMilestoneAction(action, body, query)
       .then((res) => {
         if ((res as { milestoneOutcome?: string } | null)?.milestoneOutcome === 'bogeyCapFull') {
-          setNotice(`${owner || 'This character'} already carries three bogies — overcome one first.`);
+          setNotice(intl.formatMessage({ id: 'bogeyCapFullNotice' }, { owner: owner || intl.formatMessage({ id: 'thisCharacter' }) }));
         } else {
           setNotice(null);
         }
@@ -74,7 +77,7 @@ export function MomentsSection({
   return (
     <div className="bb-group ms-moments">
       <div className="bb-group-head">
-        <span>Moments</span>
+        <span>{intl.formatMessage({ id: 'momentsHeader' })}</span>
       </div>
       {notice && <p className="muted small">{notice}</p>}
       {moments.map((m) => {
@@ -85,7 +88,7 @@ export function MomentsSection({
             <i className={unread ? 'ms-dot' : 'ms-dot ms-dot-seen'} aria-hidden="true" />
             <div className="ms-moment-what">
               <span>
-                {pending && <span className="ms-asks">ASKS</span>}
+                {pending && <span className="ms-asks">{intl.formatMessage({ id: 'momentsAsksBadge' })}</span>}
                 {m.title}
               </span>
               <small>{detail(m)}</small>
@@ -96,13 +99,13 @@ export function MomentsSection({
                   className="ms-pill-btn"
                   onClick={() => act('milestoneAnswer', { momentId: m.id, accept: false }, m.ownerName)}
                 >
-                  Reject
+                  {intl.formatMessage({ id: 'momentsReject' })}
                 </button>
                 <button
                   className="ms-pill-btn ms-pill-gold"
                   onClick={() => act('milestoneAnswer', { momentId: m.id, accept: true }, m.ownerName)}
                 >
-                  Accept
+                  {intl.formatMessage({ id: 'momentsAccept' })}
                 </button>
               </>
             ) : (
@@ -110,7 +113,7 @@ export function MomentsSection({
                 className="ms-pill-btn"
                 onClick={() => act('milestoneReplay', { momentId: m.id }, m.ownerName)}
               >
-                Replay
+                {intl.formatMessage({ id: 'momentsReplay' })}
               </button>
             )}
           </div>

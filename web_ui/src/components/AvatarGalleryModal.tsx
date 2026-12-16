@@ -6,6 +6,7 @@
 // the card menu) and from the chat's Main Settings menu, as on the desktop.
 
 import { AvatarManager } from './AvatarManager';
+import { useIntl } from 'react-intl';
 
 export function AvatarGalleryModal({
   characterId,
@@ -16,20 +17,21 @@ export function AvatarGalleryModal({
   name: string;
   onClose: () => void;
 }) {
+  const intl = useIntl();
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
       <div
         className="modal avatar-gallery-modal"
         role="dialog"
-        aria-label="Avatar Gallery"
+        aria-label={intl.formatMessage({ id: 'menuAvatarGallery' })}
         data-testid="avatar-gallery"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3>Avatar Gallery — {name}</h3>
+        <h3>{intl.formatMessage({ id: 'avatarGalleryTitle' }, { name })}</h3>
         <AvatarManager characterId={characterId} />
         <div className="modal-actions">
           <button className="primary" onClick={onClose}>
-            Close
+            {intl.formatMessage({ id: 'close' })}
           </button>
         </div>
       </div>

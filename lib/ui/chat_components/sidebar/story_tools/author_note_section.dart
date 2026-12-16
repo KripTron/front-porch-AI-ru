@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
@@ -56,6 +57,7 @@ class _AuthorNoteSectionState extends State<AuthorNoteSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final isGroup = widget.chatService.activeGroup != null;
     final on = widget.chatService.authorNoteEnabled;
 
@@ -67,16 +69,15 @@ class _AuthorNoteSectionState extends State<AuthorNoteSection> {
             Expanded(
               child: Tooltip(
                 message: isGroup
-                    ? 'Author\'s Note — injected for every character in the group.\n'
-                          'For per-character author\'s notes, go to Edit group → Advanced Prompts.'
-                    : 'Author\'s Note — injected into the character\'s context.',
-                child: SidebarSubHeader(icon: Icons.sticky_note_2_outlined, label: "Author's Note", accent: AppColors.porchHoneyOf(context)),
+                    ? l10n.noteGroupTooltip
+                    : l10n.noteCharacterTooltip,
+                child: SidebarSubHeader(icon: Icons.sticky_note_2_outlined, label: l10n.authorNoteTitle, accent: AppColors.porchHoneyOf(context)),
               ),
             ),
             SizedBox(
               height: 24,
               child: Tooltip(
-                message: on ? 'Turn the note off without losing what you wrote.' : 'The note is kept but not sent. Turn it on to send it again.',
+                message: on ? l10n.noteSwitchOffTooltip : l10n.noteSwitchOnTooltip,
                 child: Switch(
                   key: const Key('author-note-switch'),
                   value: on,
@@ -94,6 +95,7 @@ class _AuthorNoteSectionState extends State<AuthorNoteSection> {
   }
 
   Widget _body(BuildContext context, bool on) {
+    final l10n = stringsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -103,7 +105,7 @@ class _AuthorNoteSectionState extends State<AuthorNoteSection> {
           minLines: 2,
           style: TextStyle(color: AppColors.textPrimary(context), fontSize: 12),
           decoration: InputDecoration(
-            hintText: 'Instructions injected into context...',
+            hintText: l10n.noteInstructionsPlaceholder,
             hintStyle: TextStyle(color: AppColors.textTertiary(context), fontSize: 12),
             filled: true,
             fillColor: AppColors.surfaceContainerOf(context),
@@ -133,29 +135,25 @@ class _AuthorNoteSectionState extends State<AuthorNoteSection> {
             String tierLabel;
             if (strength <= 3) {
               sliderColor = AppColors.bondMidOf(context);
-              tierLabel = 'Subtle';
+              tierLabel = l10n.noteTierSubtle;
             } else if (strength <= 7) {
               sliderColor = AppColors.porchAmberOf(context);
-              tierLabel = 'Moderate';
+              tierLabel = l10n.noteTierModerate;
             } else {
               sliderColor = AppColors.negativeAccentOf(context);
-              tierLabel = 'Strong';
+              tierLabel = l10n.noteTierStrong;
             }
             if (!on) {
               sliderColor = AppColors.textTertiary(context);
-              tierLabel = 'Off';
+              tierLabel = l10n.tierOff;
             }
             return Column(
               children: [
                 Row(
                   children: [
                     Tooltip(
-                      message:
-                          'Controls how forcefully the author\'s note is applied.\n'
-                          'Subtle: a gentle suggestion the AI may follow.\n'
-                          'Moderate: standard injection into context.\n'
-                          'Strong: an urgent directive the AI should apply immediately.',
-                      child: Text('Strength: ', style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
+                      message: l10n.noteTierTooltip,
+                      child: Text(l10n.noteStrengthPrefix, style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
                     ),
                     Expanded(
                       child: SliderTheme(

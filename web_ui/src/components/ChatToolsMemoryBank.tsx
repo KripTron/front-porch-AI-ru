@@ -6,6 +6,7 @@
 // group they speak for the focused member (`?participant=`).
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 
 type Choice = { id: string; name: string };
@@ -47,6 +48,7 @@ export function MemoryLinks({
   /** The Settings well (the retrieval sliders), shown under the link. */
   settings: ReactNode;
 }) {
+  const intl = useIntl();
   const q = focusedId ? `?participant=${encodeURIComponent(focusedId)}` : '';
   const [showSettings, setShowSettings] = useState(false);
   const [showSources, setShowSources] = useState(false);
@@ -93,7 +95,7 @@ export function MemoryLinks({
           aria-pressed={showSettings}
           onClick={() => setShowSettings((v) => !v)}
         >
-          Settings
+          {intl.formatMessage({ id: 'settings' })}
         </button>
         <button
           type="button"
@@ -101,25 +103,25 @@ export function MemoryLinks({
           aria-pressed={showSources}
           onClick={() => setShowSources((v) => !v)}
         >
-          {`Sources${count > 0 ? ` (${count})` : ''}`}
+          {count > 0 ? intl.formatMessage({ id: 'sourcesCount' }, { count }) : intl.formatMessage({ id: 'sourcesLabel' })}
         </button>
         <button type="button" className="memory-link" onClick={() => setBankFor(q)}>
-          Data Bank
+          {intl.formatMessage({ id: 'dataBankTitle' })}
         </button>
       </div>
       {showSettings && <div className="memory-well">{settings}</div>}
       {showSources && (
         <div className="memory-well">
-          <p className="muted small">Include memories from other characters:</p>
+          <p className="muted small">{intl.formatMessage({ id: 'bankIncludeOthers' })}</p>
           {(sources?.choices ?? []).length === 0 ? (
-            <p className="muted small">No other characters available.</p>
+            <p className="muted small">{intl.formatMessage({ id: 'bankNoOthers' })}</p>
           ) : (
             sources!.choices!.map((c) => (
               <label key={c.id} className="tool-toggle">
                 <span>{c.name}</span>
                 <input
                   type="checkbox"
-                  aria-label={`Include memories from ${c.name}`}
+                  aria-label={intl.formatMessage({ id: 'bankIncludeFromName' }, { name: c.name })}
                   checked={(sources!.selected ?? []).includes(c.id)}
                   onChange={(e) => void toggleSource(c.id, e.target.checked)}
                 />
@@ -134,6 +136,7 @@ export function MemoryLinks({
 }
 
 function DataBankModal({ q, onClose }: { q: string; onClose: () => void }) {
+  const intl = useIntl();
   const [bank, setBank] = useState<BankState | null>(null);
   const [form, setForm] = useState<{ id: string | null; title: string; content: string } | null>(null);
   const [busy, setBusy] = useState('');
@@ -166,64 +169,64 @@ function DataBankModal({ q, onClose }: { q: string; onClose: () => void }) {
     if (!form || !form.title.trim() || !form.content.trim()) return;
     await act(
       { action: form.id ? 'edit' : 'add', id: form.id, title: form.title, content: form.content },
-      'Saving…',
+      intl.formatMessage({ id: 'saving' }),
     );
     setForm(null);
   };
 
   const importFile = async (f: File) => {
-    await act({ action: 'import', fileName: f.name, dataBase64: toBase64(await f.arrayBuffer()) }, 'Importing…');
+    await act({ action: 'import', fileName: f.name, dataBase64: toBase64(await f.arrayBuffer()) }, intl.formatMessage({ id: 'bankImporting' }));
   };
 
   const entries = bank?.entries ?? [];
   const unembedded = bank?.unembedded ?? 0;
   return (
     <div className="drawer-backdrop center" onClick={onClose}>
-      <div className="modal data-bank" role="dialog" aria-label="Data Bank" onClick={(e) => e.stopPropagation()}>
+      <div className="modal data-bank" role="dialog" aria-label={intl.formatMessage({ id: 'dataBankTitle' })} onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
-          <span>{`Data Bank — ${bank?.ownerName ?? ''}`}</span>
-          <button className="link-btn" onClick={onClose}>Close</button>
+          <span>{intl.formatMessage({ id: 'bankHeader' }, { owner: bank?.ownerName ?? '' })}</span>
+          <button className="link-btn" onClick={onClose}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         <p className="muted small">
-          {`${entries.length} entries, ${bank?.embedded ?? 0} embedded${unembedded > 0 ? `, ${unembedded} need embedding` : ''}`}
+          {intl.formatMessage({ id: 'bankStats' }, { entries: entries.length, embedded: bank?.embedded ?? 0 })}{unembedded > 0 ? intl.formatMessage({ id: 'bankStatsUnembedded' }, { count: unembedded }) : ''}
         </p>
         {busy && <p className="muted small">{busy}</p>}
         {bank?.note && <p className="muted small">{bank.note}</p>}
         {form ? (
           <div className="data-bank-form">
-            <strong>{form.id ? 'Edit Entry' : 'New Entry'}</strong>
+            <strong>{form.id ? intl.formatMessage({ id: 'bankEditEntry' }) : intl.formatMessage({ id: 'bankNewEntry' })}</strong>
             <label className="field">
-              <span className="muted small">Title</span>
+              <span className="muted small">{intl.formatMessage({ id: 'bankFieldTitle' })}</span>
               <input
                 value={form.title}
-                placeholder='e.g., "Backstory", "World Lore", "Character History"'
+                placeholder={intl.formatMessage({ id: 'bankTitlePlaceholder' })}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
               />
             </label>
             <label className="field">
-              <span className="muted small">Content</span>
+              <span className="muted small">{intl.formatMessage({ id: 'bankFieldContent' })}</span>
               <textarea
                 rows={8}
                 value={form.content}
-                placeholder="Enter knowledge text..."
+                placeholder={intl.formatMessage({ id: 'bankContentPlaceholder' })}
                 onChange={(e) => setForm({ ...form, content: e.target.value })}
               />
             </label>
             <div className="modal-actions">
-              <button onClick={() => setForm(null)}>Cancel</button>
+              <button onClick={() => setForm(null)}>{intl.formatMessage({ id: 'cancel' })}</button>
               <button className="primary" disabled={!form.title.trim() || !form.content.trim()} onClick={() => void save()}>
-                Save
+                {intl.formatMessage({ id: 'save' })}
               </button>
             </div>
           </div>
         ) : (
           <>
             <div className="tool-row">
-              <button onClick={() => setForm({ id: null, title: '', content: '' })}>Add Entry</button>
-              <button onClick={() => file.current?.click()}>Import File</button>
+              <button onClick={() => setForm({ id: null, title: '', content: '' })}>{intl.formatMessage({ id: 'bankAddEntry' })}</button>
+              <button onClick={() => file.current?.click()}>{intl.formatMessage({ id: 'bankImportFileButton' })}</button>
               {unembedded > 0 && (
-                <button disabled={busy !== ''} onClick={() => void act({ action: 'embed' }, 'Embedding…')}>
-                  {`Embed (${unembedded})`}
+                <button disabled={busy !== ''} onClick={() => void act({ action: 'embed' }, intl.formatMessage({ id: 'bankEmbedding' }))}>
+                  {intl.formatMessage({ id: 'bankEmbedButton' }, { count: unembedded })}
                 </button>
               )}
               <input
@@ -231,7 +234,7 @@ function DataBankModal({ q, onClose }: { q: string; onClose: () => void }) {
                 type="file"
                 hidden
                 accept={ACCEPT}
-                aria-label="Import a file into the Data Bank"
+                aria-label={intl.formatMessage({ id: 'bankImportFileAria' })}
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   e.target.value = '';
@@ -239,14 +242,14 @@ function DataBankModal({ q, onClose }: { q: string; onClose: () => void }) {
                 }}
               />
             </div>
-            <p className="muted small">Supports: .txt, .md, .pdf, .json, .csv, .xml, .html, .yml</p>
+            <p className="muted small">{intl.formatMessage({ id: 'bankSupports' })}</p>
             {entries.length === 0 ? (
               <div className="data-bank-empty">
-                <strong>No entries yet</strong>
+                <strong>{intl.formatMessage({ id: 'bankEmptyTitle' })}</strong>
                 <p className="muted small">
-                  Add text or import files to build a knowledge base.
+                  {intl.formatMessage({ id: 'bankEmptyBody' })}
                   <br />
-                  RAG retrieves matching entries during conversations.
+                  {intl.formatMessage({ id: 'bankEmptyRag' })}
                 </p>
               </div>
             ) : (
@@ -254,22 +257,22 @@ function DataBankModal({ q, onClose }: { q: string; onClose: () => void }) {
                 {entries.map((e) => (
                   <li key={e.id} className="data-bank-entry">
                     <div className="data-bank-entry-head">
-                      <span aria-label={e.embedded ? 'Embedded' : 'Not embedded'}>{e.embedded ? '●' : '○'}</span>
+                      <span aria-label={e.embedded ? intl.formatMessage({ id: 'bankEmbeddedAria' }) : intl.formatMessage({ id: 'bankNotEmbeddedAria' })}>{e.embedded ? '●' : '○'}</span>
                       <strong>{e.title}</strong>
                       <span className="muted small">{`${words(e.content)}w`}</span>
                       <button
                         className="link-btn"
-                        aria-label={`Edit ${e.title}`}
+                        aria-label={intl.formatMessage({ id: 'bankEditAria' }, { title: e.title })}
                         onClick={() => setForm({ id: e.id, title: e.title, content: e.content })}
                       >
-                        Edit
+                        {intl.formatMessage({ id: 'edit' })}
                       </button>
                       <button
                         className="link-btn"
-                        aria-label={`Delete ${e.title}`}
-                        onClick={() => void act({ action: 'delete', id: e.id }, 'Deleting…')}
+                        aria-label={intl.formatMessage({ id: 'bankDeleteAria' }, { title: e.title })}
+                        onClick={() => void act({ action: 'delete', id: e.id }, intl.formatMessage({ id: 'bankDeleting' }))}
                       >
-                        Delete
+                        {intl.formatMessage({ id: 'delete' })}
                       </button>
                     </div>
                     <p className="muted small">

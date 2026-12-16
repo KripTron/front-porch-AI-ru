@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show StoryClock;
 import 'package:front_porch_ai/services/services.dart';
@@ -83,20 +84,21 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
     return member != null && chat.isGroupMode && chat.realismEnabledFor(chat.characterIdFor(member));
   }
 
-  String _subtitle(ChatService chat) {
-    final time = TimeStrip.timeLabel(chat.timeService.timeOfDay);
+  String _subtitle(BuildContext context, ChatService chat) {
+    final l10n = stringsOf(context);
+    final time = TimeStrip.timeLabel(context, chat.timeService.timeOfDay);
     if (widget.isGroup) {
       final member = _groupMember;
       final on = _realismOn(chat);
       if (!on || member == null || member.isLite) {
-        return on ? time : 'Realism off · $time';
+        return on ? time : l10n.realismOffNoteTime(time);
       }
       final reads = BondReads.member(chat, member);
       final fixated = chat.getFixationForGroupCharacter(member) != null ? ' · 🧠' : '';
       return '${reads.shortTerm.tierName} · ${reads.trust.tierName} · '
           '$time$fixated';
     }
-    if (!chat.realismEnabled) return 'Realism off';
+    if (!chat.realismEnabled) return l10n.realismOffNote;
     final rel = chat.relationshipService;
     final fixated = rel.activeFixation.isNotEmpty ? ' · 🧠' : '';
     return '${rel.shortTermTierName} · ${rel.trustTierName} · $time$fixated';
@@ -104,6 +106,7 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final chat = widget.chat;
     final member = _groupMember;
     final realismOn = _realismOn(chat);
@@ -135,8 +138,8 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
       key: _accordionKey,
       id: 'character_state',
       emoji: '🎭',
-      title: 'Character State',
-      subtitle: _subtitle(chat),
+      title: l10n.characterStateTitle,
+      subtitle: _subtitle(context, chat),
       accent: AppColors.porchTerracottaOf(context),
       initiallyExpanded: widget.initiallyExpanded,
       onExpansionChanged: widget.onExpansionChanged,
@@ -194,6 +197,7 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
   }
 
   Widget _portion(BuildContext context, ChatService chat, String id) {
+    final l10n = stringsOf(context);
     final realismAllowed = realismAllowedOf(context);
     final member = _groupMember;
     final realismSwitch = chat.realismSwitchFor(member == null ? '' : chat.characterIdFor(member));
@@ -202,19 +206,14 @@ class CharacterStateGroupState extends State<CharacterStateGroup> {
       case 'realism_off':
         return Text(
           member?.isLite ?? false
-              ? 'Lite NPC — no realism or needs tracking for this guest.'
+              ? l10n.liteNpcNote
               : !realismAllowed
-              ? "The Realism Engine is off in Porch Life. This chat's "
-                    'own choice is kept.'
+              ? l10n.realismOffPorchLifeKept
               : widget.isGroup && !realismSwitch
-              ? 'The Realism Engine is off for ${member?.name ?? 'this '
-                            'character'} in this chat — flip the switch to track '
-                    'bond, trust, mood, and scene time for them.'
+              ? l10n.realismOffMember(member?.name ?? l10n.realismOffMemberFallback)
               : realismSwitch
-              ? 'Realism starts again when this reply finishes.'
-              : 'The Realism Engine is off for this chat — flip the '
-                    'switch to track bond, trust, mood, and scene time for '
-                    'this character.',
+              ? l10n.realismStartsAgain
+              : l10n.realismOffThisChat,
           style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
         );
       case 'bond_bars':

@@ -19,9 +19,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/storage/settings/web_search_settings.dart';
-import 'package:front_porch_ai/ui/settings/widgets/widgets.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 import 'porch_accordion.dart';
@@ -37,6 +37,7 @@ class WikiPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = context.watch<StorageService>();
     final chat = chatService;
     final current = chat.wikiBaseUrl;
@@ -45,11 +46,11 @@ class WikiPanel extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final selected = canonicalizeWikiUrl(current) ?? '';
-    final subtitle = selected.isEmpty ? 'off' : wikiHostLabel(selected);
+    final subtitle = selected.isEmpty ? l10n.noteSubOff : wikiHostLabel(selected);
     return PorchAccordion(
       id: 'wiki',
       emoji: '📖',
-      title: 'Wiki',
+      title: l10n.wikiChip,
       subtitle: subtitle,
       accent: AppColors.porchAmberOf(context),
       initiallyExpanded: initiallyExpanded,
@@ -59,9 +60,9 @@ class WikiPanel extends StatelessWidget {
         key: const Key('wiki-picker'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(kWikiUrlBlurb, style: TextStyle(fontSize: 12, height: 1.35, color: AppColors.textSecondary(context))),
+          Text(l10n.wikiScopeNote, style: TextStyle(fontSize: 12, height: 1.35, color: AppColors.textSecondary(context))),
           const SizedBox(height: 8),
-          _WikiChoice(label: 'None (off for this chat)', selected: selected.isEmpty, onTap: () => chat.setWikiBaseUrl('')),
+          _WikiChoice(label: l10n.wikiNoneOff, selected: selected.isEmpty, onTap: () => chat.setWikiBaseUrl('')),
           for (final url in urls) _WikiChoice(label: wikiHostLabel(url), selected: selected == url, onTap: () => chat.setWikiBaseUrl(url)),
         ],
       ),

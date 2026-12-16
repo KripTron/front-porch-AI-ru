@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import '../expandable_sidebar_text.dart';
@@ -44,6 +45,7 @@ class SummaryRecapField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final showEditor = editing || text.trim().isEmpty;
     return Padding(
       padding: const EdgeInsets.only(left: 20.0),
@@ -54,7 +56,7 @@ class SummaryRecapField extends StatelessWidget {
               minLines: 2,
               style: TextStyle(color: AppColors.textPrimary(context), fontSize: 12),
               decoration: InputDecoration(
-                hintText: 'No recap yet. It will generate after enough messages...',
+                hintText: l10n.recapNoRecap,
                 hintStyle: TextStyle(color: AppColors.textTertiary(context), fontSize: 12),
                 filled: true,
                 fillColor: AppColors.surfaceContainerOf(context),

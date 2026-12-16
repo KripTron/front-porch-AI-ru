@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -41,12 +42,13 @@ class MemorySourcesList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final charRepo = Provider.of<CharacterRepository>(context, listen: false);
     final otherChars = charRepo.characters.where((c) => !excludedIds.contains(characterEmbeddingId(c))).toList();
 
     if (otherChars.isEmpty) {
       return Text(
-        'No other characters available.',
+        l10n.bankNoOthers,
         style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context), fontStyle: FontStyle.italic),
       );
     }

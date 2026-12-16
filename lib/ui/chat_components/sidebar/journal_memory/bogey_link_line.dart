@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart' show GrowthRingData;
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -33,6 +34,7 @@ class BogeyLinkLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final owned = chatService.growthRingsForOwner(characterId);
     final boons = [
       for (final r in owned)
@@ -42,9 +44,8 @@ class BogeyLinkLine extends StatelessWidget {
     if (linked == null && boons.isEmpty) return const SizedBox.shrink();
     final honey = AppColors.porchHoneyOf(context);
     final label = linked == null
-        ? 'Not linked to a boon'
-        : 'Held back by ${linked.content} '
-              '(${_tierName(BoonsBogies.tierOf(linked))})';
+        ? l10n.bogeyNotLinked
+        : l10n.bogeyHeldBy(linked.content, _tierName(context, BoonsBogies.tierOf(linked)));
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Row(
@@ -66,7 +67,7 @@ class BogeyLinkLine extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
-                  linked == null ? 'Link' : 'Change',
+                  linked == null ? l10n.bogeyLinkButton : l10n.bogeyChangeButton,
                   style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: honey),
                 ),
               ),
@@ -76,16 +77,20 @@ class BogeyLinkLine extends StatelessWidget {
     );
   }
 
-  static String _tierName(String tier) => switch (tier) {
-    'master' => 'Master',
-    'skilled' => 'Skilled',
-    _ => 'Novice',
-  };
+  static String _tierName(BuildContext context, String tier) {
+    final l10n = stringsOf(context);
+    return switch (tier) {
+      'master' => l10n.bbTierMaster,
+      'skilled' => l10n.bbTierSkilled,
+      _ => l10n.bbTierNovice,
+    };
+  }
 
   Future<void> _pick(BuildContext context, List<GrowthRingData> boons, GrowthRingData? linked) async {
+    final l10n = stringsOf(context);
     final picked = await showWarmDialog<_LinkPick>(
       context,
-      title: 'Which boon holds this back?',
+      title: l10n.bogeyPickerTitle,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,11 +98,11 @@ class BogeyLinkLine extends StatelessWidget {
           Text('"${ring.content}"', style: TextStyle(fontSize: 12, color: AppColors.textSecondary(context))),
           const SizedBox(height: 8),
           for (final b in boons)
-            _option(context, label: '${b.content} (${_tierName(BoonsBogies.tierOf(b))})', selected: linked?.id == b.id, pick: _LinkPick(b.id)),
-          _option(context, label: 'No boon', selected: linked == null, pick: const _LinkPick(null)),
+            _option(context, label: l10n.bogeyPickerOption(b.content, _tierName(context, BoonsBogies.tierOf(b))), selected: linked?.id == b.id, pick: _LinkPick(b.id)),
+          _option(context, label: l10n.bogeyPickerNoBoon, selected: linked == null, pick: const _LinkPick(null)),
         ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel'))],
+      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(l10n.cancel))],
     );
     if (picked == null || picked.boonId == linked?.id) return;
     await setBogeyLink(chatService, characterId, ring.id, picked.boonId);

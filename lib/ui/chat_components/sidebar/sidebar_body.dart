@@ -24,6 +24,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/pages/home/open_section_env.dart';
@@ -203,6 +204,7 @@ class _SidebarBodyState extends State<SidebarBody> {
   }
 
   Widget _section(BuildContext context, ChatService chat, String id, int index) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final ui = storage.uiSettings;
     final isGroup = chat.isGroupMode;
@@ -265,12 +267,12 @@ class _SidebarBodyState extends State<SidebarBody> {
         return PorchAccordion(
           id: 'author_note',
           emoji: '📝',
-          title: "Author's Note",
+          title: l10n.authorNoteTitle,
           subtitle: !chat.authorNoteEnabled
-              ? 'off'
+              ? l10n.noteSubOff
               : chat.authorNote.trim().isEmpty
               ? null
-              : 'active · strength ${chat.authorNoteStrength}',
+              : l10n.noteSubActive(chat.authorNoteStrength),
           accent: AppColors.porchAmberOf(context),
           initiallyExpanded: ui.sidebarGroupExpanded('author_note', fallback: true),
           onExpansionChanged: (v) => ui.setSidebarGroupExpanded('author_note', v),
@@ -332,11 +334,11 @@ class _SidebarBodyState extends State<SidebarBody> {
           headerKey: _objectivesHeaderKey,
           id: 'objectives',
           emoji: '🎯',
-          title: 'Objectives',
+          title: l10n.objectivesLabel,
           subtitle: () {
             if (isGroup) return widget.focused.name;
             final goal = chat.primaryObjective?.objective.trim() ?? '';
-            return goal.isNotEmpty ? goal : 'auto · expand to steer';
+            return goal.isNotEmpty ? goal : l10n.objectivesSubAutoSteer;
           }(),
           accent: AppColors.porchHoneyOf(context),
           initiallyExpanded: ui.sidebarGroupExpanded('objectives', fallback: false),

@@ -7,6 +7,7 @@
 
 import { useState } from 'react';
 import { api } from '../api/client';
+import { useIntl } from 'react-intl';
 
 export interface ObjectiveTask {
   description: string;
@@ -33,13 +34,14 @@ export interface ObjectiveView {
 const TASK_COUNTS = [3, 4, 5, 6, 7, 8, 10];
 
 function SetAsideTag({ dormant }: { dormant?: boolean }) {
+  const intl = useIntl();
   if (!dormant) return null;
   return (
     <div
       className="obj-set-aside"
-      title="Set aside for now: the story cannot act on it yet. It comes back when it can."
+      title={intl.formatMessage({ id: 'objectivesSetAsideNowTooltip' })}
     >
-      <span aria-hidden>🌙</span> set aside
+      <span aria-hidden>🌙</span> {intl.formatMessage({ id: 'objectivesSetAsideTag' })}
     </div>
   );
 }
@@ -67,6 +69,7 @@ function TaskRow({
   onToggle: () => void;
   onRemove: () => void;
 }) {
+  const intl = useIntl();
   const stale = taskIsStale(task);
   const done = taskIsCompleted(task);
   return (
@@ -74,9 +77,9 @@ function TaskRow({
       <label className="task-item">
         <input type="checkbox" checked={done} disabled={stale} onChange={onToggle} />
         <span className={stale ? 'stale' : done ? 'done' : ''}>
-          {stale ? `${task.description}  · stale-skipped` : task.description}
+          {stale ? intl.formatMessage({ id: 'taskRowStaleDescription' }, { description: task.description }) : task.description}
         </span>
-        <button className="icon-btn" title="Remove" onClick={onRemove}>
+        <button className="icon-btn" title={intl.formatMessage({ id: 'objectivesTaskRemove' })} onClick={onRemove}>
           🗑
         </button>
       </label>
@@ -106,6 +109,7 @@ export function ObjectivesPanel({
   /** "3 landed · 1 let go" — the character's own goals in this chat. */
   tally?: string;
 }) {
+  const intl = useIntl();
   const [goal, setGoal] = useState('');
   const [taskDraft, setTaskDraft] = useState('');
   const [nsfwTasks, setNsfwTasks] = useState(false);
@@ -142,14 +146,14 @@ export function ObjectivesPanel({
   return (
     <details className="tool-section" open={checking}>
       <summary>
-        Objectives{obj || secondary.length > 0 ? '' : ' (none)'}
-        {checking && <span className="obj-checking-tag"> · checking…</span>}
+        {intl.formatMessage({ id: 'objectivesLabel' })}{obj || secondary.length > 0 ? '' : ` (${intl.formatMessage({ id: 'objectivesEmptyTag' })})`}
+        {checking && <span className="obj-checking-tag">{intl.formatMessage({ id: 'objCheckingTag' })}</span>}
       </summary>
       <div className="tool-body">
         {tally && <div className="obj-tally">{tally}</div>}
         {checking && (
           <div className="obj-checking">
-            <span className="proc-spinner sm" aria-hidden /> Checking objective &amp; task completion…
+            <span className="proc-spinner sm" aria-hidden /> {intl.formatMessage({ id: 'objCheckingCompletion' })}
           </div>
         )}
         {obj ? (
@@ -158,7 +162,7 @@ export function ObjectivesPanel({
               <strong>{obj.objective}</strong>
             </div>
             {obj.servedAmbition?.trim() && (
-              <div className="obj-ambition" title={`A step toward: ${obj.servedAmbition.trim()}`}>
+              <div className="obj-ambition" title={intl.formatMessage({ id: 'ambitionStepToward' }, { text: obj.servedAmbition.trim() })}>
                 🧭 {obj.servedAmbition.trim()}
               </div>
             )}
@@ -176,7 +180,7 @@ export function ObjectivesPanel({
               </ul>
             )}
             <label className="tool-toggle">
-              <span>NSFW tasks</span>
+              <span>{intl.formatMessage({ id: 'nsfwTasksLabel' })}</span>
               <input
                 type="checkbox"
                 checked={nsfwTasks}
@@ -195,10 +199,10 @@ export function ObjectivesPanel({
                   })
                 }
               >
-                Generate tasks
+                {intl.formatMessage({ id: 'generateTasksButton' })}
               </button>
               <select
-                aria-label="Task count"
+                aria-label={intl.formatMessage({ id: 'taskCountAria' })}
                 value={taskCount}
                 onChange={(e) => setTaskCount(Number(e.target.value))}
               >
@@ -208,11 +212,11 @@ export function ObjectivesPanel({
                   </option>
                 ))}
               </select>
-              <button onClick={() => postObjective({ action: 'clear', id: obj.id })}>Clear</button>
+              <button onClick={() => postObjective({ action: 'clear', id: obj.id })}>{intl.formatMessage({ id: 'objectivesClearButton' })}</button>
             </div>
             <div className="tool-row">
               <input
-                placeholder="Add a task manually…"
+                placeholder={intl.formatMessage({ id: 'addTaskManualPlaceholder' })}
                 value={taskDraft}
                 onChange={(e) => {
                   if (!taskDraft.trim() && e.target.value.trim()) {
@@ -225,14 +229,14 @@ export function ObjectivesPanel({
                 }}
               />
               <button disabled={!taskDraft.trim()} onClick={() => addManual(obj.id)}>
-                Add
+                {intl.formatMessage({ id: 'objectivesAddButton' })}
               </button>
             </div>
           </>
         ) : (
           <div className="tool-row">
             <input
-              placeholder="Set a goal for this character…"
+              placeholder={intl.formatMessage({ id: 'goalPlaceholder' })}
               value={goal}
               onChange={(e) => {
                 if (!goal.trim() && e.target.value.trim()) {
@@ -246,13 +250,13 @@ export function ObjectivesPanel({
               disabled={!goal.trim()}
               onClick={setGoalNow}
             >
-              Set
+              {intl.formatMessage({ id: 'objectivesSetButton' })}
             </button>
           </div>
         )}
         {secondary.length > 0 && (
           <>
-            <div className="muted small side-quest-label">Side quests</div>
+            <div className="muted small side-quest-label">{intl.formatMessage({ id: 'questSubLabel' })}</div>
             {secondary.map((sq) => {
               return (
                 <div className={`side-quest${sq.dormant ? ' obj-dormant' : ''}`} key={sq.id}>
@@ -263,7 +267,7 @@ export function ObjectivesPanel({
                     )}
                   </div>
                   {sq.servedAmbition?.trim() && (
-                    <div className="obj-ambition" title={`A step toward: ${sq.servedAmbition.trim()}`}>
+                    <div className="obj-ambition" title={intl.formatMessage({ id: 'ambitionStepToward' }, { text: sq.servedAmbition.trim() })}>
                       🧭 {sq.servedAmbition.trim()}
                     </div>
                   )}
@@ -282,9 +286,9 @@ export function ObjectivesPanel({
                   )}
                   <div className="tool-row">
                     <button onClick={() => postObjective({ action: 'promote', id: sq.id })}>
-                      Make primary
+                      {intl.formatMessage({ id: 'objectivesMakePrimary' })}
                     </button>
-                    <button onClick={() => postObjective({ action: 'clear', id: sq.id })}>Clear</button>
+                    <button onClick={() => postObjective({ action: 'clear', id: sq.id })}>{intl.formatMessage({ id: 'objectivesClearButton' })}</button>
                   </div>
                 </div>
               );

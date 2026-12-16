@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show PocketItem, PocketSection, Pockets;
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
@@ -34,6 +35,7 @@ class PocketsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final aside = [for (final e in pockets.setAsideOn(day)) e.item];
     if (pockets.worn.isEmpty && pockets.carrying.isEmpty && aside.isEmpty && onAdd == null) {
       return const SizedBox.shrink();
@@ -44,7 +46,7 @@ class PocketsRow extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Pockets & Wardrobe', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+            Text(l10n.pocketsWardrobeLabel, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
             if (onAdd != null)
               InkWell(
                 onTap: () => onAdd!(),
@@ -57,9 +59,9 @@ class PocketsRow extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         if (pockets.worn.isNotEmpty || onAdd != null)
-          _group(context, 'Wearing', pockets.worn, section: PocketSection.worn, emptyAction: pockets.worn.isEmpty && onAdd != null ? 'Put clothes on' : null),
-        if (pockets.carrying.isNotEmpty) _group(context, 'Carrying', pockets.carrying, section: PocketSection.carrying),
-        if (aside.isNotEmpty) _group(context, 'Set aside', aside, section: PocketSection.setAside, dimmed: true),
+          _group(context, l10n.pocketsWearing, pockets.worn, section: PocketSection.worn, emptyAction: pockets.worn.isEmpty && onAdd != null ? l10n.pocketsPutClothesOn : null),
+        if (pockets.carrying.isNotEmpty) _group(context, l10n.pocketsCarrying, pockets.carrying, section: PocketSection.carrying),
+        if (aside.isNotEmpty) _group(context, l10n.pocketsSetAside, aside, section: PocketSection.setAside, dimmed: true),
       ],
     );
   }

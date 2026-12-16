@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/chat_components/sidebar/sidebar_tokens.dart';
@@ -39,6 +40,7 @@ class _RagSettingsWellState extends State<RagSettingsWell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final accent = widget.accent;
     final group = widget.groupChat;
@@ -58,9 +60,9 @@ class _RagSettingsWellState extends State<RagSettingsWell> {
         children: [
           _sliderHeader(
             context,
-            title: 'Past moments per reply',
-            valueLabel: count == 0 ? 'All' : '$count',
-            hint: count == 0 ? 'Bring back every strong match (can get long).' : 'How many old moments to weave into each reply.',
+            title: l10n.ragPastMoments,
+            valueLabel: count == 0 ? l10n.ragAllValue : '$count',
+            hint: count == 0 ? l10n.ragBringBackHint : l10n.ragWeaveHintDesktop,
           ),
           SliderTheme(
             data: _sliderTheme(context),
@@ -85,11 +87,10 @@ class _RagSettingsWellState extends State<RagSettingsWell> {
           const SizedBox(height: 6),
           _sliderHeader(
             context,
-            title: 'How much of a moment to keep',
+            title: l10n.ragMomentKeep,
             valueLabel: '$window messages',
             hint:
-                'Each saved memory is a short stretch of chat. Larger keeps '
-                'more of the original scene; smaller is tighter.',
+                l10n.ragWindowHint,
           ),
           SliderTheme(
             data: _sliderTheme(context),
@@ -115,8 +116,7 @@ class _RagSettingsWellState extends State<RagSettingsWell> {
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
-                  'Private on this computer — uses a local embedding model, '
-                  'not the cloud.',
+                  l10n.ragPrivateNote,
                   style: TextStyle(fontSize: 10, height: 1.35, color: AppColors.textTertiary(context)),
                 ),
               ),

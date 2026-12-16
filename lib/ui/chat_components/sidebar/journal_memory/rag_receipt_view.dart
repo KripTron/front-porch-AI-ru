@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show kRagReceiptError, kRagReceiptNotOperational, kRagReceiptOk, kRagReceiptSkippedNoCues;
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/chat_components/chat_components.dart';
@@ -33,6 +34,7 @@ class RagReceiptView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final r = receipt;
     final injected = (r?['injected'] as List?) ?? const [];
     final trimmed = (r?['budget_trimmed'] as num?)?.toInt() ?? 0;
@@ -42,29 +44,20 @@ class RagReceiptView extends StatelessWidget {
     final String summary;
     if (r == null) {
       summary =
-          'Last reply: nothing had scrolled out of view — no lookup '
-          'needed.';
+          l10n.receiptNothingScrolled;
     } else if (status == kRagReceiptError) {
       summary =
-          'Last reply: tried to search the archive but the memory engine '
-          'hit an error — nothing was brought back.';
+          l10n.receiptEngineError;
     } else if (status == kRagReceiptSkippedNoCues) {
       summary =
-          'Last reply: older messages had scrolled out of view, but there '
-          'was no cue to look them up (quote the line to reach back).';
+          l10n.receiptNoCues;
     } else if (status == kRagReceiptNotOperational) {
       summary =
-          'Last reply: older messages had scrolled out of view, but the '
-          'memory engine is not ready — install/start Memory to look them up.';
+          l10n.receiptNotOperationalDesktop;
     } else if (injected.isEmpty) {
-      summary =
-          'Last reply: searched the archive — nothing relevant enough to '
-          'bring back.${_countsSuffix(trimmed, deduped)}';
+      summary = l10n.receiptSearchedNothing + _countsSuffix(context, trimmed, deduped);
     } else {
-      summary =
-          'Last reply: ${injected.length} '
-          '${injected.length == 1 ? 'memory' : 'memories'} woven in.'
-          '${_countsSuffix(trimmed, deduped)}';
+      summary = l10n.receiptWovenIn(injected.length) + _countsSuffix(context, trimmed, deduped);
     }
 
     return Container(
@@ -87,20 +80,22 @@ class RagReceiptView extends StatelessWidget {
     );
   }
 
-  static String _countsSuffix(int trimmed, int deduped) {
-    final parts = [if (trimmed > 0) '$trimmed trimmed for space', if (deduped > 0) '$deduped already covered by the journal'];
-    return parts.isEmpty ? '' : ' (${parts.join(', ')})';
+  static String _countsSuffix(BuildContext context, int trimmed, int deduped) {
+    final l10n = stringsOf(context);
+    final parts = [if (trimmed > 0) l10n.receiptSuffixTrimmed(trimmed), if (deduped > 0) l10n.receiptSuffixDeduped(deduped)];
+    return parts.isEmpty ? '' : l10n.receiptCountsWrap(parts.join(', '));
   }
 
   Widget _lineRow(BuildContext context, Map<String, dynamic> line) {
+    final l10n = stringsOf(context);
     final pos = (line['pos'] as num?)?.toInt();
     final day = (line['day'] as num?)?.toInt();
     final otherChat = line['other_chat'] == true;
     final preview = line['preview'] as String? ?? '';
     final stamp = otherChat
-        ? 'another chat'
+        ? l10n.receiptStampOtherChat
         : day != null
-        ? 'Day $day'
+        ? l10n.dayLabel(day)
         : null;
     final canJump = !otherChat && pos != null && onJumpToMessage != null;
 

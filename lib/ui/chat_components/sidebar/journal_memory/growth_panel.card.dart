@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -37,6 +38,7 @@ class GrowthPastSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Material(
       type: MaterialType.transparency,
       child: Theme(
@@ -46,7 +48,7 @@ class GrowthPastSection extends StatelessWidget {
           childrenPadding: const EdgeInsets.only(left: 20, bottom: 4),
           dense: true,
           visualDensity: VisualDensity.compact,
-          title: Text('Past growth (${past.length})', style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
+          title: Text(l10n.growthPastToggle(past.length), style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
           children: [
             for (final ring in past)
               Padding(
@@ -73,6 +75,7 @@ class GrowthRingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final isArchive = ring.category == GrowthPhysics.kArchiveCategory;
     final chipColor = GrowthPanel.categoryAccent(context, ring.category);
     final emerging = !isPast && GrowthPhysics.tierOf(ring) == 'emerging';
@@ -100,7 +103,7 @@ class GrowthRingCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(color: chipColor.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(4)),
                 child: Text(
-                  isArchive ? 'PRE-RINGS ARCHIVE' : GrowthPanel.categoryLabel(ring.category).toUpperCase(),
+                  isArchive ? l10n.growthPreRingsHeader : GrowthPanel.categoryLabel(context, ring.category).toUpperCase(),
                   style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: chipColor),
                 ),
               ),
@@ -163,6 +166,7 @@ class GrowthRingCard extends StatelessWidget {
   }
 
   Widget _menu(BuildContext context) {
+    final l10n = stringsOf(context);
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_horiz, size: 14, color: AppColors.iconSecondary(context)),
       padding: EdgeInsets.zero,
@@ -186,11 +190,11 @@ class GrowthRingCard extends StatelessWidget {
             if (!BoonsBogies.isBogey(ring)) {
               final ok = await showWarmDialog<bool>(
                 context,
-                title: 'Delete this ring forever?',
-                content: Text('This cannot be undone.', style: TextStyle(fontSize: 13, color: AppColors.textSecondary(context))),
+                title: l10n.growthDeleteConfirmTitle,
+                content: Text(l10n.growthCannotUndone, style: TextStyle(fontSize: 13, color: AppColors.textSecondary(context))),
                 actions: [
-                  TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
-                  FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Delete')),
+                  TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancel)),
+                  FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.delete)),
                 ],
               );
               if (ok != true) break;
@@ -201,12 +205,12 @@ class GrowthRingCard extends StatelessWidget {
       },
       itemBuilder: (_) => [
         if (!isPast) ...[
-          PopupMenuItem(value: 'pin', child: Text(ring.pinned ? 'Unpin' : 'Pin (never fades)')),
-          const PopupMenuItem(value: 'edit', child: Text('Edit wording')),
-          const PopupMenuItem(value: 'retire', child: Text('Retire to past')),
+          PopupMenuItem(value: 'pin', child: Text(ring.pinned ? l10n.growthUnpin : l10n.growthPinNeverFades)),
+          PopupMenuItem(value: 'edit', child: Text(l10n.growthEditWording)),
+          PopupMenuItem(value: 'retire', child: Text(l10n.growthRetireToPast)),
         ] else ...[
-          const PopupMenuItem(value: 'restore', child: Text('Bring back')),
-          const PopupMenuItem(value: 'delete', child: Text('Delete forever')),
+          PopupMenuItem(value: 'restore', child: Text(l10n.growthBringBack)),
+          PopupMenuItem(value: 'delete', child: Text(l10n.growthDeleteForever)),
         ],
       ],
     );

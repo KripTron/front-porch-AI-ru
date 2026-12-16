@@ -6,6 +6,7 @@
 // the bottom of a long diary list; this is their own surface, like Promises.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 
 interface BelongingRow {
@@ -29,6 +30,7 @@ export function BelongingsPanel({
   focusedId?: string | null;
   reloadKey: number;
 }) {
+  const intl = useIntl();
   const [data, setData] = useState<BelongingsData | null>(null);
 
   const load = useCallback(() => {
@@ -44,14 +46,11 @@ export function BelongingsPanel({
   }, [load, reloadKey]);
 
   const rows = data?.belongings ?? [];
-  if (data === null) return <p className="muted milestones-empty">Loading…</p>;
+  if (data === null) return <p className="muted milestones-empty">{intl.formatMessage({ id: 'loadingEllipsis' })}</p>;
   if (rows.length === 0) {
     return (
       <p className="muted milestones-empty">
-        No belongings notes yet. When {data?.ownerName ?? 'they'} set something
-        down, hand it over, or change outfits, a short placement memory lands
-        here — so &quot;where are my keys?&quot; has an answer without scrolling
-        the whole diary.
+        {intl.formatMessage({ id: 'belongingsEmpty' }, { name: data?.ownerName ?? intl.formatMessage({ id: 'belongingsOwnerFallback' }) })}
       </p>
     );
   }
@@ -62,9 +61,9 @@ export function BelongingsPanel({
         <div key={row.id} className={`belonging-row${row.pinned ? ' pinned' : ''}`}>
           <div className="belonging-text">{row.content}</div>
           <div className="muted small">
-            {row.storyDay != null ? `Day ${row.storyDay}` : 'Undated'}
+            {row.storyDay != null ? intl.formatMessage({ id: 'dayLabel' }, { day: row.storyDay }) : intl.formatMessage({ id: 'undatedLabel' })}
             {row.item ? ` · ${row.item}` : ''}
-            {row.pinned ? ' · pinned' : ''}
+            {row.pinned ? intl.formatMessage({ id: 'pinnedSuffix' }) : ''}
           </div>
         </div>
       ))}

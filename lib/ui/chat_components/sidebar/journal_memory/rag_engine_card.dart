@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/embedding_service.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/chat_components/sidebar/sidebar_tokens.dart';
@@ -30,6 +31,7 @@ class RagEngineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final emb = Provider.of<EmbeddingService>(context);
     final (color, title, detail) = _status(context, emb);
     final downloading = emb.isSettingUp;
@@ -100,7 +102,7 @@ class RagEngineCard extends StatelessWidget {
                         emb.runSetup();
                       },
                 icon: Icon(failed ? Icons.refresh : Icons.download, size: 14, color: AppColors.onAccentOf(context)),
-                label: Text(failed ? 'Retry setup' : 'Download model (~550 MB)', style: TextStyle(fontSize: 11, color: AppColors.onAccentOf(context))),
+                label: Text(failed ? l10n.ragRetrySetup : l10n.ragDownloadModel, style: TextStyle(fontSize: 11, color: AppColors.onAccentOf(context))),
                 style: TextButton.styleFrom(
                   backgroundColor: AppColors.formAccentOf(context),
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -117,27 +119,28 @@ class RagEngineCard extends StatelessWidget {
   }
 
   (Color, String, String?) _status(BuildContext context, EmbeddingService emb) {
+    final l10n = stringsOf(context);
     final green = AppColors.bondHighOf(context);
     final amber = AppColors.porchAmberOf(context);
     final red = AppColors.bondLowOf(context);
 
     if (emb.isAvailable) {
-      return (green, 'Memory engine ready', 'Runs fully on this computer.');
+      return (green, l10n.memoryEngineReadyDesktop, l10n.memoryRunsFully);
     }
     if (emb.isSettingUp) {
       final status = emb.setupStatus.trim();
-      return (amber, 'Setting up memory…', status.isEmpty ? 'Please wait.' : status);
+      return (amber, l10n.memorySettingUp, status.isEmpty ? l10n.memoryPleaseWait : status);
     }
     if (emb.setupError != null) {
-      return (red, 'Setup failed', _friendlyError(emb.setupError!));
+      return (red, l10n.memorySetupFailedTitle, _friendlyError(emb.setupError!));
     }
     if (emb.modelOnDisk) {
       if (emb.lastEngineError != null) {
-        return (red, 'Model found, but it won’t start', _friendlyError(emb.lastEngineError!));
+        return (red, l10n.memoryModelFound, _friendlyError(emb.lastEngineError!));
       }
-      return (amber, 'Starting memory engine…', 'Loading the local model.');
+      return (amber, l10n.memoryEngineStarting, l10n.memoryLoadingLocal);
     }
-    return (amber, 'Memory model not installed', 'One free download (~550 MB). Nothing leaves your machine after that.');
+    return (amber, l10n.memoryModelMissingTitle, l10n.memoryOneFreeDownload);
   }
 
   String _friendlyError(String raw) {

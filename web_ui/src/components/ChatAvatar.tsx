@@ -7,6 +7,7 @@
 // box for an empty/odd src WITHOUT firing onError.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 
 /**
@@ -113,6 +114,7 @@ export function LookSwiper({
   /** Passed through to [Portrait]; see its note (wide sidebar only). */
   initial?: string;
 }) {
+  const intl = useIntl();
   const [looks, setLooks] = useState<{ id: string }[]>([]);
   const [idx, setIdx] = useState(0); // 0 = base; 1..N = looks[idx-1]
   const lsKey = `fpai.look.${characterId}`;
@@ -174,14 +176,14 @@ export function LookSwiper({
           <button
             className="portrait-chevron left"
             onClick={() => flip(-1)}
-            aria-label="Previous look"
+            aria-label={intl.formatMessage({ id: 'portraitPrevLook' })}
           >
             ‹
           </button>
           <button
             className="portrait-chevron right"
             onClick={() => flip(1)}
-            aria-label="Next look"
+            aria-label={intl.formatMessage({ id: 'portraitNextLook' })}
           >
             ›
           </button>

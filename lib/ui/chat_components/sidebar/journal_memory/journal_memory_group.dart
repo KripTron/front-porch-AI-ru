@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -78,12 +79,13 @@ class JournalMemoryGroupState extends State<JournalMemoryGroup> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final showMemory = !widget.isLite;
     final ragOn = storage.memorySettings.ragEnabled && (!widget.isGroup || widget.chatService.groupRagEnabled);
-    final subtitle =
-        'Journal ${storage.memorySettings.journalEnabled ? 'on' : 'off'}'
-        '${showMemory ? ' · RAG ${ragOn ? 'on' : 'off'}' : ''}';
+    final journalState = storage.memorySettings.journalEnabled ? l10n.journalOn : l10n.journalOff;
+    final ragState = showMemory ? (ragOn ? l10n.ragOn : l10n.ragOff) : '';
+    final subtitle = ragState.isEmpty ? journalState : '$journalState · $ragState';
 
     final ui = storage.uiSettings;
     final visible = <String>['summary', if (!widget.isLite) 'journal', if (showMemory) 'memory', if (!widget.isLite) 'growth'];
@@ -94,7 +96,7 @@ class JournalMemoryGroupState extends State<JournalMemoryGroup> {
       key: _accordionKey,
       id: 'journal_memory',
       emoji: '📖',
-      title: 'Journal & Memory',
+      title: l10n.journalAndMemory,
       subtitle: subtitle,
       accent: AppColors.journalAccentOf(context),
       initiallyExpanded: widget.initiallyExpanded,

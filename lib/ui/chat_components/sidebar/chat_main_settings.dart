@@ -18,17 +18,19 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class ChatMainSettingsButton extends StatelessWidget {
-  const ChatMainSettingsButton({super.key, required this.onSelected, required this.items, this.label = 'Main Settings'});
+  const ChatMainSettingsButton({super.key, required this.onSelected, required this.items, this.label});
 
   final ValueChanged<String> onSelected;
   final List<PopupMenuEntry<String>> items;
-  final String label;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
@@ -50,7 +52,7 @@ class ChatMainSettingsButton extends StatelessWidget {
           offset: const Offset(0, 8),
           onSelected: onSelected,
           itemBuilder: (context) => items,
-          child: Text(label, textAlign: TextAlign.center),
+          child: Text(label ?? l10n.sidebarMainSettings, textAlign: TextAlign.center),
         ),
       ),
     );

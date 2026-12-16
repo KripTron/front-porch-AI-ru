@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -35,6 +36,7 @@ class ChaosPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final chaos = chat.chaosModeService;
     final freq = chaos.frequency;
     final memberId = member == null ? null : chat.characterIdFor(member!);
@@ -53,7 +55,7 @@ class ChaosPanel extends StatelessWidget {
       children: [
         SidebarSubHeader(
           icon: Icons.casino,
-          label: member == null ? 'Chaos Mode' : 'Chaos Mode · ${member!.name}',
+          label: member == null ? l10n.chaosPanelTitle : l10n.chaosPanelTitleMember(member!.name),
           accent: AppColors.chaosAccentOf(context),
           dragHandle: dragHandle,
           trailing: Switch(
@@ -70,7 +72,7 @@ class ChaosPanel extends StatelessWidget {
               Icon(Icons.casino_rounded, size: 12, color: pressureColor),
               const SizedBox(width: 6),
               Text(
-                'Pressure: $pressure%',
+                l10n.chaosPressureLabel(pressure),
                 style: TextStyle(fontSize: 11, color: pressureColor, fontWeight: FontWeight.w600),
               ),
             ],
@@ -93,7 +95,7 @@ class ChaosPanel extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Include spicy events',
+                    l10n.chaosIncludeSpicy,
                     style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context), fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -133,7 +135,7 @@ class ChaosPanel extends StatelessWidget {
                     Text(pending ? '⏳' : '🎰', style: const TextStyle(fontSize: 14)),
                     const SizedBox(width: 6),
                     Text(
-                      pending ? 'EVENT PENDING' : 'SPIN NOW',
+                      pending ? l10n.chaosEventPending : l10n.chaosSpinNow,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
@@ -152,11 +154,8 @@ class ChaosPanel extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             cooldown > 0
-                ? 'Settling down: no events for $cooldown more '
-                      '${cooldown == 1 ? 'message' : 'messages'}.'
-                : 'Auto-triggers grow more likely each turn.\n'
-                      'Base: ${freq.base}% · +${freq.growth}% per turn · '
-                      'cap: 100%',
+                ? l10n.chaosSettlingDown(cooldown)
+                : l10n.chaosAutoTriggersHint(freq.base, freq.growth),
             style: TextStyle(fontSize: 9, color: AppColors.textTertiary(context), height: 1.5),
             textAlign: TextAlign.center,
           ),

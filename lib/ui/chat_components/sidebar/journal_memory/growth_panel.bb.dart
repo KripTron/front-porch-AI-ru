@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:front_porch_ai/database/database.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -87,6 +88,7 @@ class BoonBogeyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final bogey = BoonsBogies.isBogey(ring);
     final color = bogey ? ChatColors.bogeyOf(context) : AppColors.porchHoneyOf(context);
     final tier = BoonsBogies.tierOf(ring);
@@ -96,8 +98,8 @@ class BoonBogeyCard extends StatelessWidget {
     final onCooldown = bogey && ring.bogeyCooldown > 0;
 
     final meta = <String>[
-      if (tier.isNotEmpty) _tierLabel(tier),
-      if (seeded) 'kit',
+      if (tier.isNotEmpty) _tierLabel(context, tier),
+      if (seeded) l10n.growthMetaKit,
       if (bogey && onCooldown) 'cooldown ${ring.bogeyCooldown}',
       if (bogey && !onCooldown) '${ring.bogeyPressure}%',
     ];
@@ -118,7 +120,7 @@ class BoonBogeyCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                 decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(4)),
                 child: Text(
-                  bogey ? 'BOGEY' : 'BOON',
+                  bogey ? l10n.bbChipBogeyUpper : l10n.bbChipBoonUpper,
                   style: TextStyle(fontSize: 8.5, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: color),
                 ),
               ),
@@ -141,7 +143,7 @@ class BoonBogeyCard extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
-                      'Undo',
+                      l10n.growthUndo,
                       style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: AppColors.textSecondary(context)),
                     ),
                   ),
@@ -196,26 +198,29 @@ class BoonBogeyCard extends StatelessWidget {
     );
   }
 
-  static String _tierLabel(String tier) => switch (tier) {
-    'master' => 'Master',
-    'skilled' => 'Skilled',
-    _ => 'Novice',
-  };
+  static String _tierLabel(BuildContext context, String tier) {
+    final l10n = stringsOf(context);
+    return switch (tier) {
+      'master' => l10n.bbTierMaster,
+      'skilled' => l10n.bbTierSkilled,
+      _ => l10n.bbTierNovice,
+    };
+  }
 
   Future<void> _undo(BuildContext context) async {
+    final l10n = stringsOf(context);
     final sessionId = chatService.currentSessionId;
     if (sessionId == null) return;
     final ok = await showWarmDialog<bool>(
       context,
-      title: 'Undo the last change?',
+      title: l10n.growthUndoConfirmTitle,
       content: Text(
-        'This reverts "${ring.content}" to the value it had before the last '
-        'growth change. There is no redo.',
+        l10n.growthUndoConfirmBody(ring.content),
         style: TextStyle(fontSize: 13, color: AppColors.textSecondary(context)),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Keep it')),
-        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: const Text('Undo')),
+        TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.growthKeepIt)),
+        FilledButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.growthUndo)),
       ],
     );
     if (ok != true) return;
@@ -223,6 +228,7 @@ class BoonBogeyCard extends StatelessWidget {
   }
 
   Widget _menu(BuildContext context) {
+    final l10n = stringsOf(context);
     return PopupMenuButton<String>(
       icon: Icon(Icons.more_horiz, size: 14, color: AppColors.iconSecondary(context)),
       padding: EdgeInsets.zero,
@@ -242,9 +248,9 @@ class BoonBogeyCard extends StatelessWidget {
         }
       },
       itemBuilder: (_) => [
-        PopupMenuItem(value: 'pin', child: Text(ring.pinned ? 'Unpin' : 'Pin (never fades on its own)')),
-        const PopupMenuItem(value: 'edit', child: Text('Edit wording')),
-        const PopupMenuItem(value: 'retire', child: Text('Retire to past')),
+        PopupMenuItem(value: 'pin', child: Text(ring.pinned ? l10n.growthUnpin : l10n.growthPinNeverFadesAlone)),
+        PopupMenuItem(value: 'edit', child: Text(l10n.growthEditWording)),
+        PopupMenuItem(value: 'retire', child: Text(l10n.growthRetireToPast)),
       ],
     );
   }
@@ -258,6 +264,7 @@ class GrowthKitOfferBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final honey = AppColors.porchHoneyOf(context);
     final who = offer.names.length == 1 ? offer.names.first : offer.names.join(', ');
     return Padding(
@@ -278,10 +285,7 @@ class GrowthKitOfferBanner extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'The character cards carry a Boons & Bogies kit for '
-                    '$who (${offer.entryCount} '
-                    '${offer.entryCount == 1 ? 'entry' : 'entries'}). '
-                    'Seed it into this chat?',
+                    l10n.kitOfferDesktop(offer.entryCount, who),
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: honey),
                   ),
                 ),
@@ -298,7 +302,7 @@ class GrowthKitOfferBanner extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   onPressed: chatService.declineGrowthKit,
-                  child: Text('Not now', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                  child: Text(l10n.kitNotNow, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                 ),
                 TextButton(
                   style: TextButton.styleFrom(
@@ -308,7 +312,7 @@ class GrowthKitOfferBanner extends StatelessWidget {
                   ),
                   onPressed: chatService.acceptGrowthKit,
                   child: Text(
-                    'Seed kit',
+                    l10n.kitSeedButton,
                     style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: honey),
                   ),
                 ),

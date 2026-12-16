@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/pages/worlds/world_library_rows.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
@@ -10,6 +11,7 @@ import 'package:front_porch_ai/services/world_chain.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 Future<bool> confirmChatPlaceChange(BuildContext context, {required String title, required String body}) async {
+  final l10n = stringsOf(context);
   final result = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -17,8 +19,8 @@ Future<bool> confirmChatPlaceChange(BuildContext context, {required String title
       title: Text(title),
       content: Text(body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Continue')),
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.continueAction)),
       ],
     ),
   );
@@ -32,6 +34,7 @@ Future<void> showAttachPlacePicker(
   required String? primaryId,
   required List<String> loreIds,
 }) async {
+  final l10n = stringsOf(context);
   final attachedIds = {?primaryId, ...loreIds};
   final available = [
     for (final w in libraryDisplayOrder(places))
@@ -39,7 +42,7 @@ Future<void> showAttachPlacePicker(
   ];
   if (available.isEmpty) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All places are already attached.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.placesAllAttached)));
     }
     return;
   }
@@ -64,7 +67,7 @@ Future<void> showAttachPlacePicker(
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Attach place',
+                      l10n.placesAttachPlace,
                       style: TextStyle(color: AppColors.textPrimary(ctx), fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                   ),
@@ -99,11 +102,11 @@ Future<void> showAttachPlacePicker(
                     title: Text(w.name, style: TextStyle(color: AppColors.textPrimary(ctx))),
                     subtitle: Text(
                       [
-                        if (parent != null) 'inside ${parent.name}',
+                        if (parent != null) l10n.placesInsideName(parent.name),
                         if (w.description.trim().isNotEmpty)
                           w.description
                         else if (parent == null)
-                          primaryId == null ? 'Will be used as setting' : 'Will be added as lore',
+                          primaryId == null ? l10n.placesWillBeSetting : l10n.placesWillBeLore,
                       ].join(' — '),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -142,12 +145,12 @@ Future<void> showAttachPlacePicker(
     context: context,
     builder: (ctx) => AlertDialog(
       backgroundColor: AppColors.surfaceOf(ctx),
-      title: Text('Attach ${chosen.name}'),
-      content: const Text('Add as lore, or replace the current setting?'),
+      title: Text(l10n.placesAttachName(chosen.name)),
+      content: Text(l10n.placesAttachChooseQuestion),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: const Text('Cancel')),
-        TextButton(onPressed: () => Navigator.pop(ctx, 'lore'), child: const Text('Add as lore')),
-        FilledButton(onPressed: () => Navigator.pop(ctx, 'setting'), child: const Text('Use as setting')),
+        TextButton(onPressed: () => Navigator.pop(ctx, 'cancel'), child: Text(l10n.cancel)),
+        TextButton(onPressed: () => Navigator.pop(ctx, 'lore'), child: Text(l10n.placesAddAsLore)),
+        FilledButton(onPressed: () => Navigator.pop(ctx, 'setting'), child: Text(l10n.placesUseAsSetting)),
       ],
     ),
   );
@@ -158,8 +161,8 @@ Future<void> showAttachPlacePicker(
   }
   final ok = await confirmChatPlaceChange(
     context,
-    title: 'Replace setting?',
-    body: 'Replace setting? Weather and room description will switch to ${setting.name}.',
+    title: l10n.placesReplaceSettingTitle,
+    body: l10n.placesReplaceSettingBody(setting.name),
   );
   if (!ok) return;
   await chat.setChatPlaceSlots(primaryId: setting.id, loreIds: [livePrimary, ...loreBesideSetting]);

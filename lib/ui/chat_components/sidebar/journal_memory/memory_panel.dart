@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/chat/group_memory.dart';
@@ -138,6 +139,7 @@ class _MemoryPanelState extends State<MemoryPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final enabled = _enabled(storage);
     final accent = AppColors.journalAccentOf(context);
@@ -147,7 +149,7 @@ class _MemoryPanelState extends State<MemoryPanel> {
       children: [
         SidebarSubHeader(
           icon: Icons.psychology,
-          label: 'Memory (RAG)',
+          label: l10n.memoryRagTitle,
           accent: accent,
           dimmed: _switchLocked(storage),
           dragHandle: widget.dragHandle,
@@ -192,7 +194,7 @@ class _MemoryPanelState extends State<MemoryPanel> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              'Retrieve relevant past messages that have fallen out of context, including from other characters\' conversations.',
+              l10n.memoryRagOffNote,
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             ),
           ),
@@ -209,14 +211,14 @@ class _MemoryPanelState extends State<MemoryPanel> {
             children: [
               _link(
                 icon: Icons.tune,
-                label: 'Settings',
+                label: l10n.settings,
                 color: _showSettings ? accent : AppColors.textTertiary(context),
                 iconColor: _showSettings ? accent : AppColors.iconSecondary(context),
                 onTap: () => setState(() => _showSettings = !_showSettings),
               ),
               _link(
                 icon: Icons.people,
-                label: 'Sources${_selectedSources.isNotEmpty ? ' (${_selectedSources.length})' : ''}',
+                label: _selectedSources.isEmpty ? l10n.sourcesLabel : l10n.sourcesCount(_selectedSources.length),
                 color: _showSources ? accent : AppColors.textTertiary(context),
                 iconColor: _showSources ? accent : AppColors.iconSecondary(context),
                 onTap: () {
@@ -226,7 +228,7 @@ class _MemoryPanelState extends State<MemoryPanel> {
               ),
               _link(
                 icon: Icons.library_books,
-                label: 'Data Bank',
+                label: l10n.dataBankTitle,
                 color: AppColors.textTertiary(context),
                 iconColor: AppColors.iconSecondary(context),
                 onTap: () {
@@ -255,7 +257,7 @@ class _MemoryPanelState extends State<MemoryPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Include memories from other characters:', style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
+                  Text(l10n.bankIncludeOthers, style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
                   const SizedBox(height: 6),
                   MemorySourcesList(
                     excludedIds: _excludedSourceIds(),

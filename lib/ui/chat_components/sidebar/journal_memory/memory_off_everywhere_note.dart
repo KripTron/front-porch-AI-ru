@@ -18,18 +18,18 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class MemoryOffEverywhereNote extends StatelessWidget {
   const MemoryOffEverywhereNote({super.key});
 
-  static const text =
-      "Memory is off for every chat. Turn it on in a one-on-one chat's "
-      "sidebar. This group's choice is kept.";
-
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 4),
-    child: Text(text, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
-  );
+  Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(l10n.memoryOffEverywhere, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
+    );
+  }
 }

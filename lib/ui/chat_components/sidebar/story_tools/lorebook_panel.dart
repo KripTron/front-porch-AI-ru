@@ -19,14 +19,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import '../sidebar_tokens.dart';
-
-const kGroupLorebookUnreadableSidebarNote =
-    "This group's lorebook couldn't be read, so its entries aren't being "
-    'used. Open Edit group, Lorebook tab, to bring it back.';
 
 Color _loreDotColor(BuildContext context, LorebookEntry entry, bool injected) {
   if (!injected) return AppColors.textTertiary(context).withValues(alpha: 0.5);
@@ -35,14 +32,15 @@ Color _loreDotColor(BuildContext context, LorebookEntry entry, bool injected) {
 }
 
 Widget? loreTimerPill(BuildContext context, ChatService chat, LorebookEntry e) {
+  final l10n = stringsOf(context);
   final len = chat.messages.length;
   final sticky = chat.loreTimedEffects.stickyRemaining(e, len);
   if (sticky > 0) {
-    return _pill(context, 'sticky $sticky', AppColors.bondHighOf(context));
+    return _pill(context, l10n.lorePillSticky(sticky), AppColors.bondHighOf(context));
   }
   final cooldown = chat.loreTimedEffects.cooldownRemaining(e, len);
   if (cooldown > 0) {
-    return _pill(context, 'cooldown $cooldown', AppColors.porchHoneyOf(context));
+    return _pill(context, l10n.growthMetaCooldown(cooldown), AppColors.porchHoneyOf(context));
   }
   return null;
 }
@@ -114,6 +112,7 @@ class LoreTokenMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final used = chat.lastLoreTokens;
     final budget = chat.lastLoreBudget;
     if (budget <= 0) return const SizedBox.shrink();
@@ -138,9 +137,8 @@ class LoreTokenMeter extends StatelessWidget {
           const SizedBox(height: 3),
           Text(
             overflowed
-                ? 'lore in prompt: $used / $budget tokens — '
-                      '${chat.lastLoreOverflow.length} dropped'
-                : 'lore in prompt: $used / $budget tokens',
+                ? l10n.loreInPromptOverflow(used, budget, chat.lastLoreOverflow.length)
+                : l10n.loreInPrompt(used, budget),
             style: TextStyle(fontSize: 10, color: overflowed ? color : AppColors.textTertiary(context)),
           ),
         ],
@@ -160,6 +158,7 @@ class WouldTriggerStrip extends StatelessWidget {
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: draft,
       builder: (context, value, _) {
+        final l10n = stringsOf(context);
         final hits = chat.previewLoreTriggers(value.text);
         if (hits.isEmpty) return const SizedBox.shrink();
         return Container(
@@ -173,7 +172,7 @@ class WouldTriggerStrip extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'WOULD TRIGGER NEXT',
+                l10n.wouldTriggerNext,
                 style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: honey),
               ),
               const SizedBox(height: 4),
@@ -182,7 +181,7 @@ class WouldTriggerStrip extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   for (final e in hits.take(6)) _pill(context, e.displayName, honey),
-                  if (hits.length > 6) _pill(context, '+${hits.length - 6} more', honey),
+                  if (hits.length > 6) _pill(context, l10n.moreCountBadge(hits.length - 6), honey),
                 ],
               ),
             ],
@@ -207,6 +206,7 @@ class LorebookSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final entries = character.lorebook != null && character.lorebook!.entries.isNotEmpty
         ? character.lorebook!.entries.where((e) => e.enabled).toList()
         : <LorebookEntry>[];
@@ -216,7 +216,7 @@ class LorebookSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SidebarSubHeader(icon: Icons.menu_book, label: 'Lorebook', accent: AppColors.porchHoneyOf(context), dragHandle: dragHandle),
+        SidebarSubHeader(icon: Icons.menu_book, label: l10n.lorebookSectionTitle, accent: AppColors.porchHoneyOf(context), dragHandle: dragHandle),
         const SizedBox(height: 4),
         Padding(
           padding: const EdgeInsets.only(left: 20.0),
@@ -225,9 +225,9 @@ class LorebookSection extends StatelessWidget {
             children: [
               if (chat != null) LoreTokenMeter(chat: chat),
               if (!hasLorebook)
-                Text('No lorebook entries.', style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
+                Text(l10n.lorebookNoEntries, style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
               else if (entries.isEmpty)
-                Text('No enabled entries.', style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
+                Text(l10n.lorebookNoEnabled, style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +235,7 @@ class LorebookSection extends StatelessWidget {
                     for (final entry in entries)
                       LoreEntryRow(
                         entry: entry,
-                        label: entry.key.isEmpty && entry.constant ? 'Always Active' : entry.displayName,
+                        label: entry.key.isEmpty && entry.constant ? l10n.lorebookAlwaysActive : entry.displayName,
                         verticalPadding: 4,
                         injected: activeLore.contains(entry),
                         pill: chat == null ? null : loreTimerPill(context, chat, entry),
@@ -261,6 +261,7 @@ class GroupLorebookSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final activeEntries = chatService.getActiveGroupLoreEntries();
 
     return Column(
@@ -268,7 +269,7 @@ class GroupLorebookSection extends StatelessWidget {
       children: [
         SidebarSubHeader(
           icon: Icons.menu_book,
-          label: 'Lorebook',
+          label: l10n.lorebookSectionTitle,
           accent: AppColors.porchHoneyOf(context),
           dragHandle: dragHandle,
           trailing: activeEntries.isNotEmpty
@@ -289,10 +290,10 @@ class GroupLorebookSection extends StatelessWidget {
               if (chatService.groupLorebookUnreadable)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(kGroupLorebookUnreadableSidebarNote, style: TextStyle(color: AppColors.porchAmberOf(context), fontSize: 12)),
+                  child: Text(l10n.groupLorebookUnreadable, style: TextStyle(color: AppColors.porchAmberOf(context), fontSize: 12)),
                 ),
               if (activeEntries.isEmpty)
-                Text('No active lorebook entries.', style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
+                Text(l10n.lorebookNoActiveEntries, style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
               else
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/lorebook_entry_dialog.dart';
 import 'package:front_porch_ai/ui/pages/import_lorebook_page.dart';
@@ -46,6 +47,7 @@ class ChatLorebookSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final entries = chatService.chatLorebook.entries;
     final honey = AppColors.porchHoneyOf(context);
     final injected = chatService.currentlyActiveLoreEntries();
@@ -55,7 +57,7 @@ class ChatLorebookSection extends StatelessWidget {
       children: [
         SidebarSubHeader(
           icon: Icons.chat_bubble_outline,
-          label: 'This Chat',
+          label: l10n.chatLorebookThisChat,
           accent: honey,
           dragHandle: dragHandle,
           trailing: Row(
@@ -85,7 +87,7 @@ class ChatLorebookSection extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 20.0),
           child: entries.isEmpty
-              ? Text('Lore for this conversation only — nothing here yet.', style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
+              ? Text(l10n.chatLorebookEmpty, style: TextStyle(color: AppColors.textTertiary(context), fontSize: 12))
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

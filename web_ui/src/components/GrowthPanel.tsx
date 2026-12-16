@@ -10,6 +10,7 @@
 // participant, so a member's timeline is identical to a 1:1 timeline.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import { editorOwner, type EditorOwner } from '../editorOwner';
 import { GrowthReviewModal } from './GrowthReviewModal';
@@ -51,16 +52,25 @@ interface GrowthData {
 }
 
 const TIERS: Array<[GrowthRing['tier'], string]> = [
-  ['established', 'Established'],
-  ['developing', 'Developing'],
-  ['emerging', 'Emerging'],
+  ['established', 'growthTierEstablished'],
+  ['developing', 'growthTierDeveloping'],
+  ['emerging', 'growthTierEmerging'],
 ];
 const CATEGORIES = ['trait', 'stance', 'habit', 'skill', 'scar', 'bogey'];
 
 const TIER_LABEL: Record<string, string> = {
-  novice: 'Novice',
-  skilled: 'Skilled',
-  master: 'Master',
+  novice: 'bbTierNovice',
+  skilled: 'bbTierSkilled',
+  master: 'bbTierMaster',
+};
+
+const CATEGORY_KEY: Record<string, string> = {
+  trait: 'growthCatTrait',
+  stance: 'growthCatStance',
+  habit: 'growthCatHabit',
+  skill: 'growthCatSkill',
+  scar: 'growthCatScar',
+  bogey: 'growthCatBogey',
 };
 
 type ConfirmCopy = {
@@ -145,6 +155,7 @@ function RingEditor({
   onSave: (text: string, category: string) => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
   const startCategory = CATEGORIES.includes(initialCategory) ? initialCategory : 'trait';
   const [text, setText] = useState(initialText);
   const [category, setCategory] = useState(startCategory);
@@ -158,13 +169,13 @@ function RingEditor({
       <div className="modal growth-editor" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-head">
           <span>{title}</span>
-          <button className="link-btn" onClick={dismiss}>Close</button>
+          <button className="link-btn" onClick={dismiss}>{intl.formatMessage({ id: 'close' })}</button>
         </div>
         <textarea
           rows={3}
           autoFocus
           maxLength={200}
-          placeholder='One sentence of change — "Has started guarding {{user}}&apos;s sleep."'
+          placeholder={intl.formatMessage({ id: 'growthEditorPlaceholder' }, { user: '{{user}}' })}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
@@ -175,18 +186,18 @@ function RingEditor({
               className={`growth-chip selectable cat-${c}${category === c ? ' selected' : ''}`}
               onClick={() => setCategory(c)}
             >
-              {c}
+              {CATEGORY_KEY[c] ? intl.formatMessage({ id: CATEGORY_KEY[c] }) : c}
             </button>
           ))}
         </div>
         <div className="modal-actions">
-          <button onClick={dismiss}>Cancel</button>
+          <button onClick={dismiss}>{intl.formatMessage({ id: 'cancel' })}</button>
           <button
             className="primary"
             disabled={!text.trim()}
             onClick={() => onSave(text.trim(), category)}
           >
-            Save
+            {intl.formatMessage({ id: 'save' })}
           </button>
         </div>
       </div>
@@ -217,31 +228,34 @@ export function GrowthRingRow({
    *  way, so pass it wherever a transcript can be scrolled. */
   onJumpToMessage?: (index: number) => void;
 }) {
+  const intl = useIntl();
   const r = ring;
   const isBogey = r.kind === 'bogey';
   const isBoon = r.kind === 'boon';
   const chipClass = isBogey ? 'cat-bogey' : isBoon ? 'cat-boon' : `cat-${r.category}`;
   const chipText = isBogey
-    ? 'Bogey'
+    ? intl.formatMessage({ id: 'bbChipBogey' })
     : isBoon
-      ? 'Boon'
+      ? intl.formatMessage({ id: 'bbChipBoon' })
       : r.category === 'archive'
-        ? 'pre-rings archive'
-        : r.category;
+        ? intl.formatMessage({ id: 'growthPreRingsChip' })
+        : CATEGORY_KEY[r.category]
+          ? intl.formatMessage({ id: CATEGORY_KEY[r.category] })
+          : r.category;
   const meta: string[] = [];
-  if (isBoon || isBogey) meta.push(TIER_LABEL[r.bbTier ?? ''] ?? 'Novice');
-  if (r.seeded) meta.push('kit');
-  if (isBogey && (r.cooldown ?? 0) > 0) meta.push(`cooldown ${r.cooldown}`);
+  if (isBoon || isBogey) meta.push(intl.formatMessage({ id: TIER_LABEL[r.bbTier ?? ''] ?? 'bbTierNovice' }));
+  if (r.seeded) meta.push(intl.formatMessage({ id: 'growthMetaKit' }));
+  if (isBogey && (r.cooldown ?? 0) > 0) meta.push(intl.formatMessage({ id: 'growthMetaCooldown' }, { count: r.cooldown }));
   if (isBogey && (r.cooldown ?? 0) === 0) meta.push(`${r.pressure ?? 0}%`);
   const meter = isBogey ? Math.min(100, r.pressure ?? 0) / 100 : r.strength;
   const [confirm, setConfirm] = useState<ConfirmCopy | null>(null);
   const ask = (copy: ConfirmCopy, then: () => void) => setConfirm({ ...copy, then });
   const showMenu = act != null || setEditor != null;
   const pinLabel = r.pinned
-    ? 'Unpin'
+    ? intl.formatMessage({ id: 'growthUnpin' })
     : isBoon || isBogey
-      ? 'Pin (never fades on its own)'
-      : 'Pin (never fades)';
+      ? intl.formatMessage({ id: 'growthPinNeverFadesAlone' })
+      : intl.formatMessage({ id: 'growthPinNeverFades' });
   return (
     <div
       key={r.id}
@@ -250,41 +264,41 @@ export function GrowthRingRow({
       <div className="growth-ring-top">
         <span className={`growth-chip ${chipClass}`}>{chipText}</span>
         {meta.length > 0 && <span className="growth-bb-meta">{meta.join(' · ')}</span>}
-        {r.pinned && <span className="growth-pin" title="Pinned — never fades">📌</span>}
+        {r.pinned && <span className="growth-pin" title={intl.formatMessage({ id: 'growthPinnedTooltip' })}>📌</span>}
         <span className="grow" />
         {!isPast && r.canUndo && (
           <button
             className="link-btn growth-undo"
-            title="Undo the last change"
+            title={intl.formatMessage({ id: 'growthUndoTooltip' })}
             onClick={() =>
               ask(
                 {
-                  title: 'Undo the last change?',
-                  message: `This reverts "${r.content}" to the value it had before the last growth change. There is no redo.`,
-                  confirmLabel: 'Undo',
-                  cancelLabel: 'Keep it',
+                  title: intl.formatMessage({ id: 'growthUndoConfirmTitle' }),
+                  message: intl.formatMessage({ id: 'growthUndoConfirmBody' }, { content: r.content }),
+                  confirmLabel: intl.formatMessage({ id: 'growthUndo' }),
+                  cancelLabel: intl.formatMessage({ id: 'growthKeepIt' }),
                 },
                 () => act?.('undoBb', { ringId: r.id }),
               )
             }
           >
-            Undo
+            {intl.formatMessage({ id: 'growthUndo' })}
           </button>
         )}
         {showMenu && (
           <RingMenu
-            label="Ring actions"
+            label={intl.formatMessage({ id: 'growthRingActions' })}
             items={
               !isPast
                 ? [
                     { label: pinLabel, onSelect: () => act?.('pin', { ringId: r.id }) },
-                    { label: 'Edit wording', onSelect: () => setEditor?.({ mode: 'edit', ring: r }) },
-                    { label: 'Retire to past', onSelect: () => act?.('retire', { ringId: r.id }) },
+                    { label: intl.formatMessage({ id: 'growthEditWording' }), onSelect: () => setEditor?.({ mode: 'edit', ring: r }) },
+                    { label: intl.formatMessage({ id: 'growthRetireToPast' }), onSelect: () => act?.('retire', { ringId: r.id }) },
                   ]
                 : [
-                    { label: 'Bring back', onSelect: () => act?.('restore', { ringId: r.id }) },
+                    { label: intl.formatMessage({ id: 'growthBringBack' }), onSelect: () => act?.('restore', { ringId: r.id }) },
                     {
-                      label: 'Delete forever',
+                      label: intl.formatMessage({ id: 'growthDeleteForever' }),
                       onSelect: () => {
                         if (isBogey) {
                           act?.('delete', { ringId: r.id });
@@ -292,9 +306,9 @@ export function GrowthRingRow({
                         }
                         ask(
                           {
-                            title: 'Delete this ring forever?',
-                            message: 'This cannot be undone.',
-                            confirmLabel: 'Delete',
+                            title: intl.formatMessage({ id: 'growthDeleteConfirmTitle' }),
+                            message: intl.formatMessage({ id: 'growthCannotUndone' }),
+                            confirmLabel: intl.formatMessage({ id: 'delete' }),
                             danger: true,
                           },
                           () => act?.('delete', { ringId: r.id }),
@@ -321,8 +335,8 @@ export function GrowthRingRow({
             disabled={!onJumpToMessage}
             title={
               onJumpToMessage
-                ? `Go to message #${p + 1}`
-                : `Earned at message #${p + 1}`
+                ? intl.formatMessage({ id: 'journalReceiptGo' }, { count: p + 1 })
+                : intl.formatMessage({ id: 'growthReceiptEarned' }, { count: p + 1 })
             }
             onClick={() => onJumpToMessage?.(p)}
           >
@@ -356,6 +370,7 @@ export function GrowthPanel({
   /** Receipt tap-to-jump, handed to every ring card. */
   onJumpToMessage?: (index: number) => void;
 }) {
+  const intl = useIntl();
   const [d, setD] = useState<GrowthData | null>(null);
   const [showPast, setShowPast] = useState(false);
   const [showReview, setShowReview] = useState(false);
@@ -420,26 +435,26 @@ export function GrowthPanel({
     <div className="growth-panel">
       {(d.reviewPending ?? 0) > 0 && (
         <button className="growth-review-banner" onClick={() => setShowReview(true)}>
-          🌱 <strong>{d.name} has grown</strong> — {d.reviewPending} proposal(s) waiting. Tap to review.
+          🌱 <strong>{intl.formatMessage({ id: 'growthGrownBanner' }, { name: d.name, count: d.reviewPending })}</strong>
         </button>
       )}
       {d.kitOffer && (
-        <div className="growth-review-banner kit" role="region" aria-label="Card kit offer">
-          🎲 <span><strong>Kit from the cards</strong> — the character cards carry a Boons &amp; Bogies kit for {d.kitOffer.names.join(', ')} ({d.kitOffer.entryCount} {d.kitOffer.entryCount === 1 ? 'entry' : 'entries'}). Seed it into this chat?</span>
+        <div className="growth-review-banner kit" role="region" aria-label={intl.formatMessage({ id: 'growthKitOfferAria' })}>
+          🎲 <span><strong>{intl.formatMessage({ id: 'growthKitBannerTitle' })}</strong> — {intl.formatMessage({ id: 'kitOfferWeb' }, { who: d.kitOffer.names.join(', '), count: d.kitOffer.entryCount })}</span>
           <span className="tool-row">
-            <button className="ghost small" onClick={() => act('declineKit')}>Not now</button>
-            <button className="small primary" onClick={() => act('acceptKit')}>Seed kit</button>
+            <button className="ghost small" onClick={() => act('declineKit')}>{intl.formatMessage({ id: 'kitNotNow' })}</button>
+            <button className="small primary" onClick={() => act('acceptKit')}>{intl.formatMessage({ id: 'kitSeedButton' })}</button>
           </span>
         </div>
       )}
       {d.hasLegacyBlob && (
         <p className="muted small">
-          Growth recorded under the old system still applies — it converts to rings at the next check.
+          {intl.formatMessage({ id: 'growthLegacyNote' })}
         </p>
       )}
       {active.length === 0 && past.length === 0 && !d.hasLegacyBlob && (
         <p className="muted small">
-          {d.name} hasn&apos;t grown yet — rings appear as the story changes them.
+          {intl.formatMessage({ id: 'growthHasntGrown' }, { name: d.name })}
         </p>
       )}
       {/* Boons and bogies live on the Character State line now
@@ -451,7 +466,7 @@ export function GrowthPanel({
           <div key={tier}>
             <div className={`growth-tier-head tier-${tier}`}>
               <span className="growth-tier-dot" />
-              {label}
+              {intl.formatMessage({ id: label })}
             </div>
             {rings.map((r) => ringCard(r, false))}
           </div>
@@ -459,26 +474,26 @@ export function GrowthPanel({
       })}
       {past.length > 0 && (
         <button className="link-btn growth-past-toggle" onClick={() => setShowPast((v) => !v)}>
-          {showPast ? '▾' : '▸'} Past growth ({past.length})
+          {showPast ? '▾' : '▸'} {intl.formatMessage({ id: 'growthPastToggle' }, { count: past.length })}
         </button>
       )}
       {showPast && past.map((r) => ringCard(r, true))}
       <div className="tool-row growth-actions">
         <button className="small" disabled={d.passRunning} onClick={() => act('check')}>
-          {d.passRunning ? 'Checking…' : 'Check now'}
+          {d.passRunning ? intl.formatMessage({ id: 'checkingEllipsis' }) : intl.formatMessage({ id: 'growthCheckNow' })}
         </button>
-        <button className="small" onClick={() => setEditor({ mode: 'plant', owner })}>Plant a ring</button>
+        <button className="small" onClick={() => setEditor({ mode: 'plant', owner })}>{intl.formatMessage({ id: 'growthPlantRing' })}</button>
         {d.kitReplay && !d.kitOffer && (
-          <button className="small" onClick={() => act('kitAgain')}>Seed from card</button>
+          <button className="small" onClick={() => act('kitAgain')}>{intl.formatMessage({ id: 'growthSeedFromCard' })}</button>
         )}
         <span className="grow" />
         <button className="small danger" onClick={() => setResetAsk(true)}>
-          Reset
+          {intl.formatMessage({ id: 'sidebarResetAction' })}
         </button>
       </div>
       {editor?.mode === 'plant' && (
         <RingEditor
-          title={`Plant a ring for ${editor.owner.name}`}
+          title={intl.formatMessage({ id: 'growthPlantRingFor' }, { name: editor.owner.name })}
           onClose={() => setEditor(null)}
           onSave={(text, category) => {
             saveFor(editor.owner, 'plant', { text, category });
@@ -488,7 +503,7 @@ export function GrowthPanel({
       )}
       {editor?.mode === 'edit' && (
         <RingEditor
-          title={`Edit ${editor.owner.name}'s ring`}
+          title={intl.formatMessage({ id: 'growthEditRingFor' }, { name: editor.owner.name })}
           initialText={editor.ring.content}
           initialCategory={editor.ring.category}
           onClose={() => setEditor(null)}
@@ -500,13 +515,9 @@ export function GrowthPanel({
       )}
       {resetAsk && (
         <ConfirmDialog
-          title={`Reset ${d.name}'s growth?`}
-          message={
-            'Every ring in this chat is removed — including past growth and ' +
-            'the pre-rings archive. The original character card is untouched. ' +
-            'This cannot be undone.'
-          }
-          confirmLabel="Reset"
+          title={intl.formatMessage({ id: 'growthResetConfirm' }, { name: d.name })}
+          message={intl.formatMessage({ id: 'growthResetBody' })}
+          confirmLabel={intl.formatMessage({ id: 'sidebarResetAction' })}
           danger
           onConfirm={() => act('reset')}
           onClose={() => setResetAsk(false)}

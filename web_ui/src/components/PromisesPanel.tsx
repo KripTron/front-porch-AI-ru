@@ -10,6 +10,7 @@
 // participant like GrowthPanel/MilestonesPanel.
 
 import { useCallback, useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 
 interface PromiseRow {
@@ -25,9 +26,9 @@ interface PromisesData {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  open: '⏳ Open',
-  kept: '✅ Kept',
-  broken: '💔 Broken',
+  open: 'promiseBadgeOpen',
+  kept: 'promiseBadgeKept',
+  broken: 'promiseBadgeBroken',
 };
 
 export function PromisesPanel({
@@ -37,6 +38,7 @@ export function PromisesPanel({
   focusedId?: string | null;
   reloadKey: number;
 }) {
+  const intl = useIntl();
   const [data, setData] = useState<PromisesData | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -65,26 +67,24 @@ export function PromisesPanel({
       setNote(
         r.ok
           ? kept
-            ? 'Marked kept — trust and bond updated.'
-            : 'Marked broken — trust and bond updated.'
-          : 'Couldn’t resolve it right now — wait for the current reply to finish, then try again.',
+            ? intl.formatMessage({ id: 'promiseMarkedKept' })
+            : intl.formatMessage({ id: 'promiseMarkedBroken' })
+          : intl.formatMessage({ id: 'promiseResolveBusy' }),
       );
       if (r.ok) load();
     } catch {
-      setNote('Couldn’t reach the app — try again.');
+      setNote(intl.formatMessage({ id: 'promiseUnreachable' }));
     } finally {
       setBusy(false);
     }
   };
 
   const rows = data?.promises ?? [];
-  if (data === null) return <p className="muted milestones-empty">Loading…</p>;
+  if (data === null) return <p className="muted milestones-empty">{intl.formatMessage({ id: 'loadingEllipsis' })}</p>;
   if (rows.length === 0) {
     return (
       <p className="muted milestones-empty">
-        No promises yet. When someone gives their word in this chat, it lands
-        here — and you can mark it kept or broken yourself if the app misses
-        the moment.
+        {intl.formatMessage({ id: 'promiseEmpty' })}
       </p>
     );
   }
@@ -98,17 +98,17 @@ export function PromisesPanel({
               {STATUS_BADGE[row.status] ?? row.status}
             </span>
             <span className="muted small">
-              {row.party === 'user' ? 'Your word' : `${data?.ownerName ?? 'Their'}’s word`}
+              {row.party === 'user' ? intl.formatMessage({ id: 'promiseYourWord' }) : intl.formatMessage({ id: 'promiseOwnerWord' }, { owner: data?.ownerName ?? intl.formatMessage({ id: 'promiseOwnerFallback' }) })}
             </span>
           </div>
           <div className="promise-text">{row.text}</div>
           {row.status === 'open' && (
             <div className="promise-actions">
               <button disabled={busy} onClick={() => void resolve(row, true)}>
-                Mark kept
+                {intl.formatMessage({ id: 'promiseMarkKept' })}
               </button>
               <button disabled={busy} onClick={() => void resolve(row, false)}>
-                Mark broken
+                {intl.formatMessage({ id: 'promiseMarkBroken' })}
               </button>
             </div>
           )}

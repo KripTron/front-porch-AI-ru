@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import { ChatSocket } from '../api/ws';
 
@@ -115,13 +116,14 @@ export function SidebarGrip({
   onDown: (e: PointerEvent<HTMLButtonElement>) => void;
   locked?: boolean;
 }) {
+  const intl = useIntl();
   return (
     <button
       type="button"
       className={locked ? 'sidebar-grip sidebar-grip-off' : 'sidebar-grip'}
-      aria-label={locked ? undefined : 'Drag to reorder'}
+      aria-label={locked ? undefined : intl.formatMessage({ id: 'sidebarDragToReorder' })}
       aria-hidden={locked ? true : undefined}
-      title={locked ? undefined : 'Drag to reorder'}
+      title={locked ? undefined : intl.formatMessage({ id: 'sidebarDragToReorder' })}
       tabIndex={locked ? -1 : undefined}
       disabled={locked}
       onPointerDown={locked ? undefined : onDown}
@@ -136,22 +138,18 @@ export function SidebarGrip({
 /** The Reset-to-default pill at the top of the sidebar. Reset is global, so
  *  it asks first — the arrangement you set is lost for every chat. */
 export function SidebarResetPill({ onReset }: { onReset: () => void }) {
+  const intl = useIntl();
   return (
     <button
       type="button"
       className="sidebar-reset-pill"
       onClick={() => {
-        if (
-          window.confirm(
-            'Reset the sidebar to its shipped order? Your arrangement is ' +
-              'shared by all chats and will be lost.',
-          )
-        ) {
+        if (window.confirm(intl.formatMessage({ id: 'sidebarResetConfirmWeb' }))) {
           onReset();
         }
       }}
     >
-      Reset to default
+      {intl.formatMessage({ id: 'sidebarResetToDefault' })}
     </button>
   );
 }
@@ -165,6 +163,7 @@ export function SidebarLockPill({
   locked: boolean;
   onToggle: () => void;
 }) {
+  const intl = useIntl();
   return (
     <button
       type="button"
@@ -172,12 +171,12 @@ export function SidebarLockPill({
       aria-pressed={locked}
       title={
         locked
-          ? 'Allow dragging the sidebar again'
-          : 'Stop the sidebar from being dragged by accident'
+          ? intl.formatMessage({ id: 'sidebarLockTooltipLocked' })
+          : intl.formatMessage({ id: 'sidebarLockTooltipUnlocked' })
       }
       onClick={onToggle}
     >
-      {locked ? 'Layout locked' : 'Lock layout'}
+      {locked ? intl.formatMessage({ id: 'sidebarLayoutLocked' }) : intl.formatMessage({ id: 'sidebarLockLayout' })}
     </button>
   );
 }

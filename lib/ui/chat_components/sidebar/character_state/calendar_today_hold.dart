@@ -6,6 +6,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class CalendarTodayHold extends StatelessWidget {
@@ -17,6 +18,7 @@ class CalendarTodayHold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final line = text?.trim() ?? '';
     if (!enabled || line.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -25,7 +27,7 @@ class CalendarTodayHold extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'TODAY',
+            l10n.todayHoldHeader,
             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.textTertiary(context)),
           ),
           const SizedBox(height: 6),
@@ -47,7 +49,7 @@ class CalendarTodayHold extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                  tooltip: "Clear today's plan",
+                  tooltip: l10n.todayClearPlan,
                   onPressed: onAbandon,
                 ),
             ],

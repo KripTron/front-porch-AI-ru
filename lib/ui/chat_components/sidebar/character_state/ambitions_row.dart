@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show AmbitionService;
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
@@ -30,12 +31,13 @@ class AmbitionsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     if (ambitions.isEmpty) return const SizedBox.shrink();
     final amber = AppColors.porchAmberOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Ambitions', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+        Text(l10n.ambitionsLabel, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
         const SizedBox(height: 4),
         for (final a in ambitions)
           Padding(
@@ -43,8 +45,8 @@ class AmbitionsRow extends StatelessWidget {
             child: Tooltip(
               message: [
                 '${a.text} — ${AmbitionService.stageWord(a.progress)}.',
-                if (steps[a.text] != null) 'Working on it now: ${steps[a.text]}',
-                'Progress moves when quests that serve it complete.',
+                if (steps[a.text] != null) l10n.workingNow(steps[a.text]!),
+                l10n.ambitionsProgressNote,
               ].join('\n'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

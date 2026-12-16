@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -50,6 +51,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
   Widget build(BuildContext context) {
     return ChatTurnBuilder(
       builder: (context, chatService) {
+        final l10n = stringsOf(context);
         final pObj = chatService.primaryObjective;
         final secondaries = chatService.secondaryObjectives;
 
@@ -62,7 +64,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
           children: [
             SidebarSubHeader(
               icon: Icons.flag,
-              label: 'Objectives',
+              label: l10n.objectivesLabel,
               accent: AppColors.porchHoneyOf(context),
               trailing: pObj != null ? Text('$completedCount/$countable', style: TextStyle(fontSize: 10, color: AppColors.textTertiary(context))) : null,
             ),
@@ -74,7 +76,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
 
             if (pObj != null) ...[
               Text(
-                'PRIMARY QUEST',
+                l10n.objectivesPrimaryQuestBadge,
                 style: TextStyle(fontSize: 9, color: AppColors.taskAccentOf(context), fontWeight: FontWeight.bold, letterSpacing: 1.2),
               ),
               const SizedBox(height: 4),
@@ -119,7 +121,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
                 children: [
                   Icon(Icons.warning_amber_rounded, size: 14, color: AppColors.iconSecondary(context)),
                   const SizedBox(width: 4),
-                  Text('NSFW Tasks', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                  Text(l10n.objectivesNsfwTasks, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
                   const Spacer(),
                   SizedBox(
                     height: 24,
@@ -150,7 +152,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
                         icon: _generatingTasks
                             ? SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.textPrimary(context)))
                             : const Icon(Icons.auto_awesome, size: 14),
-                        label: Text(_generatingTasks ? 'Generating...' : 'Generate Tasks'),
+                        label: Text(_generatingTasks ? l10n.objectivesGenerating : l10n.objectivesGenerateTasks),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.surfaceContainerOf(context),
                           padding: const EdgeInsets.symmetric(vertical: 6),
@@ -183,7 +185,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
                     child: AppTextField(
                       controller: _manualTaskController,
                       style: TextStyle(color: AppColors.textPrimary(context), fontSize: 11),
-                      decoration: objectiveFieldDecoration(context, 'Add a task manually...'),
+                      decoration: objectiveFieldDecoration(context, l10n.objectivesAddTaskHint),
                       onSubmitted: (text) async {
                         if (text.trim().isEmpty) return;
                         await chatService.addManualTask(pObj, text);
@@ -231,7 +233,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Text('Check every', style: TextStyle(fontSize: 10, color: AppColors.textSecondary(context))),
+                    Text(l10n.objectivesCheckEvery, style: TextStyle(fontSize: 10, color: AppColors.textSecondary(context))),
                     Expanded(
                       child: SliderTheme(
                         data: SliderThemeData(
@@ -271,7 +273,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
                             visualDensity: VisualDensity.compact,
                           ),
                           icon: const Icon(Icons.check_circle_outline, size: 12),
-                          label: const Text('Check now', style: TextStyle(fontSize: 10)),
+                          label: Text(l10n.growthCheckNow, style: const TextStyle(fontSize: 10)),
                         ),
                 ),
               ],
@@ -280,7 +282,7 @@ class _ObjectivePanelState extends State<ObjectivePanel> {
             if (secondaries.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
-                'SIDE QUESTS',
+                l10n.objectivesSideQuestsBadge,
                 style: TextStyle(fontSize: 9, color: AppColors.textSecondary(context), fontWeight: FontWeight.bold, letterSpacing: 1.2),
               ),
               const SizedBox(height: 4),

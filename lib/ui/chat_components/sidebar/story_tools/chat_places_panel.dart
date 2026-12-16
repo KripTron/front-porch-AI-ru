@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/weather_biomes.dart';
 import 'package:front_porch_ai/services/services.dart';
@@ -29,6 +30,7 @@ class ChatPlacesPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChatTurnBuilder(
       builder: (context, chat) {
+        final l10n = stringsOf(context);
         final worlds = Provider.of<WorldRepository>(context);
         if (chat.currentSessionId == null) {
           return const SizedBox.shrink();
@@ -61,13 +63,13 @@ class ChatPlacesPanel extends StatelessWidget {
           children: [
             SidebarSubHeader(
               icon: Icons.public,
-              label: 'Places',
+              label: l10n.placesPanelTitle,
               accent: AppColors.formAccentOf(context),
               dragHandle: dragHandle,
               trailing: places.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Attach place',
+                      tooltip: l10n.placesAttachPlace,
                       icon: Icon(Icons.add, size: 18, color: AppColors.formAccentOf(context)),
                       visualDensity: VisualDensity.compact,
                       onPressed: () => showAttachPlacePicker(context, chat: chat, places: places, primaryId: primaryId, loreIds: loreIds),
@@ -75,13 +77,13 @@ class ChatPlacesPanel extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'One setting owns the weather and the room. Lore places only add entries.',
+              l10n.placesOneSettingHint,
               style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context), height: 1.3),
             ),
             const SizedBox(height: 12),
 
             Text(
-              'Setting',
+              l10n.placesSettingLabel,
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary(context)),
             ),
             const SizedBox(height: 6),
@@ -90,18 +92,17 @@ class ChatPlacesPanel extends StatelessWidget {
             const SizedBox(height: 12),
 
             if (primary == null) ...[
-              Text('Weather stays off until you choose a setting.', style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context), height: 1.3)),
+              Text(l10n.placesWeatherOffUntilSetting, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context), height: 1.3)),
             ] else if (!climateAuthors) ...[
               Text(
                 weatherOffRoot == null
-                    ? 'This setting is lore-only — no weather.'
-                    : 'Weather is off for ${weatherOffRoot.name}, so this '
-                          'place has none.',
+                    ? l10n.placesLoreOnlyNote
+                    : l10n.placesWeatherOffNote(weatherOffRoot.name),
                 style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context), height: 1.3),
               ),
             ] else ...[
               Text(
-                'Climate for this chat',
+                l10n.placesClimateForChat,
                 style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary(context)),
               ),
               if (climateAuthor.id != primary.id) ...[
@@ -112,7 +113,7 @@ class ChatPlacesPanel extends StatelessWidget {
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
-                        'Weather from ${climateAuthor.name}',
+                        l10n.placesWeatherFrom(climateAuthor.name),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context)),
@@ -149,13 +150,13 @@ class ChatPlacesPanel extends StatelessWidget {
                   for (final (value, w, _) in customOptions)
                     DropdownMenuItem(
                       value: value,
-                      child: Text('${w.name} (custom)', overflow: TextOverflow.ellipsis),
+                      child: Text(l10n.placesCustomName(w.name), overflow: TextOverflow.ellipsis),
                     ),
                   if (climateDropdownId == 'custom-active')
                     DropdownMenuItem(
                       value: 'custom-active',
                       enabled: false,
-                      child: Text('Custom: ${activeClimate.displayName}', overflow: TextOverflow.ellipsis),
+                      child: Text(l10n.placesCustomActive(activeClimate.displayName), overflow: TextOverflow.ellipsis),
                     ),
                 ],
                 onChanged: chat.isGenerating
@@ -178,9 +179,7 @@ class ChatPlacesPanel extends StatelessWidget {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Climate is ${b.displayName} from day '
-                                '${chat.timeService.dayCount} on. '
-                                'Earlier story days keep the old weather.',
+                                l10n.placesClimateChangedSnack(b.displayName, chat.timeService.dayCount),
                               ),
                               duration: const Duration(seconds: 3),
                             ),
@@ -197,16 +196,16 @@ class ChatPlacesPanel extends StatelessWidget {
             const SizedBox(height: 14),
 
             Text(
-              'Lore places',
+              l10n.placesLorePlacesLabel,
               style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textSecondary(context)),
             ),
             const SizedBox(height: 4),
-            Text('Extra books for the chat. No weather.', style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context), height: 1.3)),
+            Text(l10n.placesExtraBooksHint, style: TextStyle(fontSize: 10.5, color: AppColors.textTertiary(context), height: 1.3)),
             const SizedBox(height: 8),
             if (places.isEmpty)
-              Text('No places yet — open Worlds to create one.', style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)))
+              Text(l10n.placesNoPlacesYet, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)))
             else if (lore.isEmpty)
-              Text('None yet. Tap + to add a lore place.', style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)))
+              Text(l10n.placesNoneYetLore, style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)))
             else
               ReorderableListView.builder(
                 shrinkWrap: true,

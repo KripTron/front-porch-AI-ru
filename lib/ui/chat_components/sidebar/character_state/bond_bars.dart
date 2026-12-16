@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show HeatMeter, RelationshipTiers;
 import 'package:front_porch_ai/services/services.dart';
@@ -35,6 +36,7 @@ class BondBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final member = this.member;
     final memberId = member == null ? '' : chat.characterIdFor(member);
     final reads = member == null ? BondReads.host(chat) : BondReads.member(chat, member);
@@ -50,7 +52,7 @@ class BondBars extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         RealismProgressRow(
-          label: 'Short-Term Bond',
+          label: l10n.bondShortTerm,
           value: reads.shortTerm.score,
           tier: reads.shortTerm.tier,
           tierName: reads.shortTerm.tierName,
@@ -62,7 +64,7 @@ class BondBars extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         RealismProgressRow(
-          label: 'Long-Term Bond',
+          label: l10n.bondLongTerm,
           value: reads.longTerm.score,
           tier: reads.longTerm.tier,
           tierName: reads.longTerm.tierName,
@@ -85,7 +87,7 @@ class BondBars extends StatelessWidget {
         if (reads.lustOn) ...[
           SizedBox(height: afterglowEnabledOf(context) ? 4 : 8),
           RealismProgressRow(
-            label: 'Lust',
+            label: l10n.lustLabel,
             value: reads.lustLevel,
             tier: arousalTier,
             tierName: reads.lustTierName,
@@ -97,9 +99,7 @@ class BondBars extends StatelessWidget {
                 : Icons.favorite_border,
             maxValue: 100,
             progress: (reads.lustLevel.abs() / 100).clamp(0.0, 1.0),
-            tooltip:
-                'Lust: how much they want it. It shapes how they act, not '
-                'when they finish.',
+            tooltip: l10n.lustTooltip,
           ),
           if (chat.nsfwService.heatOn) ...[const SizedBox(height: 8), HeatRow(heat: reads.heatLevel)],
           if (reads.refractoryChip.isNotEmpty) ...[const SizedBox(height: 4), RefractoryLine(chip: reads.refractoryChip, soft: reads.refractorySoft)],
@@ -173,21 +173,22 @@ class HeatRow extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) => RealismProgressRow(
-    label: 'Heat',
-    value: heat,
-    tier: heat ~/ 10,
-    tierName: HeatMeter.tierName(heat),
-    color: AppColors.lustDeepOf(context),
-    icon: Icons.device_thermostat,
-    maxValue: HeatMeter.maxHeat,
-    progress: (heat / HeatMeter.maxHeat).clamp(0.0, 1.0),
-    fillGradient: [AppColors.porchAmberOf(context), AppColors.lustDeepOf(context)],
-    compact: compact,
-    tooltip:
-        'Heat: how close they are to release. It only builds during '
-        'intimate contact, and falls when it stops.',
-  );
+  Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
+    return RealismProgressRow(
+      label: l10n.heatLabel,
+      value: heat,
+      tier: heat ~/ 10,
+      tierName: HeatMeter.tierName(heat),
+      color: AppColors.lustDeepOf(context),
+      icon: Icons.device_thermostat,
+      maxValue: HeatMeter.maxHeat,
+      progress: (heat / HeatMeter.maxHeat).clamp(0.0, 1.0),
+      fillGradient: [AppColors.porchAmberOf(context), AppColors.lustDeepOf(context)],
+      compact: compact,
+      tooltip: l10n.heatTooltip,
+    );
+  }
 }
 
 class RefractoryLine extends StatelessWidget {
@@ -223,6 +224,7 @@ class _AfterglowLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final accent = AppColors.lustAccentOf(context);
     return Row(
       children: [
@@ -230,7 +232,7 @@ class _AfterglowLine extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: Text(
-            'Afterglow',
+            l10n.afterglowLabel,
             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textPrimary(context)),
           ),
         ),

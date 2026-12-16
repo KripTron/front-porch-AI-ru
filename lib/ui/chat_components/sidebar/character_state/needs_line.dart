@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -32,6 +33,7 @@ class NeedsLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final allowed = porchLifeAllowsNeedsOf(context);
     final member = this.member;
     final memberId = member == null ? '' : chat.characterIdFor(member);
@@ -45,7 +47,7 @@ class NeedsLine extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Needs',
+                l10n.needsLabel,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: allowed ? AppColors.textPrimary(context) : AppColors.textTertiary(context)),
               ),
             ),

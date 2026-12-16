@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
@@ -61,6 +62,7 @@ class _ObjectiveAddGoalState extends State<ObjectiveAddGoal> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final chatService = widget.chatService;
     final hasNoQuest = chatService.primaryObjective == null && chatService.secondaryObjectives.isEmpty;
 
@@ -70,13 +72,12 @@ class _ObjectiveAddGoalState extends State<ObjectiveAddGoal> {
         const SizedBox(height: 12),
         if (hasNoQuest) ...[
           Text(
-            'STARTING QUEST',
+            l10n.objectivesStartQuestBadge,
             style: TextStyle(fontSize: 9, color: AppColors.taskAccentOf(context), fontWeight: FontWeight.bold, letterSpacing: 1.2),
           ),
           const SizedBox(height: 4),
           Text(
-            'Give them something to be working on, or leave it — they will '
-            'propose their own goals as the story moves.',
+            l10n.objectivesStartQuestHint,
             style: TextStyle(fontSize: 10.5, height: 1.35, color: AppColors.textSecondary(context)),
           ),
           const SizedBox(height: 6),
@@ -84,7 +85,7 @@ class _ObjectiveAddGoalState extends State<ObjectiveAddGoal> {
         AppTextField(
           controller: _goalController,
           style: TextStyle(color: AppColors.textPrimary(context), fontSize: 11),
-          decoration: objectiveFieldDecoration(context, hasNoQuest ? 'Set a starting quest...' : 'Add new goal...'),
+          decoration: objectiveFieldDecoration(context, hasNoQuest ? l10n.objectivesSetStartingQuestHint : l10n.objectivesAddGoalHint),
           onSubmitted: (_) => _submitGoal(isPrimary: chatService.primaryObjective == null),
         ),
         const SizedBox(height: 6),
@@ -103,7 +104,7 @@ class _ObjectiveAddGoalState extends State<ObjectiveAddGoal> {
                 minimumSize: const Size(0, 28),
                 textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
               ),
-              child: const Text('As Primary'),
+              child: Text(l10n.objectivesAsPrimary),
             ),
             ElevatedButton(
               onPressed: chatService.secondaryObjectives.length >= kMaxSecondaryObjectives ? null : () => _submitGoal(isPrimary: false),
@@ -114,7 +115,7 @@ class _ObjectiveAddGoalState extends State<ObjectiveAddGoal> {
                 minimumSize: const Size(0, 28),
                 textStyle: const TextStyle(fontSize: 10),
               ),
-              child: const Text('As Side'),
+              child: Text(l10n.objectivesAsSide),
             ),
           ],
         ),

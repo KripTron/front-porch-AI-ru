@@ -11,6 +11,7 @@
 // same payloads.
 
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import {
   SidebarGrip,
@@ -39,19 +40,13 @@ import { ChatToolsChaos } from './ChatToolsRealism';
 import { PocketAddRow } from './PocketAddRow';
 import { ChatToolsObjectives } from './ChatToolsObjectives';
 import { type ToolsState } from './ChatToolsShared';
-import { type Realism, type LoreEntry, NEED_LABELS } from './chatTypes';
+import { type Realism, type LoreEntry } from './chatTypes';
 import { NeedBar, StatBar } from './StatBar';
 import { TrustBars } from './TrustBars';
 import { AvatarGalleryModal } from './AvatarGalleryModal';
 import {
   firstNeedInTrouble, moodAtmosphereOf, moodVars, needTrouble, type MoodLook, type MoodPaints,
 } from '../theme/moodAtmosphere';
-
-/** Same words as the desktop sidebar's note (kept in lock-step with
- *  ChatInsight's copy). */
-const GROUP_LOREBOOK_UNREADABLE_NOTE =
-  "This group's lorebook couldn't be read, so its entries aren't being used. " +
-  'Open Edit group, Lorebook tab, to bring it back.';
 
 /** Scene-time period dots — the same table ChatTools renders (mirror the
  *  desktop realism_section _timeDotLabel: D / M / LM / A / E / N). */
@@ -188,6 +183,7 @@ export function ChatSidebar({
    *  way the desktop app's do. Absent = the pill shows but does not act. */
   onJumpToMessage?: (index: number) => void;
 }) {
+  const intl = useIntl();
   const [t, setT] = useState<ToolsState | null>(null);
   const [showCalendar, setShowCalendar] = useState(false);
   const q = focusedId ? `?participant=${encodeURIComponent(focusedId)}` : '';
@@ -281,7 +277,11 @@ export function ChatSidebar({
   useEffect(() => setStrength(authorNoteDepth), [authorNoteDepth]);
   const [noteOn, setNoteOn] = useState(authorNoteEnabled);
   useEffect(() => setNoteOn(authorNoteEnabled), [authorNoteEnabled]);
-  const noteSub = !noteOn ? 'off' : note.trim() ? `active · strength ${strength}` : '';
+  const noteSub = !noteOn
+    ? intl.formatMessage({ id: 'noteSubOff' })
+    : note.trim()
+      ? intl.formatMessage({ id: 'noteSubActive' }, { strength })
+      : '';
 
   const [wouldTrigger, setWouldTrigger] = useState<string[]>([]);
   useEffect(() => {
@@ -363,9 +363,9 @@ export function ChatSidebar({
   const openSettingsMenu = () => {
     const r = settingsBtnRef.current?.getBoundingClientRect();
     const items: import('./library/CardMenu').CardMenuItem[] = [
-      ...(onEditCharacter ? [{ label: 'Edit Character', onClick: onEditCharacter }] : []),
+      ...(onEditCharacter ? [{ label: intl.formatMessage({ id: 'menuEditCharacter' }), onClick: onEditCharacter }] : []),
       {
-        label: 'Avatar Gallery',
+        label: intl.formatMessage({ id: 'menuAvatarGallery' }),
         onClick: () => {
           onOpenOverlay?.();
           if (!(t?.group && groupId)) {
@@ -380,10 +380,10 @@ export function ChatSidebar({
             .catch((e) => console.warn('[sidebar] no library character for this member', e));
         },
       },
-      { label: 'Chat Settings', onClick: () => { onOpenOverlay?.(); onChatSettings(); } },
-      { label: 'Model Settings', onClick: () => { onOpenOverlay?.(); onModelSettings?.(); } },
+      { label: intl.formatMessage({ id: 'sidebarMenuChatSettings' }), onClick: () => { onOpenOverlay?.(); onChatSettings(); } },
+      { label: intl.formatMessage({ id: 'sidebarMenuModelSettings' }), onClick: () => { onOpenOverlay?.(); onModelSettings?.(); } },
       ...(t?.group && groupId
-        ? [{ label: 'Edit group…', onClick: () => openEditGroup(groupId) }]
+        ? [{ label: intl.formatMessage({ id: 'sidebarMenuEditGroup' }), onClick: () => openEditGroup(groupId) }]
         : []),
     ];
     setSettingsMenu({
@@ -422,7 +422,7 @@ export function ChatSidebar({
               {/* Title over its subtitle, two lines whatever the subtitle
                   says, so switching never moves the card. */}
               <span className="card-head-text">
-                <span className="card-title">📝 Author's Note</span>
+                <span className="card-title">📝 {intl.formatMessage({ id: 'authorNoteTitle' })}</span>
                 <span className="card-sub" data-testid="author-note-sub">{noteSub || ' '}</span>
               </span>
               {/* Off keeps the note and sends none of it, as the window's
@@ -434,7 +434,7 @@ export function ChatSidebar({
               >
                 <input
                   type="checkbox"
-                  aria-label="Author's Note"
+                  aria-label={intl.formatMessage({ id: 'authorNoteTitle' })}
                   data-testid="author-note-switch"
                   checked={noteOn}
                   onChange={(e) => {
@@ -450,11 +450,11 @@ export function ChatSidebar({
                 className="note-input"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Steer the narrative (injected near the end of context)…"
+                placeholder={intl.formatMessage({ id: 'notePlaceholder' })}
                 rows={3}
               />
               <label className="row-label note-strength">
-                <span>Strength: {strength}</span>
+                <span>{intl.formatMessage({ id: 'noteStrengthPrefix' })}{strength}</span>
                 <input
                   type="range"
                   min={1}
@@ -467,7 +467,7 @@ export function ChatSidebar({
               </label>
               </div>
               <button className="primary note-save" onClick={() => onSaveAuthorNote(note, strength)}>
-                Save note
+                {intl.formatMessage({ id: 'noteSaveButton' })}
               </button>
             </div>
           </details>
@@ -475,8 +475,8 @@ export function ChatSidebar({
       case 'wiki':
         return t ? (
           <details className="tool-section">
-            <summary><span className="card-chev" aria-hidden>❯</span>📖 Wiki{' '}
-              <span className="card-sub">{t.wikiBaseUrl ? 'on' : 'off'}</span>
+            <summary><span className="card-chev" aria-hidden>❯</span>📖 {intl.formatMessage({ id: 'wikiChip' })}{' '}
+              <span className="card-sub">{t.wikiBaseUrl ? intl.formatMessage({ id: 'stateOn' }) : intl.formatMessage({ id: 'noteSubOff' })}</span>
             </summary>
             <div className="tool-body">
               <ChatToolsWiki t={t} q={q} apply={apply} />
@@ -493,7 +493,7 @@ export function ChatSidebar({
           >
             <summary><span className="card-chev" aria-hidden>❯</span>
               <span className="card-head-text">
-                <span className="card-title">🎭 Character State</span>{' '}
+                <span className="card-title">🎭 {intl.formatMessage({ id: 'characterStateTitle' })}</span>{' '}
                 <span className="card-sub">
                   {[
                     focusedName,
@@ -514,7 +514,7 @@ export function ChatSidebar({
                 >
                   <input
                     type="checkbox"
-                    aria-label="Realism engine"
+                    aria-label={intl.formatMessage({ id: 'realismEngineSwitchAria' })}
                     checked={t.realismSwitch ?? t.realismEnabled}
                     disabled={t.realismAllowed === false}
                     onChange={(e) => switchToggle('Realism', 'realism', e.target.checked)}
@@ -525,27 +525,24 @@ export function ChatSidebar({
             <div className="tool-body state-body">
               {t?.realismAllowed === false && (
                 <p className="muted small">
-                  The Realism Engine is off in Porch Life, so no chat runs it. This
-                  chat&apos;s own choice is kept.
+                  {intl.formatMessage({ id: 'realismOffPorchLifeNoChat' })}
                 </p>
               )}
               {focusedIsLiteGuest ? (
                 <p className="muted realism-off">
-                  Lite NPC — no realism or needs tracking for this guest.
+                  {intl.formatMessage({ id: 'liteNpcNote' })}
                 </p>
               ) : (
                 <>
                   {realismOff && (
                     <p className="muted small realism-off">
                       {realism.realismAllowed === false
-                        ? "The Realism Engine is off in Porch Life. This chat's own choice is kept."
+                        ? intl.formatMessage({ id: 'realismOffPorchLifeKept' })
                         : isGroup
-                          ? `The Realism Engine is off for ${focusedName ?? 'this character'} in this chat — flip ` +
-                            'the switch to track bond, trust, mood, and scene time for them.'
+                          ? intl.formatMessage({ id: 'realismOffMember' }, { name: focusedName ?? intl.formatMessage({ id: 'realismOffMemberFallback' }) })
                           : realism.realismSwitch === true
-                            ? 'Realism starts again when this reply finishes.'
-                            : 'The Realism Engine is off for this chat — flip the switch to track bond, ' +
-                              'trust, mood, and scene time for this character.'}
+                            ? intl.formatMessage({ id: 'realismStartsAgain' })
+                            : intl.formatMessage({ id: 'realismOffThisChat' })}
                     </p>
                   )}
                   {/* The window's order: bonds, Afterglow/Lust, fixation,
@@ -553,13 +550,13 @@ export function ChatSidebar({
                   {!realismOff && (
                   <>
                   <StatBar
-                    label="Short-Term Bond"
+                    label={intl.formatMessage({ id: 'bondShortTerm' })}
                     value={`${realism.bond.tier} · ${realism.bond.score}`}
                     percent={realism.bond.percent}
                     details={realism.bond.details}
                   />
                   <StatBar
-                    label="Long-Term Bond"
+                    label={intl.formatMessage({ id: 'bondLongTerm' })}
                     value={`${realism.longTerm.tier} · ${realism.longTerm.score}`}
                     percent={realism.longTerm.percent}
                     details={realism.longTerm.details}
@@ -569,10 +566,10 @@ export function ChatSidebar({
                     <>
                       {t.nsfw.afterglowAllowed && (
                         <label className="state-line">
-                          <span>💗 Afterglow</span>
+                          <span>💗 {intl.formatMessage({ id: 'afterglowLabel' })}</span>
                           <input
                             type="checkbox"
-                                    aria-label="Afterglow"
+                                    aria-label={intl.formatMessage({ id: 'afterglowSwitchAria' })}
                             className="state-switch"
                             checked={t.nsfw.afterglowSwitch ?? t.nsfw.cooldownEnabled}
                             onChange={(e) => switchToggle('Afterglow', 'nsfwCooldown', e.target.checked)}
@@ -581,7 +578,7 @@ export function ChatSidebar({
                       )}
                       {t.nsfw.cooldownEnabled && (
                         <StatBar
-                          label={`Lust: ${t.nsfw.arousalTier}`}
+                          label={intl.formatMessage({ id: 'lustBarLabel' }, { tier: t.nsfw.arousalTier })}
                           value={`${t.nsfw.arousalLevel}/100`}
                           percent={Math.abs(t.nsfw.arousalLevel) / 100}
                           className="lust-bar"
@@ -596,7 +593,7 @@ export function ChatSidebar({
                       )}
                       {t.nsfw.cooldownEnabled && t.nsfw.heatLevel !== undefined && (
                         <StatBar
-                          label={`Heat: ${t.nsfw.heatTier}`}
+                          label={intl.formatMessage({ id: 'heatBarLabel' }, { tier: t.nsfw.heatTier })}
                           value={`${t.nsfw.heatLevel}/100`}
                           percent={t.nsfw.heatLevel / 100}
                           className="heat-bar"
@@ -611,21 +608,21 @@ export function ChatSidebar({
                   )}
                   {realism.fixation && (
                     <div className="stat-fixation">
-                      <span className="fixation-label">Fixation</span> {realism.fixation}
+                      <span className="fixation-label">{intl.formatMessage({ id: 'fixationLabel' })}</span> {realism.fixation}
                     </div>
                   )}
                   {(isGroup || t?.needsEnabled) && (
                     <>
                       {isGroup && !memberId ? (
                         <div className="state-line">
-                          <span>💗 Needs</span>
+                          <span>💗 {intl.formatMessage({ id: 'needsLabel' })}</span>
                         </div>
                       ) : (
                       <label className="state-line">
-                        <span>💗 Needs</span>
+                        <span>💗 {intl.formatMessage({ id: 'needsLabel' })}</span>
                         <input
                           type="checkbox"
-                                aria-label="Needs"
+                                aria-label={intl.formatMessage({ id: 'needsSwitchAria' })}
                           className="state-switch"
                           checked={t!.needsEnabled}
                           disabled={t!.needsAllowed === false}
@@ -635,14 +632,14 @@ export function ChatSidebar({
                       )}
                       {t?.needsAllowed === false && (
                         <p className="muted small">
-                          Off in Porch Life, so no chat runs Needs. This chat&apos;s choice is kept.
+                          {intl.formatMessage({ id: 'needsOffPorchLife' })}
                         </p>
                       )}
                       {realism.needsEnabled &&
                         Object.entries(realism.needs).map(([k, v]) => (
                           <NeedBar
                             key={k}
-                            label={NEED_LABELS[k] ?? k}
+                            label={intl.formatMessage({ id: `need${k.charAt(0).toUpperCase()}${k.slice(1)}` })}
                             value={v}
                             urgentAt={realism.needsUrgentAt}
                             criticalAt={realism.needsCriticalAt}
@@ -658,11 +655,11 @@ export function ChatSidebar({
                   {t?.boonsBogiesEnabled !== undefined && (
                     <>
                       <label className="state-line bb-line-head">
-                        <span>✨ Boons &amp; Bogies</span>
+                        <span>✨ {intl.formatMessage({ id: 'boonsBogiesTitle' })}</span>
                         <MomentsUnreadDot moments={bbMoments.moments} />
                         <input
                           type="checkbox"
-                          aria-label="Boons & Bogies"
+                          aria-label={intl.formatMessage({ id: 'boonsBogiesSwitchAria' })}
                           className="state-switch"
                           checked={t.boonsBogiesEnabled !== false}
                           disabled={t.boonsBogiesAllowed === false}
@@ -673,15 +670,14 @@ export function ChatSidebar({
                       </label>
                       {t.boonsBogiesAllowed === false && (
                         <p className="muted small">
-                          Off in Porch Life, so no chat runs Boons &amp; Bogies. This chat&apos;s
-                          choice is kept.
+                          {intl.formatMessage({ id: 'bbOffWeb' })}
                         </p>
                       )}
                       {t.boonsBogiesEnabled &&
                         t.boonsBogiesAllowed !== false &&
                         bbRings.length === 0 && (
                           <p className="muted small">
-                            No boons or bogies yet — a card kit seeds when a chat opens.
+                            {intl.formatMessage({ id: 'bbEmpty' })}
                           </p>
                         )}
                       {bbRings.length > 0 && (
@@ -689,7 +685,7 @@ export function ChatSidebar({
                           {bbBoons.length > 0 && (
                             <div className="bb-group">
                               <div className="bb-group-head">
-                                <span>Boons</span>
+                                <span>{intl.formatMessage({ id: 'boonsHeader' })}</span>
                               </div>
                               {bbBoons.map((r) => (
                                 <GrowthRingRow
@@ -705,8 +701,8 @@ export function ChatSidebar({
                           {bbBogeys.length > 0 && (
                             <div className="bb-group">
                               <div className="bb-group-head">
-                                <span>Bogies</span>
-                                {bbCap ? <em>{`${bbBogeys.length} of ${bbCap}`}</em> : null}
+                                <span>{intl.formatMessage({ id: 'bogiesHeader' })}</span>
+                                {bbCap ? <em>{intl.formatMessage({ id: 'bbBogeyCap' }, { count: bbBogeys.length, cap: bbCap })}</em> : null}
                               </div>
                               {bbBogeys.map((r) => (
                                 <GrowthRingRow
@@ -759,23 +755,20 @@ export function ChatSidebar({
                   {t && (t.pockets || typeof t.pocketsSwitch === 'boolean') && (
                     <div className="state-pockets">
                       <label className="state-line">
-                        <span>🎒 Pockets &amp; Wardrobe</span>
+                        <span>🎒 {intl.formatMessage({ id: 'pocketsWardrobeLabel' })}</span>
                         <input
                           type="checkbox"
-                                aria-label="Pockets &amp; Wardrobe"
+                                aria-label={intl.formatMessage({ id: 'pocketsWardrobeSwitchAria' })}
                           className="state-switch"
                           checked={pocketsOn}
                           disabled={t.pocketsAllowed === false}
                           onChange={(e) => {
                             const on = e.target.checked;
                             if (!on) {
-                              const who = (t.pocketsName ?? 'your character').trim() || 'your character';
+                              const fallback = intl.formatMessage({ id: 'pocketsNameFallbackLower' });
+                              const who = (t.pocketsName ?? fallback).trim() || fallback;
                               const ok = window.confirm(
-                                `Turn off Pockets & Wardrobe for ${who}? There is no catch-up ` +
-                                  'mechanic implemented. If you turn this off, their current ' +
-                                  'inventory and wardrobe will be retained but no longer ' +
-                                  'tracked — changes in the chat will not be reflected when you ' +
-                                  'turn it back on. Are you sure you want to do this?',
+                                `${intl.formatMessage({ id: 'pocketsGateTitleWeb' }, { who })} ${intl.formatMessage({ id: 'pocketsGateBodyWeb' })}`,
                               );
                               if (!ok) return;
                             }
@@ -789,29 +782,30 @@ export function ChatSidebar({
                       </label>
                       {t.pocketsAllowed === false && (
                         <div className="muted small">
-                          Off in Porch Life, so no chat tracks pockets. This chat&apos;s choice is kept.
+                          {intl.formatMessage({ id: 'pocketsGateOffWeb' })}
                         </div>
                       )}
                       {t.pocketsAllowed !== false && !pocketsOn && (
                         <div className="muted small">
-                          {(t.pocketsName ?? 'your character').trim() || 'Your character'}&apos;s
-                          inventory is retained, not tracked. Turn it back on to follow the
-                          story again.
+                          {intl.formatMessage(
+                            { id: 'pocketsRetainedNamed' },
+                            { name: (t.pocketsName ?? intl.formatMessage({ id: 'pocketsNameFallbackLower' })).trim() || intl.formatMessage({ id: 'pocketsNameFallbackUpper' }) },
+                          )}
                         </div>
                       )}
                       {t.pockets && pocketsOn && (
                         <>
-                          <div className="muted small side-quest-label">Wearing</div>
+                          <div className="muted small side-quest-label">{intl.formatMessage({ id: 'pocketsWearing' })}</div>
                           <div className="pocket-items">
                             {(t.pockets.worn ?? []).length === 0 ? (
-                              <span className="pocket-empty">Put clothes on</span>
+                              <span className="pocket-empty">{intl.formatMessage({ id: 'pocketsPutClothesOn' })}</span>
                             ) : (
                               (t.pockets.worn ?? []).map((i, n) => (
                                 <span className="pocket-item" key={`w${n}`}>
                                   {pocketLabel(i)}
                                   <button
                                     className="pocket-x"
-                                    title="Remove from the record"
+                                    title={intl.formatMessage({ id: 'pocketsRemoveTooltip' })}
                                     onClick={() => pocketRemove('worn', n)}
                                   >
                                     ×
@@ -822,14 +816,14 @@ export function ChatSidebar({
                           </div>
                           {(t.pockets.carrying ?? []).length > 0 && (
                             <>
-                              <div className="muted small side-quest-label">Carrying</div>
+                              <div className="muted small side-quest-label">{intl.formatMessage({ id: 'pocketsCarrying' })}</div>
                               <div className="pocket-items">
                                 {(t.pockets.carrying ?? []).map((i, n) => (
                                   <span className="pocket-item" key={`c${n}`}>
                                     {pocketLabel(i)}
                                     <button
                                       className="pocket-x"
-                                      title="Remove from the record"
+                                      title={intl.formatMessage({ id: 'pocketsRemoveTooltip' })}
                                       onClick={() => pocketRemove('carrying', n)}
                                     >
                                       ×
@@ -841,14 +835,14 @@ export function ChatSidebar({
                           )}
                           {(t.pockets.set_aside ?? []).length > 0 && (
                             <>
-                              <div className="muted small side-quest-label">Set aside</div>
+                              <div className="muted small side-quest-label">{intl.formatMessage({ id: 'pocketsSetAside' })}</div>
                               <div className="pocket-items">
                                 {(t.pockets.set_aside ?? []).map((i, n) => (
                                   <span className="pocket-item pocket-item-aside" key={`s${n}`}>
                                     {pocketLabel(i)}
                                     <button
                                       className="pocket-x"
-                                      title="Remove from the record"
+                                      title={intl.formatMessage({ id: 'pocketsRemoveTooltip' })}
                                       onClick={() => pocketRemove('set_aside', n)}
                                     >
                                       ×
@@ -881,7 +875,7 @@ export function ChatSidebar({
                               apply(api.post<ToolsState>(`/api/chat/tools/time${q}`, { abandonToday: true }))
                             }
                           >
-                            Clear today
+                            {intl.formatMessage({ id: 'timeClearToday' })}
                           </button>
                         </div>
                       )}
@@ -890,9 +884,9 @@ export function ChatSidebar({
                           <span
                             title={
                               `${t.time.weather.label} · ${t.time.weather.season}` +
-                              (t.time.weather.dayLabel ? `\nToday: ${t.time.weather.dayLabel}` : '') +
+                              (t.time.weather.dayLabel ? `\n${intl.formatMessage({ id: 'weatherTodayPrefix' })} ${t.time.weather.dayLabel}` : '') +
                               (t.time.weather.tomorrow
-                                ? `\nTomorrow: ${t.time.weather.tomorrow.emoji} ${t.time.weather.tomorrow.label}`
+                                ? `\n${intl.formatMessage({ id: 'weatherTomorrowPrefix' })} ${t.time.weather.tomorrow.emoji} ${t.time.weather.tomorrow.label}`
                                 : '')
                             }
                           >
@@ -912,27 +906,27 @@ export function ChatSidebar({
                         </span>
                         {t.time.storyClock && (
                           <button className="link-btn story-cal-open" onClick={() => setShowCalendar(true)}>
-                            📅 Story Calendar
+                            {intl.formatMessage({ id: 'calendarTitle' })}
                           </button>
                         )}
                         <span className="state-time-nudges">
                           <button
                             disabled={!clockRunning}
-                            title={clockRunning ? 'Back 30 minutes' : 'Story clock is paused'}
+                            title={clockRunning ? intl.formatMessage({ id: 'timeBack30' }) : intl.formatMessage({ id: 'timeClockPaused' })}
                             onClick={() =>
                               apply(api.post<ToolsState>(`/api/chat/tools/time${q}`, { delta: -1 }))
                             }
                           >
-                            ◀ Earlier
+                            {intl.formatMessage({ id: 'timeNudgeEarlier' })}
                           </button>
                           <button
                             disabled={!clockRunning}
-                            title={clockRunning ? 'Forward 30 minutes' : 'Story clock is paused'}
+                            title={clockRunning ? intl.formatMessage({ id: 'timeForward30' }) : intl.formatMessage({ id: 'timeClockPaused' })}
                             onClick={() =>
                               apply(api.post<ToolsState>(`/api/chat/tools/time${q}`, { delta: 1 }))
                             }
                           >
-                            Later ▶
+                            {intl.formatMessage({ id: 'timeNudgeLater' })}
                           </button>
                         </span>
                       </div>
@@ -955,14 +949,14 @@ export function ChatSidebar({
           </details>
           {t?.groupDynamics && (
             <details className="tool-section group-dynamics" open>
-              <summary><span className="card-chev" aria-hidden>❯</span>🫂 Group Dynamics{' '}
+              <summary><span className="card-chev" aria-hidden>❯</span>🫂 {intl.formatMessage({ id: 'groupDynamicsTitle' })}{' '}
                 <span className="card-sub">{t.groupDynamics.member}</span>
               </summary>
               <div className="tool-body">
                 {t.groupDynamics.tracked ? (
                   <>
                     <p className="muted small">
-                      How {t.groupDynamics.member} feels about the others. Read-only.
+                      {intl.formatMessage({ id: 'groupDynamicsHowFeels' }, { member: t.groupDynamics.member })}
                     </p>
                     {t.groupDynamics.feelings.map((f) => (
                       <StatBar
@@ -976,7 +970,7 @@ export function ChatSidebar({
                   </>
                 ) : (
                   <p className="muted small">
-                    Feelings between characters are tracked in groups of two to four characters.
+                    {intl.formatMessage({ id: 'groupDynamicsTooSmall' })}
                   </p>
                 )}
               </div>
@@ -987,11 +981,11 @@ export function ChatSidebar({
       case 'journal_memory':
         return t ? (
           <details className="tool-section">
-            <summary><span className="card-chev" aria-hidden>❯</span>📖 Journal &amp; Memory{' '}
+            <summary><span className="card-chev" aria-hidden>❯</span>📖 {intl.formatMessage({ id: 'journalAndMemory' })}{' '}
               <span className="card-sub">
                 {[
-                  t.memory.journalEnabled ? 'recap' : '',
-                  t.memory.ragEnabled && t.memory.ragGlobalEnabled !== false ? 'RAG on' : '',
+                  t.memory.journalEnabled ? intl.formatMessage({ id: 'chipRecap' }) : '',
+                  t.memory.ragEnabled && t.memory.ragGlobalEnabled !== false ? intl.formatMessage({ id: 'ragOn' }) : '',
                 ].filter(Boolean).join(' · ')}
               </span>
             </summary>
@@ -1005,13 +999,13 @@ export function ChatSidebar({
                 onJumpToMessage={onJumpToMessage}
               />
               <details className="tool-section">
-                <summary>Promises 🤝</summary>
+                <summary>{intl.formatMessage({ id: 'promisesPanelTitle' })} 🤝</summary>
                 <div className="tool-body">
                   <PromisesPanel focusedId={focusedId} reloadKey={toolsKey} />
                 </div>
               </details>
               <details className="tool-section">
-                <summary>Belongings 🎒</summary>
+                <summary>{intl.formatMessage({ id: 'belongingsPanelTitle' })} 🎒</summary>
                 <div className="tool-body">
                   <BelongingsPanel focusedId={focusedId} reloadKey={toolsKey} />
                 </div>
@@ -1022,11 +1016,11 @@ export function ChatSidebar({
       case 'objectives':
         return t ? (
           <details className="tool-section">
-            <summary><span className="card-chev" aria-hidden>❯</span>🎯 Objectives{' '}
+            <summary><span className="card-chev" aria-hidden>❯</span>🎯 {intl.formatMessage({ id: 'objectivesLabel' })}{' '}
               <span className="card-sub">
                 {[
                   focusedName,
-                  `${(t.objectives.primary ? 1 : 0) + t.objectives.secondary.length} open`,
+                  intl.formatMessage({ id: 'objectivesOpenCount' }, { count: (t.objectives.primary ? 1 : 0) + t.objectives.secondary.length }),
                 ].filter(Boolean).join(' · ')}
               </span>
             </summary>
@@ -1038,20 +1032,20 @@ export function ChatSidebar({
       case 'story_tools':
         return (
           <details className="tool-section">
-            <summary><span className="card-chev" aria-hidden>❯</span>🎲 Story Tools{' '}
+            <summary><span className="card-chev" aria-hidden>❯</span>🎲 {intl.formatMessage({ id: 'storyToolsTitle' })}{' '}
               <span className="card-sub">
                 {[
-                  t?.chaos?.enabled ? 'chaos' : '',
+                  t?.chaos?.enabled ? intl.formatMessage({ id: 'chipChaos' }) : '',
                   t?.time.presence ?? '',
-                  'places',
-                  'lore',
+                  intl.formatMessage({ id: 'chipPlaces' }),
+                  intl.formatMessage({ id: 'chipLore' }),
                 ].filter(Boolean).join(' · ')}
               </span>
             </summary>
             <div className="tool-body">
               {t && <ChatToolsChaos t={t} toggle={toggle} />}
               <ChatPlacesSection reloadKey={toolsKey} />
-              <h4 className="section-label">Lorebook</h4>
+              <h4 className="section-label">{intl.formatMessage({ id: 'lorebookHeader' })}</h4>
               {typeof loreBudget === 'number' && loreBudget > 0 && (
                 <div className={`lore-meter${(loreOverflow?.length ?? 0) > 0 ? ' over' : ''}`}>
                   <div className="lore-meter-bar">
@@ -1062,14 +1056,14 @@ export function ChatSidebar({
                     />
                   </div>
                   <span>
-                    lore in prompt: {loreTokens ?? 0} / {loreBudget} tokens
-                    {(loreOverflow?.length ?? 0) > 0 ? ` — ${loreOverflow!.length} dropped` : ''}
+                    {intl.formatMessage({ id: 'lorePromptUsage' }, { tokens: loreTokens ?? 0, budget: loreBudget })}
+                    {(loreOverflow?.length ?? 0) > 0 ? ` — ${intl.formatMessage({ id: 'loreDropped' }, { count: loreOverflow!.length })}` : ''}
                   </span>
                 </div>
               )}
               {groupLorebookUnreadable && (
                 <p className="small lore-unreadable" role="status">
-                  {GROUP_LOREBOOK_UNREADABLE_NOTE}
+                  {intl.formatMessage({ id: 'groupLorebookUnreadable' })}
                 </p>
               )}
               {lorebook && lorebook.length > 0 ? (
@@ -1080,20 +1074,20 @@ export function ChatSidebar({
                       className={`lore${e.isTriggered ? ' on' : ''}${e.constant ? ' const' : ''}`}
                     >
                       <span className="lore-dot" />
-                      <span>{e.name}{e.constant ? ' · always' : ''}</span>
-                      {(e.stickyLeft ?? 0) > 0 && <span className="lore-pill ok">sticky {e.stickyLeft}</span>}
+                      <span>{e.name}{e.constant ? ' · ' + intl.formatMessage({ id: 'loreAlways' }) : ''}</span>
+                      {(e.stickyLeft ?? 0) > 0 && <span className="lore-pill ok">{intl.formatMessage({ id: 'loreSticky' }, { count: e.stickyLeft })}</span>}
                       {(e.stickyLeft ?? 0) === 0 && (e.cooldownLeft ?? 0) > 0 && (
-                        <span className="lore-pill honey">cooldown {e.cooldownLeft}</span>
+                        <span className="lore-pill honey">{intl.formatMessage({ id: 'growthMetaCooldown' }, { count: e.cooldownLeft })}</span>
                       )}
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="muted small">No lorebook entries.</p>
+                <p className="muted small">{intl.formatMessage({ id: 'lorebookNoEntries' })}</p>
               )}
               {wouldTrigger.length > 0 && (
                 <div className="lore-preview">
-                  <span className="lore-preview-title">Would trigger next</span>
+                  <span className="lore-preview-title">{intl.formatMessage({ id: 'loreWouldTrigger' })}</span>
                   <div className="lore-preview-chips">
                     {wouldTrigger.slice(0, 6).map((n) => (
                       <span key={n} className="lore-pill honey">
@@ -1101,16 +1095,16 @@ export function ChatSidebar({
                       </span>
                     ))}
                     {wouldTrigger.length > 6 && (
-                      <span className="lore-pill honey">+{wouldTrigger.length - 6} more</span>
+                      <span className="lore-pill honey">{intl.formatMessage({ id: 'loreMoreChips' }, { count: wouldTrigger.length - 6 })}</span>
                     )}
                   </div>
                 </div>
               )}
               <button className="ghost lore-chat-btn" onClick={() => setShowChatBook(true)}>
-                Manage this chat's lore…
+                {intl.formatMessage({ id: 'loreManageChat' })}
               </button>
               <button className="ghost lore-chat-btn" onClick={() => setShowImportBook(true)}>
-                Import a lorebook…
+                {intl.formatMessage({ id: 'loreImportBook' })}
               </button>
               {importMsg && <p className="muted small">{importMsg}</p>}
             </div>
@@ -1174,7 +1168,7 @@ export function ChatSidebar({
           aria-expanded={settingsMenu !== null}
           onClick={() => (settingsMenu ? setSettingsMenu(null) : openSettingsMenu())}
         >
-          Main Settings
+          {intl.formatMessage({ id: 'sidebarMainSettings' })}
         </button>
         {settingsMenu && <CardMenu menu={settingsMenu} onClose={() => setSettingsMenu(null)} />}
         {gallery && (

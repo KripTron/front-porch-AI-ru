@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/director/director.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
@@ -67,6 +68,7 @@ class _DirectorToolsState extends State<DirectorTools> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final amber = AppColors.porchAmberOf(context);
     final secondary = AppColors.textSecondary(context);
     final label = TextStyle(color: secondary, fontSize: 11);
@@ -79,7 +81,7 @@ class _DirectorToolsState extends State<DirectorTools> {
       children: [
         const SizedBox(height: 8),
         Text(
-          queuedName == null ? 'Cue who speaks next' : 'Cue who speaks next — $queuedName is held', style: label),
+          queuedName == null ? l10n.directorCueLabel : l10n.directorCueHeld(queuedName), style: label),
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
@@ -102,11 +104,11 @@ class _DirectorToolsState extends State<DirectorTools> {
         ),
         if (widget.hasUnavailableFacilitators)
           Text(
-            'Scenario facilitators take turns in Player mode.',
+            l10n.directorFacilitatorsNote,
             style: label,
         ),
         const SizedBox(height: 8),
-        Text('Quick beats', style: label),
+        Text(l10n.directorQuickBeats, style: label),
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
@@ -123,14 +125,14 @@ class _DirectorToolsState extends State<DirectorTools> {
           ],
         ),
         const SizedBox(height: 8),
-        Text('Scene goal', style: label),
+        Text(l10n.directorSceneGoal, style: label),
         const SizedBox(height: 4),
         if (widget.goal.isNotEmpty)
           _Pinned(
             key: const ValueKey('director-goal'),
             icon: Icons.push_pin,
             text: widget.goal,
-            clearTooltip: 'Clear the scene goal',
+            clearTooltip: l10n.directorClearGoalTooltip,
             onClear: () => widget.onGoal(''),
           )
         else
@@ -140,9 +142,9 @@ class _DirectorToolsState extends State<DirectorTools> {
             style: const TextStyle(fontSize: 12),
             decoration: InputDecoration(
               isDense: true,
-              hintText: 'Where should the scene go?',
+              hintText: l10n.directorGoalHint,
               suffixIcon: IconButton(
-                tooltip: 'Pin the scene goal',
+                tooltip: l10n.directorPinGoalTooltip,
                 icon: Icon(Icons.push_pin_outlined, size: 16, color: amber),
                 onPressed: _pinGoal,
               ),
@@ -150,12 +152,11 @@ class _DirectorToolsState extends State<DirectorTools> {
             onSubmitted: (_) => _pinGoal(),
           ),
         const SizedBox(height: 8),
-        Text('Whispers', style: label),
+        Text(l10n.directorWhispers, style: label),
         const SizedBox(height: 4),
         if (widget.whispers.isEmpty)
           Text(
-            '/whisper <name> <direction> tells one character something the '
-            'others don\'t know.',
+            l10n.directorWhisperHint,
             style: TextStyle(color: secondary, fontSize: 10),
           ),
         for (final w in widget.whispers)
@@ -163,13 +164,13 @@ class _DirectorToolsState extends State<DirectorTools> {
             key: ValueKey('director-whisper-${w.id}'),
             icon: Icons.hearing,
             text: '${w.name}: ${w.text}',
-            clearTooltip: 'Clear the whisper to ${w.name}',
+            clearTooltip: l10n.directorClearWhisperTooltip(w.name),
             onClear: () => widget.onClearWhisper(w.id),
           ),
         const SizedBox(height: 8),
         Row(
           children: [
-            Text('Auto-chat run', style: label),
+            Text(l10n.directorAutoChatRun, style: label),
             const Spacer(),
             if (widget.turnsLeft != null)
               Padding(
@@ -182,7 +183,7 @@ class _DirectorToolsState extends State<DirectorTools> {
               isDense: true,
               style: TextStyle(color: amber, fontSize: 11),
               underline: const SizedBox.shrink(),
-              items: [for (final n in kDirectorTurnBudgetChoices) DropdownMenuItem(value: n, child: Text(n == 0 ? 'No limit' : '$n turns'))],
+              items: [for (final n in kDirectorTurnBudgetChoices) DropdownMenuItem(value: n, child: Text(n == 0 ? l10n.directorNoLimit : '$n turns'))],
               onChanged: (v) {
                 if (v != null) widget.onTurnBudget(v);
               },

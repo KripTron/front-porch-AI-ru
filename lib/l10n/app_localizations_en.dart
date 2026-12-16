@@ -1566,4 +1566,2803 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
+
+  @override
+  String get sidebarToggleBar => 'Toggle Sidebar';
+
+  @override
+  String hostSubtitleCharacters(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters',
+      one: '$count character',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hostSubtitleWithTurn(num count, Object turnOrder) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count characters',
+      one: '$count character',
+    );
+    return '$_temp0 • $turnOrder';
+  }
+
+  @override
+  String get sidebarResetToDefault => 'Reset to default';
+
+  @override
+  String get sidebarResetTitleDesktop => 'Reset sidebar to default?';
+
+  @override
+  String get sidebarResetBodyDesktop =>
+      'Your sidebar order is shared by all chats. Resetting puts every section and accordion leaf back in the order the app shipped with, and the arrangement you set is lost.';
+
+  @override
+  String get sidebarResetConfirmWeb =>
+      'Reset the sidebar to its shipped order? Your arrangement is shared by all chats and will be lost.';
+
+  @override
+  String get sidebarKeepMine => 'Keep mine';
+
+  @override
+  String get sidebarResetAction => 'Reset';
+
+  @override
+  String get sidebarLockLayout => 'Lock layout';
+
+  @override
+  String get sidebarLayoutLocked => 'Layout locked';
+
+  @override
+  String get sidebarLockTooltipLocked => 'Allow dragging the sidebar again';
+
+  @override
+  String get sidebarLockTooltipUnlocked =>
+      'Stop the sidebar from being dragged by accident';
+
+  @override
+  String get sidebarDragToReorder => 'Drag to reorder';
+
+  @override
+  String get sidebarMainSettings => 'Main Settings';
+
+  @override
+  String get sidebarMenuChatSettings => 'Chat Settings';
+
+  @override
+  String get sidebarMenuModelSettings => 'Model Settings';
+
+  @override
+  String get sidebarMenuUiSettings => 'UI Settings';
+
+  @override
+  String get sidebarMenuTtsSettings => 'TTS Settings';
+
+  @override
+  String get sidebarMenuEditGroup => 'Edit group…';
+
+  @override
+  String get portraitNextLook => 'Next look';
+
+  @override
+  String get portraitPrevLook => 'Previous look';
+
+  @override
+  String get castPresenceWithYou => 'With you';
+
+  @override
+  String get castPresenceAway => 'Away';
+
+  @override
+  String get castPresenceAtWork => 'At work';
+
+  @override
+  String get castPresenceMarkAway => 'Mark as away';
+
+  @override
+  String get castSendAway => 'Send away';
+
+  @override
+  String get castBringBack => 'Bring back';
+
+  @override
+  String get castQueueToSpeakNext => 'Queue to speak next';
+
+  @override
+  String get castCancelQueuedTurn => 'Cancel queued turn';
+
+  @override
+  String get castQueuedTooltip => 'Queued to speak next — tap to cancel';
+
+  @override
+  String castQueueTooltip(Object name) {
+    return 'Queue $name to answer the next turn';
+  }
+
+  @override
+  String get castPromote => 'Promote';
+
+  @override
+  String get castPromoteFull => 'Promote to full member';
+
+  @override
+  String get castStatusTooltipWeb =>
+      'Status only — right-click (or long-press) to send away or bring back';
+
+  @override
+  String get castStatusTooltipDesktop =>
+      'Status only — right-click this face (or hold) to send away';
+
+  @override
+  String castChaosTooltip(Object name) {
+    return '$name rolls with Chaos Mode';
+  }
+
+  @override
+  String get castNext => 'Next';
+
+  @override
+  String get castNextCaps => 'NEXT';
+
+  @override
+  String get castNextPillIcon => '⏭ Next';
+
+  @override
+  String get castQueuedPillIcon => '✓ NEXT';
+
+  @override
+  String get castNewCharacterLead => 'New character mentioned: ';
+
+  @override
+  String get castAddToScene => 'Add to scene';
+
+  @override
+  String get guestBadge => 'GUEST';
+
+  @override
+  String get groupDynamicsTitle => 'Group Dynamics';
+
+  @override
+  String groupDynamicsHowFeels(Object member) {
+    return 'How $member feels about the others. Read-only.';
+  }
+
+  @override
+  String groupDynamicsBarTooltip(Object member, Object other) {
+    return '$member toward $other. Moves as they talk and act around each other.';
+  }
+
+  @override
+  String get groupDynamicsTooSmall =>
+      'Feelings between characters are tracked in groups of two to four characters.';
+
+  @override
+  String timeStripDateDay(Object date, Object day) {
+    return '$date · Day $day';
+  }
+
+  @override
+  String get timeBack30 => 'Back 30 minutes';
+
+  @override
+  String get timeForward30 => 'Forward 30 minutes';
+
+  @override
+  String get timeClockPaused => 'Story clock is paused';
+
+  @override
+  String get timeNudgeEarlier => '◀ Earlier';
+
+  @override
+  String get timeNudgeLater => 'Later ▶';
+
+  @override
+  String get timeDawn => 'Dawn';
+
+  @override
+  String get timeMorning => 'Morning';
+
+  @override
+  String get timeLateMorning => 'Late Morning';
+
+  @override
+  String get timeAfternoon => 'Afternoon';
+
+  @override
+  String get timeEvening => 'Evening';
+
+  @override
+  String get timeNight => 'Night';
+
+  @override
+  String get timeClearToday => 'Clear today';
+
+  @override
+  String get todayClearPlan => 'Clear today\'s plan';
+
+  @override
+  String get todayHoldHeader => 'TODAY';
+
+  @override
+  String get calendarTitle => '📅 Story Calendar';
+
+  @override
+  String get calendarStoryBegins => 'Story begins';
+
+  @override
+  String get calendarNow => 'Now';
+
+  @override
+  String get calendarMemories => 'Memories: ';
+
+  @override
+  String get calendarClearButton => 'Clear';
+
+  @override
+  String calendarNoDated(Object owner) {
+    return 'No dated memories yet — $owner\'s journal marks the calendar as the story unfolds.';
+  }
+
+  @override
+  String calendarTapDay(Object owner) {
+    return 'Tap a marked day to read what $owner remembers from it.';
+  }
+
+  @override
+  String calendarDayHeader(Object date, Object day) {
+    return 'DAY $day — $date';
+  }
+
+  @override
+  String calendarFelt(Object feeling) {
+    return 'felt $feeling';
+  }
+
+  @override
+  String calendarFeltPinned(Object feeling) {
+    return 'felt $feeling · pinned';
+  }
+
+  @override
+  String get pinnedSuffix => ' · pinned';
+
+  @override
+  String dayLabel(Object day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get undatedLabel => 'Undated';
+
+  @override
+  String get loadingEllipsis => 'Loading…';
+
+  @override
+  String get failedToLoad => 'Failed to load';
+
+  @override
+  String get saveFailed => 'Save failed';
+
+  @override
+  String get authorNoteTitle => 'Author\'s Note';
+
+  @override
+  String get noteSubOff => 'off';
+
+  @override
+  String noteSubActive(Object strength) {
+    return 'active · strength $strength';
+  }
+
+  @override
+  String get noteSaveButton => 'Save note';
+
+  @override
+  String get notePlaceholder =>
+      'Steer the narrative (injected near the end of context)…';
+
+  @override
+  String get noteStrengthPrefix => 'Strength: ';
+
+  @override
+  String noteStrengthTier(Object strength, Object tier) {
+    return '$strength — $tier';
+  }
+
+  @override
+  String get noteTierTooltip =>
+      'Controls how forcefully the author\'s note is applied.\nSubtle: a gentle suggestion the AI may follow.\nModerate: standard injection into context.\nStrong: an urgent directive the AI should apply immediately.';
+
+  @override
+  String get noteTierSubtle => 'Subtle';
+
+  @override
+  String get noteTierModerate => 'Moderate';
+
+  @override
+  String get noteTierStrong => 'Strong';
+
+  @override
+  String get tierOff => 'Off';
+
+  @override
+  String get noteInstructionsPlaceholder =>
+      'Instructions injected into context...';
+
+  @override
+  String get groupLorebookUnreadable =>
+      'This group\'s lorebook couldn\'t be read, so its entries aren\'t being used. Open Edit group, Lorebook tab, to bring it back.';
+
+  @override
+  String get characterStateTitle => 'Character State';
+
+  @override
+  String get realismEngineSwitchAria => 'Realism engine';
+
+  @override
+  String get realismOffNote => 'Realism off';
+
+  @override
+  String get realismOffPorchLifeNoChat =>
+      'The Realism Engine is off in Porch Life, so no chat runs it. This chat\'s own choice is kept.';
+
+  @override
+  String get realismOffPorchLifeKept =>
+      'The Realism Engine is off in Porch Life. This chat\'s own choice is kept.';
+
+  @override
+  String get realismStartsAgain =>
+      'Realism starts again when this reply finishes.';
+
+  @override
+  String get realismOffThisChat =>
+      'The Realism Engine is off for this chat — flip the switch to track bond, trust, mood, and scene time for this character.';
+
+  @override
+  String realismOffMember(Object name) {
+    return 'The Realism Engine is off for $name in this chat — flip the switch to track bond, trust, mood, and scene time for them.';
+  }
+
+  @override
+  String get liteNpcNote =>
+      'Lite NPC — no realism or needs tracking for this guest.';
+
+  @override
+  String get thisCharacter => 'This character';
+
+  @override
+  String get bondShortTerm => 'Short-Term Bond';
+
+  @override
+  String get bondLongTerm => 'Long-Term Bond';
+
+  @override
+  String get bondShortTermTooltip =>
+      'Short-term Dynamic: The immediate \"tension in the room\" or how they feel about you right now. Evolves quickly based on recent events.';
+
+  @override
+  String get bondLongTermTooltip =>
+      'Long-term Relationship: Your deep, overarching history together. Evolves slowly and sets the foundation for your interactions.';
+
+  @override
+  String get trustLabel => 'Trust';
+
+  @override
+  String get trustTooltip =>
+      'Trust: Paranoia vs absolute faith. Dictates whether the character questions your motives or readily believes you.';
+
+  @override
+  String get afterglowLabel => 'Afterglow';
+
+  @override
+  String get afterglowSwitchAria => 'Afterglow';
+
+  @override
+  String get lustLabel => 'Lust';
+
+  @override
+  String get lustTooltip =>
+      'Lust: how much they want it. It shapes how they act, not when they finish.';
+
+  @override
+  String lustBarLabel(Object tier) {
+    return 'Lust: $tier';
+  }
+
+  @override
+  String get heatLabel => 'Heat';
+
+  @override
+  String get heatTooltip =>
+      'Heat: how close they are to release. It only builds during intimate contact, and falls when it stops.';
+
+  @override
+  String heatBarLabel(Object tier) {
+    return 'Heat: $tier';
+  }
+
+  @override
+  String get fixationLabel => 'Fixation';
+
+  @override
+  String get needsLabel => 'Needs';
+
+  @override
+  String get needsSwitchAria => 'Needs';
+
+  @override
+  String get needsOffPorchLife =>
+      'Off in Porch Life, so no chat runs Needs. This chat\'s choice is kept.';
+
+  @override
+  String get needHunger => 'Hunger';
+
+  @override
+  String get needBladder => 'Bladder';
+
+  @override
+  String get needEnergy => 'Energy';
+
+  @override
+  String get needSocial => 'Social';
+
+  @override
+  String get needFun => 'Fun';
+
+  @override
+  String get needHygiene => 'Hygiene';
+
+  @override
+  String get needComfort => 'Comfort';
+
+  @override
+  String get pocketsWardrobeLabel => 'Pockets & Wardrobe';
+
+  @override
+  String get pocketsWardrobeSwitchAria => 'Pockets & Wardrobe';
+
+  @override
+  String pocketsGateTitleWeb(Object who) {
+    return 'Turn off Pockets & Wardrobe for $who?';
+  }
+
+  @override
+  String get pocketsGateBodyWeb =>
+      'There is no catch-up mechanic implemented. If you turn this off, their current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?';
+
+  @override
+  String pocketsGateBodyDesktop(Object whose) {
+    return 'There is no catch-up mechanic implemented. If you turn this off, $whose current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?';
+  }
+
+  @override
+  String get pocketsGateNoKeep => 'No, keep on';
+
+  @override
+  String get pocketsGateYesOff => 'Yes, turn off';
+
+  @override
+  String get pocketsGateOffWeb =>
+      'Off in Porch Life, so no chat tracks pockets. This chat\'s choice is kept.';
+
+  @override
+  String get pocketsGateOffDesktop =>
+      'Pockets & Wardrobe is off in Porch Life. This chat keeps its own choice for when it comes back.';
+
+  @override
+  String pocketsRetainedNamed(Object name) {
+    return '$name\'s inventory is retained, not tracked. Turn it back on to follow the story again.';
+  }
+
+  @override
+  String get pocketsRetainedNoName =>
+      'Inventory retained, not tracked. Turn it back on to follow the story again.';
+
+  @override
+  String get pocketsNameFallbackUpper => 'Your character';
+
+  @override
+  String get pocketsNameFallbackLower => 'your character';
+
+  @override
+  String get pocketsWearing => 'Wearing';
+
+  @override
+  String get pocketsCarrying => 'Carrying';
+
+  @override
+  String get pocketsSetAside => 'Set aside';
+
+  @override
+  String get pocketsPutClothesOn => 'Put clothes on';
+
+  @override
+  String get pocketsPutOn => 'Put on';
+
+  @override
+  String get pocketsGive => 'Give';
+
+  @override
+  String get pocketsAdd => 'Add';
+
+  @override
+  String get pocketsGiveTooltip =>
+      'Hand it over in-scene — they\'ll know it came from you';
+
+  @override
+  String get pocketsAddTooltip =>
+      'Slip it in quietly — they\'ll be surprised to find it';
+
+  @override
+  String get pocketsPutOnTooltip =>
+      'Record that they\'re wearing this — next reply they\'re just dressed';
+
+  @override
+  String get pocketsRemoveTooltip => 'Remove from the record';
+
+  @override
+  String get pocketPlaceholderWorn => 'red sundress';
+
+  @override
+  String get pocketPlaceholderCarried => 'brass key (scuffed)';
+
+  @override
+  String get boonsBogiesTitle => 'Boons & Bogies';
+
+  @override
+  String get boonsBogiesSwitchAria => 'Boons & Bogies';
+
+  @override
+  String get boonsHeader => 'Boons';
+
+  @override
+  String get bogiesHeader => 'Bogies';
+
+  @override
+  String get bbOffDesktop =>
+      'Off in Porch Life — this chat keeps its choice for when it returns.';
+
+  @override
+  String get bbOffWeb =>
+      'Off in Porch Life, so no chat runs Boons & Bogies. This chat\'s choice is kept.';
+
+  @override
+  String get bbEmpty =>
+      'No boons or bogies yet — a card kit seeds when a chat opens.';
+
+  @override
+  String get bbChipBoonUpper => 'BOON';
+
+  @override
+  String get bbChipBogeyUpper => 'BOGEY';
+
+  @override
+  String get bbChipBoon => 'Boon';
+
+  @override
+  String get bbChipBogey => 'Bogey';
+
+  @override
+  String get bbTierNovice => 'Novice';
+
+  @override
+  String get bbTierSkilled => 'Skilled';
+
+  @override
+  String get bbTierMaster => 'Master';
+
+  @override
+  String bbBogeyCap(Object cap, Object count) {
+    return '$count of $cap';
+  }
+
+  @override
+  String get bogeyNotLinked => 'Not linked to a boon';
+
+  @override
+  String bogeyHeldBy(Object content, Object tier) {
+    return 'Held back by $content ($tier)';
+  }
+
+  @override
+  String get bogeyLinkButton => 'Link';
+
+  @override
+  String get bogeyChangeButton => 'Change';
+
+  @override
+  String get bogeyPickerTitle => 'Which boon holds this back?';
+
+  @override
+  String get bogeyPickerNoBoon => 'No boon';
+
+  @override
+  String get momentsHeader => 'Moments';
+
+  @override
+  String momentsUnread(Object count) {
+    return '$count new';
+  }
+
+  @override
+  String get momentsAsksBadge => 'ASKS';
+
+  @override
+  String get momentsReject => 'Reject';
+
+  @override
+  String get momentsAccept => 'Accept';
+
+  @override
+  String get momentsReplay => 'Replay';
+
+  @override
+  String bogeyCapFullNotice(Object owner) {
+    return '$owner already carries three bogies — overcome one first.';
+  }
+
+  @override
+  String get ambitionsLabel => 'Ambitions';
+
+  @override
+  String ambitionStepToward(Object text) {
+    return 'A step toward: $text';
+  }
+
+  @override
+  String get stateOn => 'on';
+
+  @override
+  String get wikiScopeNote =>
+      'Looks up this wiki only (MediaWiki / Fandom). Not Google.';
+
+  @override
+  String get wikiNoneOff => 'None (off for this chat)';
+
+  @override
+  String get memoryTitle => 'Memory';
+
+  @override
+  String get memoryRagTitle => 'Memory (RAG)';
+
+  @override
+  String get useMemoryRag => 'Use memory (RAG)';
+
+  @override
+  String get memoryOffEverywhere =>
+      'Memory is off for every chat. Turn it on in a one-on-one chat\'s sidebar. This group\'s choice is kept.';
+
+  @override
+  String get memorySetupDesktopOnly =>
+      'Memory setup runs on the desktop app (one ~550 MB local model).';
+
+  @override
+  String get memoryEngineReadyWeb =>
+      'Memory engine ready — private on this computer.';
+
+  @override
+  String get memoryEngineReadyDesktop => 'Memory engine ready';
+
+  @override
+  String get memoryRunsFully => 'Runs fully on this computer.';
+
+  @override
+  String get memorySettingUp => 'Setting up memory…';
+
+  @override
+  String get memoryPleaseWait => 'Please wait.';
+
+  @override
+  String get memorySetupFailedTitle => 'Setup failed';
+
+  @override
+  String memorySetupFailedWeb(Object error) {
+    return 'Setup failed: $error. Use the desktop app to retry the download.';
+  }
+
+  @override
+  String get memoryModelFound => 'Model found, but it won\'t start';
+
+  @override
+  String get memoryEngineStarting => 'Starting memory engine…';
+
+  @override
+  String get memoryLoadingLocal => 'Loading the local model.';
+
+  @override
+  String get memoryModelMissingTitle => 'Memory model not installed';
+
+  @override
+  String get memoryModelMissingWeb =>
+      'Memory model not installed yet. Open this chat on the desktop app and turn Memory on to download it (~550 MB, one time).';
+
+  @override
+  String get memoryOneFreeDownload =>
+      'One free download (~550 MB). Nothing leaves your machine after that.';
+
+  @override
+  String get ragRetrySetup => 'Retry setup';
+
+  @override
+  String get ragDownloadModel => 'Download model (~550 MB)';
+
+  @override
+  String get receiptNothingScrolled =>
+      'Last reply: nothing had scrolled out of view — no lookup needed.';
+
+  @override
+  String get receiptEngineError =>
+      'Last reply: tried to search the archive but the memory engine hit an error — nothing was brought back.';
+
+  @override
+  String get receiptNoCues =>
+      'Last reply: older messages had scrolled out of view, but there was no cue to look them up (quote the line to reach back).';
+
+  @override
+  String get receiptNotOperationalWeb =>
+      'Last reply: older messages had scrolled out of view, but the memory engine is not ready — install/start Memory on the desktop host to look them up.';
+
+  @override
+  String get receiptNotOperationalDesktop =>
+      'Last reply: older messages had scrolled out of view, but the memory engine is not ready — install/start Memory to look them up.';
+
+  @override
+  String get receiptSearchedNothing =>
+      'Last reply: searched the archive — nothing relevant enough to bring back.';
+
+  @override
+  String receiptWovenIn(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'memories',
+      one: 'memory',
+    );
+    return 'Last reply: $count $_temp0 woven in.';
+  }
+
+  @override
+  String receiptSuffixTrimmed(Object count) {
+    return '$count trimmed for space';
+  }
+
+  @override
+  String receiptSuffixDeduped(Object count) {
+    return '$count already covered by the journal';
+  }
+
+  @override
+  String get receiptStampOtherChat => 'another chat';
+
+  @override
+  String get sourcesLabel => 'Sources';
+
+  @override
+  String sourcesCount(Object count) {
+    return 'Sources ($count)';
+  }
+
+  @override
+  String get dataBankTitle => 'Data Bank';
+
+  @override
+  String bankHeader(Object owner) {
+    return 'Data Bank — $owner';
+  }
+
+  @override
+  String get bankIncludeOthers => 'Include memories from other characters:';
+
+  @override
+  String get bankNoOthers => 'No other characters available.';
+
+  @override
+  String bankIncludeFromName(Object name) {
+    return 'Include memories from $name';
+  }
+
+  @override
+  String get bankImportFileAria => 'Import a file into the Data Bank';
+
+  @override
+  String bankStats(Object embedded, Object entries) {
+    return '$entries entries, $embedded embedded';
+  }
+
+  @override
+  String bankStatsUnembedded(Object count) {
+    return ', $count need embedding';
+  }
+
+  @override
+  String get bankImporting => 'Importing…';
+
+  @override
+  String get bankDeleting => 'Deleting…';
+
+  @override
+  String get bankEmbedding => 'Embedding…';
+
+  @override
+  String get bankEditEntry => 'Edit Entry';
+
+  @override
+  String get bankNewEntry => 'New Entry';
+
+  @override
+  String get bankFieldTitle => 'Title';
+
+  @override
+  String get bankFieldContent => 'Content';
+
+  @override
+  String get bankTitlePlaceholder =>
+      'e.g., \"Backstory\", \"World Lore\", \"Character History\"';
+
+  @override
+  String get bankContentPlaceholder => 'Enter knowledge text...';
+
+  @override
+  String get bankAddEntry => 'Add Entry';
+
+  @override
+  String get bankImportFileButton => 'Import File';
+
+  @override
+  String bankEmbedButton(Object count) {
+    return 'Embed ($count)';
+  }
+
+  @override
+  String get bankSupports =>
+      'Supports: .txt, .md, .pdf, .json, .csv, .xml, .html, .yml';
+
+  @override
+  String get bankEmptyTitle => 'No entries yet';
+
+  @override
+  String get bankEmptyBody =>
+      'Add text or import files to build a knowledge base.';
+
+  @override
+  String get bankEmptyRag =>
+      'RAG retrieves matching entries during conversations.';
+
+  @override
+  String get bankEmbeddedAria => 'Embedded';
+
+  @override
+  String get bankNotEmbeddedAria => 'Not embedded';
+
+  @override
+  String bankWords(Object count) {
+    return '${count}w';
+  }
+
+  @override
+  String bankEditAria(Object title) {
+    return 'Edit $title';
+  }
+
+  @override
+  String bankDeleteAria(Object title) {
+    return 'Delete $title';
+  }
+
+  @override
+  String get ragPastMoments => 'Past moments per reply';
+
+  @override
+  String get ragAllValue => 'All';
+
+  @override
+  String get ragBringBackHint =>
+      'Bring back every strong match (can get long).';
+
+  @override
+  String get ragWeaveHintDesktop =>
+      'How many old moments to weave into each reply.';
+
+  @override
+  String get ragWeaveHintWeb =>
+      'How many old moments to weave into each reply (0 = all strong matches).';
+
+  @override
+  String get ragMomentKeep => 'How much of a moment to keep';
+
+  @override
+  String get ragWindowHint =>
+      'Each saved memory is a short stretch of chat. Larger keeps more of the original scene; smaller is tighter.';
+
+  @override
+  String get ragPrivateNote =>
+      'Private on this computer — uses a local embedding model, not the cloud.';
+
+  @override
+  String messagesLabel(Object count) {
+    return '$count messages';
+  }
+
+  @override
+  String get ragMessagesPerMoment => 'Messages per moment';
+
+  @override
+  String get ragSceneKeepHintWeb =>
+      'How much of each past scene to keep (3–10 messages).';
+
+  @override
+  String get journalTitle => 'The Journal';
+
+  @override
+  String get journalAndMemory => 'Journal & Memory';
+
+  @override
+  String get journalOn => 'Journal on';
+
+  @override
+  String get journalOff => 'Journal off';
+
+  @override
+  String get ragOn => 'RAG on';
+
+  @override
+  String get ragOff => 'RAG off';
+
+  @override
+  String get journalPlantMemory => 'Plant a memory';
+
+  @override
+  String journalPlantIn(Object name) {
+    return 'Plant a memory in $name\'s journal';
+  }
+
+  @override
+  String get journalEditMemory => 'Edit memory';
+
+  @override
+  String journalEmpty(Object name) {
+    return '$name\'s journal is empty — plant a memory, or wait for the next pass.';
+  }
+
+  @override
+  String journalReviewBanner(Object count) {
+    return '📖 Journal updates ready — $count proposal(s) waiting. Tap to review.';
+  }
+
+  @override
+  String journalPendingCount(Object count) {
+    return '$count proposed update(s) — tap to review';
+  }
+
+  @override
+  String journalReadUpTo(Object count) {
+    return 'Journal has read up to message #$count';
+  }
+
+  @override
+  String journalNoMemories(Object name) {
+    return '$name has no memories of this chat yet — entries appear as you talk.';
+  }
+
+  @override
+  String get journalRetireTooltip => 'Retire this memory';
+
+  @override
+  String get journalRetireConfirm =>
+      'Retire this memory from the journal? The conversation is untouched.';
+
+  @override
+  String journalReceiptGo(Object count) {
+    return 'Go to message #$count';
+  }
+
+  @override
+  String journalReceiptFrom(Object count) {
+    return 'From message #$count';
+  }
+
+  @override
+  String get journalCatAboutUser => 'about user';
+
+  @override
+  String get journalCatAboutUs => 'about us';
+
+  @override
+  String get journalCatMoment => 'moment';
+
+  @override
+  String get journalCatPromise => 'promise';
+
+  @override
+  String get journalFeelingLabel => 'Feeling (optional)';
+
+  @override
+  String get journalFeelingPlaceholder => 'warm, wistful, proud…';
+
+  @override
+  String get journalMemoryPlaceholder =>
+      'One memory in their words — \"I left my keys on the hall table.\"';
+
+  @override
+  String get journalOpen => 'Open';
+
+  @override
+  String get recapWhereWeAre => 'Where we are';
+
+  @override
+  String get recapJournalOffWeb =>
+      'Journal is off: long-term memory and this recap are paused, so the character only remembers what still fits in the context window.';
+
+  @override
+  String get recapJournalOffDesktop =>
+      'Journal is off: long-term memory and this recap are paused, so the character only remembers what still fits in the context window. Turn it back on to resume the diary of what happened and how it felt.';
+
+  @override
+  String get recapJournalOffMemoryWeb =>
+      'Journal off: long-term memory AND the \"Where we are\" recap are paused — the character only remembers what still fits in the context window.';
+
+  @override
+  String get recapTurningOff =>
+      'Turning the Journal off also stops long-term memory AND this \"Where we are\" recap — the character only remembers what still fits in the context window.';
+
+  @override
+  String get recapDone => 'Done';
+
+  @override
+  String get recapGenerating => 'Generating…';
+
+  @override
+  String get recapNoRecap =>
+      'No recap yet. It will generate after enough messages...';
+
+  @override
+  String get recapPlaceholder =>
+      'The character\'s recap of where things stand…';
+
+  @override
+  String get recapDoubleClick => 'Double-click to edit';
+
+  @override
+  String get recapPauseUpdates => 'Pause journal updates';
+
+  @override
+  String get recapUpdateEvery => 'Update every';
+
+  @override
+  String get recapRegen => 'Regen';
+
+  @override
+  String get recapReviewFirst => 'Review updates first';
+
+  @override
+  String get recapReviewNote =>
+      'Proposed journal changes wait below for your approval instead of saving automatically.';
+
+  @override
+  String get recapMafiaImport => 'Import Mafia game nights';
+
+  @override
+  String get recapMafiaNoteWeb =>
+      'Plant LLMerta Mafia nights into The Journal when you open a matching chat; the character brings up the night on their next reply.';
+
+  @override
+  String get recapMafiaNoteDesktop =>
+      'When you open a chat, plant diary cards from finished LLMerta games (matching persona + character) and have the character bring up the night on their next reply.';
+
+  @override
+  String get recapLlmNote =>
+      'Uses your active LLM — consumes tokens on paid APIs.';
+
+  @override
+  String get promiseBadgeOpen => '⏳ Open';
+
+  @override
+  String get promiseBadgeKept => '✅ Kept';
+
+  @override
+  String get promiseBadgeBroken => '💔 Broken';
+
+  @override
+  String get promiseYourWord => 'Your word';
+
+  @override
+  String promiseOwnerWord(Object owner) {
+    return '$owner\'s word';
+  }
+
+  @override
+  String get promiseOwnerFallback => 'Their';
+
+  @override
+  String get promiseEmpty =>
+      'No promises yet. When someone gives their word in this chat, it lands here — and you can mark it kept or broken yourself if the app misses the moment.';
+
+  @override
+  String get promiseMarkKept => 'Mark kept';
+
+  @override
+  String get promiseMarkBroken => 'Mark broken';
+
+  @override
+  String belongingsEmpty(Object name) {
+    return 'No belongings notes yet. When $name set something down, hand it over, or change outfits, a short placement memory lands here — so \"where are my keys?\" has an answer without scrolling the whole diary.';
+  }
+
+  @override
+  String get belongingsOwnerFallback => 'they';
+
+  @override
+  String get growthSummary => 'Growth 🌱';
+
+  @override
+  String growthDotName(Object name) {
+    return 'Growth · $name';
+  }
+
+  @override
+  String get growthSettings => 'Growth settings';
+
+  @override
+  String get growthCharacterGrowth => 'Character growth';
+
+  @override
+  String get growthRingsNote =>
+      'Characters grow small, evidence-backed \"rings\" as you chat — the original card is always preserved.';
+
+  @override
+  String get growthCheckForEvery => 'Check for growth every';
+
+  @override
+  String get growthCheckEveryMsgs => 'Check every (msgs)';
+
+  @override
+  String get growthReviewFirst => 'Review growth before it applies';
+
+  @override
+  String get journalReviewFirst => 'Review journal before it applies';
+
+  @override
+  String get growthOffDefault =>
+      'Off (default): characters grow on their own. On: proposed rings wait for your approval.';
+
+  @override
+  String get growthCheckNow => 'Check now';
+
+  @override
+  String get checkingEllipsis => 'Checking…';
+
+  @override
+  String get growthPlantRing => 'Plant a ring';
+
+  @override
+  String growthPlantRingFor(Object name) {
+    return 'Plant a ring for $name';
+  }
+
+  @override
+  String get growthSeedFromCard => 'Seed from card';
+
+  @override
+  String growthResetConfirm(Object name) {
+    return 'Reset $name\'s growth?';
+  }
+
+  @override
+  String get growthResetBody =>
+      'Every ring in this chat is removed — including past growth and the pre-rings archive. The original character card is untouched. This cannot be undone.';
+
+  @override
+  String get growthLegacyNote =>
+      'Growth recorded under the old system still applies — it converts to rings at the next check.';
+
+  @override
+  String growthHasntGrown(Object name) {
+    return '$name hasn\'t grown yet — rings appear as the story changes them.';
+  }
+
+  @override
+  String growthGrownBanner(Object count, Object name) {
+    return '$name has grown — $count proposal(s) waiting. Tap to review.';
+  }
+
+  @override
+  String growthPastToggle(Object count) {
+    return 'Past growth ($count)';
+  }
+
+  @override
+  String get growthTierEstablished => 'Established';
+
+  @override
+  String get growthTierDeveloping => 'Developing';
+
+  @override
+  String get growthTierEmerging => 'Emerging';
+
+  @override
+  String get growthCatTrait => 'trait';
+
+  @override
+  String get growthCatStance => 'stance';
+
+  @override
+  String get growthCatHabit => 'habit';
+
+  @override
+  String get growthCatSkill => 'skill';
+
+  @override
+  String get growthCatScar => 'scar';
+
+  @override
+  String get growthCatBogey => 'bogey';
+
+  @override
+  String get growthPreRingsChip => 'pre-rings archive';
+
+  @override
+  String get growthPreRingsHeader => 'PRE-RINGS ARCHIVE';
+
+  @override
+  String get growthRingActions => 'Ring actions';
+
+  @override
+  String get growthEditWording => 'Edit wording';
+
+  @override
+  String get growthRetireToPast => 'Retire to past';
+
+  @override
+  String get growthBringBack => 'Bring back';
+
+  @override
+  String get growthDeleteForever => 'Delete forever';
+
+  @override
+  String get growthUndo => 'Undo';
+
+  @override
+  String get growthUndoTooltip => 'Undo the last change';
+
+  @override
+  String get growthUndoConfirmTitle => 'Undo the last change?';
+
+  @override
+  String growthUndoConfirmBody(Object content) {
+    return 'This reverts \"$content\" to the value it had before the last growth change. There is no redo.';
+  }
+
+  @override
+  String get growthKeepIt => 'Keep it';
+
+  @override
+  String get growthPinNeverFades => 'Pin (never fades)';
+
+  @override
+  String get growthPinNeverFadesAlone => 'Pin (never fades on its own)';
+
+  @override
+  String get growthUnpin => 'Unpin';
+
+  @override
+  String get growthPinnedTooltip => 'Pinned — never fades';
+
+  @override
+  String get growthDeleteConfirmTitle => 'Delete this ring forever?';
+
+  @override
+  String get growthCannotUndone => 'This cannot be undone.';
+
+  @override
+  String growthSeenAgain(Object old) {
+    return '$old — seen again';
+  }
+
+  @override
+  String get growthMetaKit => 'kit';
+
+  @override
+  String growthMetaCooldown(Object count) {
+    return 'cooldown $count';
+  }
+
+  @override
+  String growthEditorPlaceholder(Object user) {
+    return 'One sentence of change — \"Has started guarding $user\'s sleep.\"';
+  }
+
+  @override
+  String get growthEditRing => 'Edit ring';
+
+  @override
+  String get growthReviewTitle => '🌱 Growth to review';
+
+  @override
+  String get journalReviewTitle => '📖 Journal to review';
+
+  @override
+  String get reviewNothingWaiting =>
+      'Nothing waiting — it was settled elsewhere.';
+
+  @override
+  String get reviewUncheckHint =>
+      'Uncheck anything that doesn\'t ring true, then apply.';
+
+  @override
+  String growthOwnerLabel(Object owner) {
+    return '$owner\'s growth';
+  }
+
+  @override
+  String journalOwnerLabel(Object owner) {
+    return '$owner\'s journal';
+  }
+
+  @override
+  String get reviewActionNewRing => 'New ring';
+
+  @override
+  String get reviewActionStronger => 'Stronger';
+
+  @override
+  String get reviewActionReworded => 'Reworded';
+
+  @override
+  String get reviewActionOutgrown => 'Outgrown';
+
+  @override
+  String get reviewActionNewMemory => 'New memory';
+
+  @override
+  String get reviewActionRetire => 'Retire';
+
+  @override
+  String get reviewActionPin => 'Pin';
+
+  @override
+  String get reviewActionRecap => 'Recap';
+
+  @override
+  String get reviewDiscardAll => 'Discard all';
+
+  @override
+  String get reviewApplying => 'Applying…';
+
+  @override
+  String get reviewApplySelected => 'Apply selected';
+
+  @override
+  String get reviewLoadFailed => 'Failed to load review';
+
+  @override
+  String get reviewApplyFailed => 'Failed to apply';
+
+  @override
+  String get growthKitBannerTitle => 'Kit from the cards';
+
+  @override
+  String kitOfferDesktop(num count, Object who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'entries',
+      one: 'entry',
+    );
+    return 'The character cards carry a Boons & Bogies kit for $who ($count $_temp0). Seed it into this chat?';
+  }
+
+  @override
+  String kitOfferWeb(num count, Object who) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'entries',
+      one: 'entry',
+    );
+    return 'the character cards carry a Boons & Bogies kit for $who ($count $_temp0). Seed it into this chat?';
+  }
+
+  @override
+  String get kitNotNow => 'Not now';
+
+  @override
+  String get kitSeedButton => 'Seed kit';
+
+  @override
+  String get directorTitle => 'Director';
+
+  @override
+  String get stepOutOfChat => 'Step out to direct';
+
+  @override
+  String get directorOffTooltip =>
+      'Step out of the story to direct it behind the scenes';
+
+  @override
+  String get directorOnTooltip => 'You are directing — step back in to chat';
+
+  @override
+  String get directorGroupOffTooltip =>
+      'Step out to direct; the scene still belongs to all members';
+
+  @override
+  String get directorGroupOnTooltip =>
+      'You are directing; step back in to chat';
+
+  @override
+  String get directorGuestOff => 'Not directing';
+
+  @override
+  String get directorGuestOn => 'You are directing';
+
+  @override
+  String get directorStatus =>
+      'You\'re directing — the scene is being controlled behind the scenes. Step back in when you want to take part.';
+
+  @override
+  String get directorStatusGroup =>
+      'You\'re directing — the scene is being controlled behind the scenes. Step back in when you want to take part. The scene still belongs to all members; this is just a directing seat.';
+
+  @override
+  String get directorMode => '🎭 directing';
+
+  @override
+  String get directorStepBackIn => 'Step back in';
+
+  @override
+  String get directorYouAreHere => 'You are here';
+
+  @override
+  String get directorStepBackInTooltip =>
+      'You are here. Step back in to join the conversation.';
+
+  @override
+  String get directorOutSeat => 'OUT — directing';
+
+  @override
+  String get directorInSeat => 'IN — you are here';
+
+  @override
+  String get directorCast => 'Cast';
+
+  @override
+  String directorCastMember(Object name) {
+    return '$name';
+  }
+
+  @override
+  String directorCastMemberGroup(Object name, Object role) {
+    return '$name · $role';
+  }
+
+  @override
+  String get directorCastEmpty => 'No cast yet — every member is directing.';
+
+  @override
+  String get directorCastEmptyGroup => 'No cast — everyone is directing.';
+
+  @override
+  String get directorCastAddMember => 'Add a member';
+
+  @override
+  String get directorCastEditMember => 'Edit';
+
+  @override
+  String get directorCastRemoveMember => 'Remove';
+
+  @override
+  String get directorCastNoName => 'unnamed';
+
+  @override
+  String get directorCastRoleLabel => 'role';
+
+  @override
+  String get directorCastAdd => 'Add';
+
+  @override
+  String get directorCastRemove => 'Remove';
+
+  @override
+  String get directorCastEdit => 'Edit';
+
+  @override
+  String get directorCastNoRole => '(no role)';
+
+  @override
+  String get directorCastRoleHint =>
+      'What this character is, e.g. \"the shopkeeper\"';
+
+  @override
+  String get directorCastPlaceholder => 'e.g. the shopkeeper';
+
+  @override
+  String directorCastMemberAria(Object name) {
+    return 'directing as $name';
+  }
+
+  @override
+  String get directorCastYou => 'You';
+
+  @override
+  String get directorCastPinned => 'pinned';
+
+  @override
+  String get directorCastNextPillIcon => '⏭ Next';
+
+  @override
+  String get directorCastQueuedPillIcon => '✓ NEXT';
+
+  @override
+  String get directorCastAddTitle => 'Add a cast member';
+
+  @override
+  String get directorCastEditTitle => 'Edit cast member';
+
+  @override
+  String get directorCastRemoveTitle => 'Remove from cast?';
+
+  @override
+  String directorCastRemoveConfirm(Object name) {
+    return 'Remove $name from the cast? Their lines and beats stay in the story.';
+  }
+
+  @override
+  String get directorCastNextTitle => 'Next';
+
+  @override
+  String get directorCastNext => 'Next';
+
+  @override
+  String get directorCastNextHint => 'What this character should do next.';
+
+  @override
+  String directorCastBeatsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'beats',
+      one: 'beat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get directorCastQueue => 'Queue';
+
+  @override
+  String get directorCastEditBeat => 'Edit beat';
+
+  @override
+  String get directorCastRemoveBeat => 'Remove beat';
+
+  @override
+  String get directorCastBeatPlaceholder => 'A beat for this character…';
+
+  @override
+  String get directorCastPinnedTooltip => 'Pinned — stays until you unpin it';
+
+  @override
+  String get directorCastPinnedAction => 'Unpin';
+
+  @override
+  String get directorCastPinnedAria => 'pinned';
+
+  @override
+  String directorCastNextHintAria(Object beat) {
+    return 'Next beat: $beat';
+  }
+
+  @override
+  String get chaosModeLabel => 'Chaos mode';
+
+  @override
+  String get chaosOffTooltip => 'Chaos off — this chat stays predictable';
+
+  @override
+  String get chaosOnTooltip => 'Chaos on — reality keeps surprising you';
+
+  @override
+  String get chaosGroupOffTooltip =>
+      'Chaos off for this chat; the group stays predictable';
+
+  @override
+  String get chaosGroupOnTooltip =>
+      'Chaos on for this chat; reality keeps surprising you';
+
+  @override
+  String get chaosBadge => 'Chaos';
+
+  @override
+  String get chaosBadgeTooltip => 'Chaos mode — reality may surprise you';
+
+  @override
+  String get afkBadge => 'AFK';
+
+  @override
+  String get afkBadgeTooltip => 'Away from keyboard';
+
+  @override
+  String get afkOffTooltip => 'AFK off — they reply immediately';
+
+  @override
+  String get afkOnTooltip => 'AFK on — they reply slowly and distracted';
+
+  @override
+  String get afkGroupOffTooltip =>
+      'AFK off for this chat; they reply immediately';
+
+  @override
+  String get afkGroupOnTooltip =>
+      'AFK on for this chat; they reply slowly and distracted';
+
+  @override
+  String get afkMode => 'AFK — away';
+
+  @override
+  String get afkStepBackInTooltip => 'Come back from AFK';
+
+  @override
+  String get objectivesLabel => 'Objectives';
+
+  @override
+  String get objectivesGuestOn =>
+      'You are directing — no quests run for you. Step back in to take quests.';
+
+  @override
+  String get objectivesGuestOff =>
+      'On. Quests are active — you may complete any in your next reply.';
+
+  @override
+  String get objectivesActiveBadge => '⚔️ Quests';
+
+  @override
+  String get objectivesOnBadgeTooltip =>
+      'Quests on — you may complete any in your next reply';
+
+  @override
+  String get objectivesOffBadgeTooltip =>
+      'Quests off — nothing forces you toward any';
+
+  @override
+  String get questMainBadge => '🎯 MAIN QUEST';
+
+  @override
+  String get questMainTooltip => 'Main quest — your next reply may complete it';
+
+  @override
+  String get questSubBadge => '📋 SIDE QUESTS';
+
+  @override
+  String get questSubTooltip =>
+      'Side quests — your next reply may complete any';
+
+  @override
+  String get questStartBadge => '🚀 STARTING QUEST';
+
+  @override
+  String get questStartTooltip =>
+      'Starting quest — the first one is about to fire';
+
+  @override
+  String get questMainLabel => 'Main quest';
+
+  @override
+  String get questSubLabel => 'Side quests';
+
+  @override
+  String get questStartLabel => 'Starting quest';
+
+  @override
+  String get questStatus => '📋 Quests';
+
+  @override
+  String get questStatusTooltip => 'Quests are active for this chat';
+
+  @override
+  String get questsOnBadge => 'Quests on';
+
+  @override
+  String get questsOffBadge => 'Quests off';
+
+  @override
+  String get questsBadge => 'Quests';
+
+  @override
+  String get questsOnTooltip =>
+      'Quests on — you may complete any in your next reply';
+
+  @override
+  String get questsOffTooltip => 'Quests off — nothing forces you toward any';
+
+  @override
+  String get goalDescription =>
+      'Describe a quest: \"find the lost heirloom, return to town\"';
+
+  @override
+  String get setAsideBadge => 'Set aside';
+
+  @override
+  String get oneShotLabel => 'One-Shot Eval';
+
+  @override
+  String get oneShotOffTooltip =>
+      'One-Shot Eval off — this chat keeps evaluating every turn';
+
+  @override
+  String get oneShotOnTooltip =>
+      'One-Shot Eval on — this chat evaluates less often';
+
+  @override
+  String get oneShotGroupOffTooltip =>
+      'One-Shot Eval off for this chat; every turn is evaluated';
+
+  @override
+  String get oneShotGroupOnTooltip =>
+      'One-Shot Eval on for this chat; fewer evaluations';
+
+  @override
+  String get oneShotBadge => 'One-Shot';
+
+  @override
+  String get oneShotBadgeTooltip =>
+      'One-Shot Eval — this chat evaluates less often';
+
+  @override
+  String get oneShotOffEverywhere =>
+      'One-Shot Eval is off for every chat. Turn it on in a one-on-one chat\'s sidebar. This group\'s choice is kept.';
+
+  @override
+  String get oneShotAutoTooltip =>
+      'Auto — local models run one-shot when your backend supports it; hosted APIs stay multi-call (one eval per turn).';
+
+  @override
+  String get toolPillGroupTitle => 'Tools';
+
+  @override
+  String get autoExpandToSteer => 'Auto-expand to steer';
+
+  @override
+  String get toolPillDetails => 'Details';
+
+  @override
+  String get toolCallingEnabledAria => 'Tool calling is on';
+
+  @override
+  String get toolCallingDisabledAria => 'Tool calling is off';
+
+  @override
+  String get toolCallingOnTooltip =>
+      'Tools are on: the model can call tools it knows.';
+
+  @override
+  String get toolCallingOffTooltip =>
+      'Tools are off: no tool calls will run this chat.';
+
+  @override
+  String get toolCallingGroupOffTooltip =>
+      'Tools are off for this chat; no tool calls will run.';
+
+  @override
+  String get toolCallingGroupOnTooltip =>
+      'Tools are on for this chat; the model can call tools it knows.';
+
+  @override
+  String get toolCallingOffBadgeTooltip => '🛠️ Tools are off';
+
+  @override
+  String get toolCallingOnBadgeTooltip => '🛠️ Tools are on';
+
+  @override
+  String get toolCallingBadgeAria => '🛠️ tool calling';
+
+  @override
+  String get autoExpandOnTooltip =>
+      '🛠️ Auto-steer is on: new tools surface automatically.';
+
+  @override
+  String get autoExpandOffTooltip =>
+      '🛠️ Auto-steer is off: new tools stay collapsed.';
+
+  @override
+  String get toolPillTesting => 'Tool calling: testing…';
+
+  @override
+  String get toolPillPaused => 'Tool calling: paused this run';
+
+  @override
+  String get toolPillSupportedJson => 'Tool calling: supported — using JSON';
+
+  @override
+  String get toolPillSupported => 'Tool calling: supported';
+
+  @override
+  String get toolPillUnsupported => 'Tool calling: not supported';
+
+  @override
+  String get toolPillNotTested => 'Tool calling: not tested';
+
+  @override
+  String get toolPillDetailAsking => 'Asking the model for a tool call';
+
+  @override
+  String get toolPillDetailEmpty =>
+      'Empty answers this session — click to retry';
+
+  @override
+  String get toolPillDetailOff =>
+      'You turned native tool calls off in Generation settings';
+
+  @override
+  String get toolPillDetailNative =>
+      'Realism, Journal & Growth use native tool calls';
+
+  @override
+  String get toolPillDetailFallback => 'Using the text fallback — still works';
+
+  @override
+  String get toolPillDetailClick => 'Click to test the current model';
+
+  @override
+  String get toolPillDetailSaved =>
+      'Saved from an earlier test. Click to ask again.';
+
+  @override
+  String get toolPillTitle =>
+      'Whether the current model can answer engine evaluations (Realism, Journal, Growth Rings) with native tool calls. Without it a text fallback is used — chats still work. Click to retest; retests also run when you switch models.';
+
+  @override
+  String workingNow(Object step) {
+    return 'Working on it now: $step';
+  }
+
+  @override
+  String get ambitionsProgressNote =>
+      'Progress moves when quests that serve it complete.';
+
+  @override
+  String realismOffNoteTime(Object time) {
+    return 'Realism off · $time';
+  }
+
+  @override
+  String get realismOffMemberFallback => 'this character';
+
+  @override
+  String get pocketsGateTitleNoName => 'Turn off Pockets & Wardrobe?';
+
+  @override
+  String weatherTooltipMain(
+    Object chip,
+    Object season,
+    Object segment,
+    Object today,
+    Object tomorrowCondition,
+    Object tomorrowEmoji,
+  ) {
+    return 'Now ($segment): $chip\nToday: $today · $season\nTomorrow: $tomorrowEmoji $tomorrowCondition';
+  }
+
+  @override
+  String weatherClimateLabel(Object climate) {
+    return 'Climate: $climate';
+  }
+
+  @override
+  String get weatherStoryNote =>
+      'Story weather — deterministic for this chat, day, and hour.';
+
+  @override
+  String get recapPaused => 'Paused';
+
+  @override
+  String get recapAuto => 'Auto';
+
+  @override
+  String get memoryRagOffNote =>
+      'Retrieve relevant past messages that have fallen out of context, including from other characters\' conversations.';
+
+  @override
+  String get growthCatArchive => 'archive';
+
+  @override
+  String receiptCountsWrap(Object parts) {
+    return ' ($parts)';
+  }
+
+  @override
+  String bogeyPickerOption(Object content, Object tier) {
+    return '$content ($tier)';
+  }
+
+  @override
+  String get oneShotAuto => 'Auto';
+
+  @override
+  String get oneShotOn => 'On';
+
+  @override
+  String get oneShotOff => 'Off';
+
+  @override
+  String oneShotModeLabel(Object name) {
+    return 'One-Shot Eval $name';
+  }
+
+  @override
+  String get oneShotDescription =>
+      'Fuses the realism evals into a single LLM call for roughly double the processing speed. Auto uses it on remote AI services that support tool calls, and keeps the safer multi-call path on local models, where small models can struggle with the combined prompt.';
+
+  @override
+  String get toolPillEmptyRetry => 'Empty answers this session — tap to retry';
+
+  @override
+  String get toolPillFallbackWorks =>
+      'This model uses the text fallback — still works';
+
+  @override
+  String get toolPillUntestedHint => 'Tap to test the current model';
+
+  @override
+  String get toolPillSavedHint =>
+      'Saved from an earlier test. Tap to ask again.';
+
+  @override
+  String get toolPillTooltip =>
+      'Whether the current model can answer engine evaluations (Realism, Journal, Growth Rings) with native tool calls. Models without tool calling automatically use a text fallback — chats still work, structured results are just a bit less reliable. Turn Native tool calling off under Generation settings to prefer JSON even when tools work. Tap to retest; retests also run automatically when you switch models or backends.';
+
+  @override
+  String get objectivesSubAutoSteer => 'auto · expand to steer';
+
+  @override
+  String get afkPanelTitle => 'Dynamic Responses (AFK)';
+
+  @override
+  String get afkReplyEvery => 'Reply every';
+
+  @override
+  String get afkMessagesBeforeStop => 'Messages before stopping';
+
+  @override
+  String get afkStoryTimePerScene => 'Story time per scene';
+
+  @override
+  String get afkPaceFewHours => 'a few hours';
+
+  @override
+  String get afkPaceHalfDay => 'half the day';
+
+  @override
+  String get afkPaceFullDay => 'a full day';
+
+  @override
+  String get afkStepAwayDescription =>
+      'While you step away, the character keeps living their day — a few short solitary scenes so the world feels alive. Type anything to stop. Also available as /afk.';
+
+  @override
+  String afkSidebarSubtitle(Object interval, num maxMessages) {
+    String _temp0 = intl.Intl.pluralLogic(
+      maxMessages,
+      locale: localeName,
+      other: 'scenes',
+      one: 'scene',
+    );
+    return 'Up to $maxMessages $_temp0 · one every $interval';
+  }
+
+  @override
+  String get afkUnitMinutes => 'min';
+
+  @override
+  String get afkUnitSeconds => 's';
+
+  @override
+  String get noteGroupTooltip =>
+      'Author\'s Note — injected for every character in the group.\nFor per-character author\'s notes, go to Edit group → Advanced Prompts.';
+
+  @override
+  String get noteCharacterTooltip =>
+      'Author\'s Note — injected into the character\'s context.';
+
+  @override
+  String get noteSwitchOffTooltip =>
+      'Turn the note off without losing what you wrote.';
+
+  @override
+  String get noteSwitchOnTooltip =>
+      'The note is kept but not sent. Turn it on to send it again.';
+
+  @override
+  String get chaosPanelTitle => 'Chaos Mode';
+
+  @override
+  String chaosPanelTitleMember(Object name) {
+    return 'Chaos Mode · $name';
+  }
+
+  @override
+  String chaosPressureLabel(Object pressure) {
+    return 'Pressure: $pressure%';
+  }
+
+  @override
+  String get chaosIncludeSpicy => 'Include spicy events';
+
+  @override
+  String get chaosEventPending => 'EVENT PENDING';
+
+  @override
+  String get chaosSpinNow => 'SPIN NOW';
+
+  @override
+  String chaosAutoTriggersHint(Object base, Object growth) {
+    return 'Auto-triggers grow more likely each turn.\nBase: $base% · +$growth% per turn · cap: 100%';
+  }
+
+  @override
+  String get placesNoSettingYet => 'No setting yet';
+
+  @override
+  String get placesPickPlaceHint =>
+      'Pick a place to own weather, seasons, and the room description for this chat.';
+
+  @override
+  String get placesRoleSetting => 'SETTING';
+
+  @override
+  String get placesRoleLore => 'LORE';
+
+  @override
+  String get placesMoveToLoreTooltip => 'Move to lore';
+
+  @override
+  String get placesMoveToLoreConfirmTitle => 'Move to lore?';
+
+  @override
+  String get placesMoveToLoreConfirmBody =>
+      'Move to lore? Weather will turn off for this chat.';
+
+  @override
+  String get placesRemoveSetting => 'Remove setting';
+
+  @override
+  String placesInsideName(Object name) {
+    return 'inside $name';
+  }
+
+  @override
+  String get placesMoveSceneLabel => 'Move the scene';
+
+  @override
+  String placesHereSuffix(Object name) {
+    return '$name (here)';
+  }
+
+  @override
+  String get placesOldPlaceStays =>
+      'The old place stays as a lore place for the rest of the scene.';
+
+  @override
+  String get placesUseAsSetting => 'Use as setting';
+
+  @override
+  String get placesReplaceSettingTitle => 'Replace setting?';
+
+  @override
+  String placesReplaceSettingBody(Object name) {
+    return 'Replace setting? Weather and room description will switch to $name.';
+  }
+
+  @override
+  String get placesPanelTitle => 'Places';
+
+  @override
+  String get placesAttachPlace => 'Attach place';
+
+  @override
+  String get placesOneSettingHint =>
+      'One setting owns the weather and the room. Lore places only add entries.';
+
+  @override
+  String get placesSettingLabel => 'Setting';
+
+  @override
+  String get placesWeatherOffUntilSetting =>
+      'Weather stays off until you choose a setting.';
+
+  @override
+  String get placesLoreOnlyNote => 'This setting is lore-only — no weather.';
+
+  @override
+  String placesWeatherOffNote(Object name) {
+    return 'Weather is off for $name, so this place has none.';
+  }
+
+  @override
+  String get placesClimateForChat => 'Climate for this chat';
+
+  @override
+  String placesWeatherFrom(Object name) {
+    return 'Weather from $name';
+  }
+
+  @override
+  String placesCustomName(Object name) {
+    return '$name (custom)';
+  }
+
+  @override
+  String placesCustomActive(Object name) {
+    return 'Custom: $name';
+  }
+
+  @override
+  String placesClimateChangedSnack(Object climate, Object day) {
+    return 'Climate is $climate from day $day on. Earlier story days keep the old weather.';
+  }
+
+  @override
+  String get placesLorePlacesLabel => 'Lore places';
+
+  @override
+  String get placesExtraBooksHint => 'Extra books for the chat. No weather.';
+
+  @override
+  String get placesNoPlacesYet => 'No places yet — open Worlds to create one.';
+
+  @override
+  String get placesNoneYetLore => 'None yet. Tap + to add a lore place.';
+
+  @override
+  String get placesAllAttached => 'All places are already attached.';
+
+  @override
+  String get placesWillBeSetting => 'Will be used as setting';
+
+  @override
+  String get placesWillBeLore => 'Will be added as lore';
+
+  @override
+  String placesAttachName(Object name) {
+    return 'Attach $name';
+  }
+
+  @override
+  String get placesAttachChooseQuestion =>
+      'Add as lore, or replace the current setting?';
+
+  @override
+  String get placesAddAsLore => 'Add as lore';
+
+  @override
+  String get objectivesNewPrimary => 'New Primary Objective';
+
+  @override
+  String get objectivesNewSecondary => 'New Secondary Objective';
+
+  @override
+  String get objectivesGoalHint => 'Goal description';
+
+  @override
+  String objectivesMemberPrimary(Object name) {
+    return '$name\'s primary objective';
+  }
+
+  @override
+  String get objectivesNoPrimary => 'No primary objective set.';
+
+  @override
+  String get objectivesSetButton => 'Set';
+
+  @override
+  String get objectivesSecondariesLabel => 'Secondary objectives';
+
+  @override
+  String get objectivesNoneSet => 'None set.';
+
+  @override
+  String get objectivesStartQuestBadge => 'STARTING QUEST';
+
+  @override
+  String get objectivesStartQuestHint =>
+      'Give them something to be working on, or leave it — they will propose their own goals as the story moves.';
+
+  @override
+  String get objectivesSetStartingQuestHint => 'Set a starting quest...';
+
+  @override
+  String get objectivesAddGoalHint => 'Add new goal...';
+
+  @override
+  String get objectivesAsPrimary => 'As Primary';
+
+  @override
+  String get objectivesAsSide => 'As Side';
+
+  @override
+  String get objectivesPrimaryQuestBadge => 'PRIMARY QUEST';
+
+  @override
+  String get objectivesNsfwTasks => 'NSFW Tasks';
+
+  @override
+  String get objectivesGenerating => 'Generating...';
+
+  @override
+  String get objectivesGenerateTasks => 'Generate Tasks';
+
+  @override
+  String get objectivesAddTaskHint => 'Add a task manually...';
+
+  @override
+  String get objectivesCheckEvery => 'Check every';
+
+  @override
+  String get objectivesSideQuestsBadge => 'SIDE QUESTS';
+
+  @override
+  String get objectivesSetAsideNowLabel => 'Set aside for now';
+
+  @override
+  String get objectivesSetAsideNowTooltip =>
+      'Set aside for now: the story cannot act on it yet. It comes back when it can.';
+
+  @override
+  String get objectivesSetAsideTag => 'set aside';
+
+  @override
+  String get chatLorebookThisChat => 'This Chat';
+
+  @override
+  String get chatLorebookEmpty =>
+      'Lore for this conversation only — nothing here yet.';
+
+  @override
+  String lorePillSticky(Object count) {
+    return 'sticky $count';
+  }
+
+  @override
+  String get lorebookSectionTitle => 'Lorebook';
+
+  @override
+  String get lorebookNoEntries => 'No lorebook entries.';
+
+  @override
+  String get lorebookNoEnabled => 'No enabled entries.';
+
+  @override
+  String get lorebookAlwaysActive => 'Always Active';
+
+  @override
+  String get lorebookNoActiveEntries => 'No active lorebook entries.';
+
+  @override
+  String loreInPrompt(Object budget, Object used) {
+    return 'lore in prompt: $used / $budget tokens';
+  }
+
+  @override
+  String loreInPromptOverflow(Object budget, Object dropped, Object used) {
+    return 'lore in prompt: $used / $budget tokens — $dropped dropped';
+  }
+
+  @override
+  String get wouldTriggerNext => 'WOULD TRIGGER NEXT';
+
+  @override
+  String moreCountBadge(Object count) {
+    return '+$count more';
+  }
+
+  @override
+  String get storyToolsTitle => 'Story Tools';
+
+  @override
+  String get directorActiveHint =>
+      'The cast plays on without you. Type a note to steer the scene. Bond and trust toward you hold still.';
+
+  @override
+  String get directorIdleHint =>
+      'Step out to watch the cast play the scene and steer it with notes.';
+
+  @override
+  String get directorAutoChatDelay => 'Auto-chat delay';
+
+  @override
+  String get directorPillDirecting => 'You\'re directing';
+
+  @override
+  String get directorPillInScene => 'You\'re in the scene';
+
+  @override
+  String get directorCueLabel => 'Cue who speaks next';
+
+  @override
+  String directorCueHeld(Object name) {
+    return 'Cue who speaks next — $name is held';
+  }
+
+  @override
+  String get directorFacilitatorsNote =>
+      'Scenario facilitators take turns in Player mode.';
+
+  @override
+  String get directorQuickBeats => 'Quick beats';
+
+  @override
+  String get directorSceneGoal => 'Scene goal';
+
+  @override
+  String get directorClearGoalTooltip => 'Clear the scene goal';
+
+  @override
+  String get directorGoalHint => 'Where should the scene go?';
+
+  @override
+  String get directorPinGoalTooltip => 'Pin the scene goal';
+
+  @override
+  String get directorWhispers => 'Whispers';
+
+  @override
+  String get directorWhisperHint =>
+      '/whisper [name] [direction] tells one character something the others don\'t know.';
+
+  @override
+  String directorClearWhisperTooltip(Object name) {
+    return 'Clear the whisper to $name';
+  }
+
+  @override
+  String get directorAutoChatRun => 'Auto-chat run';
+
+  @override
+  String get directorNoLimit => 'No limit';
+
+  @override
+  String taskRowStaleDescription(Object description) {
+    return '$description  · stale-skipped';
+  }
+
+  @override
+  String get chipChaos => 'chaos';
+
+  @override
+  String get chipRecap => 'recap';
+
+  @override
+  String get chipPlaces => 'places';
+
+  @override
+  String get chipLore => 'lore';
+
+  @override
+  String get promisesPanelTitle => 'Promises';
+
+  @override
+  String get belongingsPanelTitle => 'Belongings';
+
+  @override
+  String objectivesOpenCount(Object count) {
+    return '$count open';
+  }
+
+  @override
+  String get lorebookHeader => 'Lorebook';
+
+  @override
+  String lorePromptUsage(Object budget, Object tokens) {
+    return 'lore in prompt: $tokens / $budget tokens';
+  }
+
+  @override
+  String loreDropped(Object count) {
+    return '$count dropped';
+  }
+
+  @override
+  String get loreAlways => 'always';
+
+  @override
+  String loreSticky(Object count) {
+    return 'sticky $count';
+  }
+
+  @override
+  String get loreWouldTrigger => 'Would trigger next';
+
+  @override
+  String loreMoreChips(Object count) {
+    return '+$count more';
+  }
+
+  @override
+  String get loreManageChat => 'Manage this chat\'s lore…';
+
+  @override
+  String get loreImportBook => 'Import a lorebook…';
+
+  @override
+  String get weatherTodayPrefix => 'Today:';
+
+  @override
+  String get weatherTomorrowPrefix => 'Tomorrow:';
+
+  @override
+  String growthReceiptEarned(Object count) {
+    return 'Earned at message #$count';
+  }
+
+  @override
+  String get growthKitOfferAria => 'Card kit offer';
+
+  @override
+  String get promiseMarkedKept => 'Marked kept — trust and bond updated.';
+
+  @override
+  String get promiseMarkedBroken => 'Marked broken — trust and bond updated.';
+
+  @override
+  String get promiseResolveBusy =>
+      'Couldn’t resolve it right now — wait for the current reply to finish, then try again.';
+
+  @override
+  String get promiseUnreachable => 'Couldn’t reach the app — try again.';
+
+  @override
+  String get placesUpdateFailed => 'Could not update places';
+
+  @override
+  String get placesClimateFailed => 'Could not set climate';
+
+  @override
+  String get placesCustomThisChat => 'Custom (this chat)';
+
+  @override
+  String get placesMoveUp => 'Move up';
+
+  @override
+  String get placesMoveDown => 'Move down';
+
+  @override
+  String get placesDetach => 'Detach';
+
+  @override
+  String get placesChoose => 'Choose…';
+
+  @override
+  String get placesChooseNearby => 'Choose a nearby place…';
+
+  @override
+  String get placesNoPlacesLibrary => 'No places in the library yet.';
+
+  @override
+  String get placesNoneYet => 'None yet.';
+
+  @override
+  String placesSwitchFromDay(Object day) {
+    return 'Switching applies from day $day on; earlier days keep the old weather.';
+  }
+
+  @override
+  String get placesAsSetting => '(as setting)';
+
+  @override
+  String get chatLorebookModalTitle => 'This chat\'s lorebook';
+
+  @override
+  String get chatLorebookModalHint =>
+      'Lore for this conversation only — it never touches the character or your Worlds library.';
+
+  @override
+  String get importLorebookTitle => 'Import Lorebook';
+
+  @override
+  String get importStepPickFile => 'Pick a file';
+
+  @override
+  String get importStepReview => 'Review';
+
+  @override
+  String get importStepDestination => 'Destination';
+
+  @override
+  String get importNoEntriesFound => 'No entries were found in this file.';
+
+  @override
+  String get importReadFailed =>
+      'Could not read this file as a lorebook. Supported: SillyTavern, Chub, NovelAI, AgnAI, RisuAI, Front Porch.';
+
+  @override
+  String get importLorebookFailed => 'Import failed';
+
+  @override
+  String importWhereWorld(Object name) {
+    return 'the world \"$name\"';
+  }
+
+  @override
+  String importWhereCharacters(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# characters',
+      one: '# character',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWhereGroup(Object name) {
+    return 'the group \"$name\"';
+  }
+
+  @override
+  String get importWhereChat => 'this chat';
+
+  @override
+  String importReviewSummary(num count, Object name, num tokens) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# entries',
+      one: '# entry',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      tokens,
+      locale: localeName,
+      other: '# tokens',
+      one: '# token',
+    );
+    return '$name · $_temp0 · ~$_temp1';
+  }
+
+  @override
+  String importEntriesButton(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# entries',
+      one: '# entry',
+    );
+    return 'Import $_temp0';
+  }
+
+  @override
+  String importImportedNote(num count, Object where) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# entries',
+      one: '# entry',
+    );
+    return 'Imported $_temp0 into $where.';
+  }
+
+  @override
+  String get importChooseFile => 'Choose a lorebook file…';
+
+  @override
+  String get importFormatHint =>
+      'JSON from SillyTavern, Chub, NovelAI, AgnAI, RisuAI, or Front Porch — the format is detected automatically.';
+
+  @override
+  String get importDestNewWorld => 'New World';
+
+  @override
+  String get importDestWorldHint =>
+      'Shared library — attach to any character, group, or chat.';
+
+  @override
+  String get importWorldName => 'World name';
+
+  @override
+  String get importWorldDescription => 'Description (optional)';
+
+  @override
+  String get importDestCharacters => 'Into character(s)';
+
+  @override
+  String get importDestCharactersHint =>
+      'Becomes part of their card and travels with them.';
+
+  @override
+  String get importDestGroup => 'This group';
+
+  @override
+  String get importDestGroupHint =>
+      'Shared by everyone in the current group chat.';
+
+  @override
+  String get importDestChat => 'This chat only';
+
+  @override
+  String get importDestChatHint =>
+      'Try a book in one conversation without touching your library.';
+
+  @override
+  String get directorAutoChatDelayAria => 'Auto-chat delay in seconds';
+
+  @override
+  String get directorPauseAutoChatTooltip =>
+      'Pause auto-chat; Resume picks up the turns left';
+
+  @override
+  String get directorResumePausedTooltip => 'Pick the paused run back up';
+
+  @override
+  String get directorAutoChatStartTooltip =>
+      'Let the cast keep talking on their own';
+
+  @override
+  String get directorPauseAutoChat => 'Pause auto-chat';
+
+  @override
+  String get directorResumeAutoChat => 'Resume auto-chat';
+
+  @override
+  String directorResumeAutoChatLeft(Object turnsLeft) {
+    return 'Resume auto-chat ($turnsLeft left)';
+  }
+
+  @override
+  String get directorAutoChat => 'Auto-chat';
+
+  @override
+  String get directorStopAutoChatTooltip => 'End this auto-chat run';
+
+  @override
+  String get directorStopAutoChat => 'Stop auto-chat';
+
+  @override
+  String get directorStepInTooltip =>
+      'Walk back into the scene; a character greets you';
+
+  @override
+  String get directorStepOutTooltip =>
+      'Leave the scene to direct it; the cast keeps talking';
+
+  @override
+  String get directorYouSteppedOut => 'You stepped out to direct';
+
+  @override
+  String directorMemberLeft(Object name) {
+    return '$name left the scene';
+  }
+
+  @override
+  String get directorCueShort => 'Cue';
+
+  @override
+  String get directorBeats => 'Beats';
+
+  @override
+  String get directorCueHeldTitle => 'Queued to speak next — click to cancel';
+
+  @override
+  String directorCueHoldTitle(Object name) {
+    return 'Hold $name for the next turn';
+  }
+
+  @override
+  String get directorGoalPlaceholder =>
+      'Scene goal: where should the scene go?';
+
+  @override
+  String get directorAutoChatRunAria => 'Auto-chat run length';
+
+  @override
+  String directorTurnsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# turns',
+      one: '# turn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String directorTurnsLeft(Object count) {
+    return '$count left';
+  }
+
+  @override
+  String avatarGalleryTitle(Object name) {
+    return 'Avatar Gallery — $name';
+  }
+
+  @override
+  String pocketsGateConfirmWithName(Object name) {
+    return 'Turn off Pockets & Wardrobe for $name? There is no catch-up mechanic implemented. If you turn this off, their current inventory and wardrobe will be retained but no longer tracked — changes in the chat will not be reflected when you turn it back on. Are you sure you want to do this?';
+  }
+
+  @override
+  String get journalToggleLabel => 'Journal (memories + recap)';
+
+  @override
+  String get journalIntervalLabel => 'Every (msgs)';
+
+  @override
+  String get chaosPressureStat => 'Pressure';
+
+  @override
+  String get chaosEventReadySuffix => ' · event ready';
+
+  @override
+  String get chaosAllowNsfw => 'Allow NSFW events';
+
+  @override
+  String chaosSettlingDown(num cooldownTurns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cooldownTurns,
+      locale: localeName,
+      other: 'messages',
+      one: 'message',
+    );
+    return 'Settling down: no events for $cooldownTurns more $_temp0.';
+  }
+
+  @override
+  String chaosBaseLine(Object base, Object growth) {
+    return 'Base: $base% · +$growth% per turn · cap: 100%';
+  }
+
+  @override
+  String get journalUpdatesReady => 'Journal updates ready';
+
+  @override
+  String journalProposalsWaiting(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '# proposals waiting',
+      one: '# proposal waiting',
+    );
+    return '$_temp0. Tap to review.';
+  }
+
+  @override
+  String get objCheckingTag => ' · checking…';
+
+  @override
+  String get objCheckingCompletion => 'Checking objective & task completion…';
+
+  @override
+  String get nsfwTasksLabel => 'NSFW tasks';
+
+  @override
+  String get generateTasksButton => 'Generate tasks';
+
+  @override
+  String get taskCountAria => 'Task count';
+
+  @override
+  String get addTaskManualPlaceholder => 'Add a task manually…';
+
+  @override
+  String get goalPlaceholder => 'Set a goal for this character…';
+
+  @override
+  String get objectivesClearButton => 'Clear';
+
+  @override
+  String get objectivesAddButton => 'Add';
+
+  @override
+  String get objectivesTaskRemove => 'Remove';
+
+  @override
+  String get objectivesMakePrimary => 'Make primary';
+
+  @override
+  String get objectivesEmptyTag => 'none';
+
+  @override
+  String get oneShotModeAria => 'One-Shot Eval mode';
 }

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:front_porch_ai/database/database.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/dialogs/dialogs.dart';
@@ -87,6 +88,7 @@ class _JournalPanelState extends State<JournalPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     if (!storage.memorySettings.journalEnabled) return const SizedBox.shrink();
     final accent = AppColors.journalAccentOf(context);
@@ -98,7 +100,7 @@ class _JournalPanelState extends State<JournalPanel> {
       children: [
         SidebarSubHeader(
           icon: Icons.menu_book,
-          label: 'The Journal',
+          label: l10n.journalTitle,
           accent: accent,
           dragHandle: widget.dragHandle,
           trailing: Text(
@@ -126,8 +128,7 @@ class _JournalPanelState extends State<JournalPanel> {
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
-                        '${widget.chatService.journalReview.pending!.totalProposals} '
-                        'proposed update(s) — tap to review',
+                        l10n.journalPendingCount(widget.chatService.journalReview.pending!.totalProposals),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.porchHoneyOf(context)),
                       ),
                     ),
@@ -140,8 +141,7 @@ class _JournalPanelState extends State<JournalPanel> {
           Padding(
             padding: const EdgeInsets.only(left: 20),
             child: Text(
-              '${widget.characterName} has no memories of this chat yet — '
-              'entries appear as you talk.',
+              l10n.journalNoMemories(widget.characterName),
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             ),
           )
@@ -177,13 +177,13 @@ class _JournalPanelState extends State<JournalPanel> {
                 style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
                 onPressed: _openJournal,
                 icon: Icon(Icons.auto_stories, size: 13, color: accent),
-                label: Text('Open', style: TextStyle(fontSize: 11, color: accent)),
+                label: Text(l10n.journalOpen, style: TextStyle(fontSize: 11, color: accent)),
               ),
               TextButton.icon(
                 style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
                 onPressed: _plantMemory,
                 icon: Icon(Icons.spa, size: 13, color: AppColors.iconSecondary(context)),
-                label: Text('Plant a memory', style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
+                label: Text(l10n.journalPlantMemory, style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context))),
               ),
             ],
           ),
@@ -213,10 +213,11 @@ class _JournalPanelState extends State<JournalPanel> {
     // `widget.characterId` can belong to someone else by the time Save lands.
     final characterId = widget.characterId;
     final characterName = widget.characterName;
+    final l10n = stringsOf(context);
     final sessionId = widget.chatService.currentSessionId;
     if (sessionId == null) return;
     final userName = Provider.of<UserPersonaService>(context, listen: false).persona.name;
-    final draft = await JournalCardEditorDialog.show(context, title: 'Plant a memory in $characterName\'s journal', userName: userName);
+    final draft = await JournalCardEditorDialog.show(context, title: l10n.journalPlantIn(characterName), userName: userName);
     if (draft == null || !mounted) return;
     final storage = Provider.of<StorageService>(context, listen: false);
     await widget.chatService.journalStore.addCard(

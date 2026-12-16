@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
@@ -65,10 +66,11 @@ class StoryToolsGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     return PorchAccordion(
       id: 'story_tools',
       emoji: '🎲',
-      title: 'Story Tools',
+      title: l10n.storyToolsTitle,
       accent: AppColors.porchHoneyOf(context),
       initiallyExpanded: initiallyExpanded,
       onExpansionChanged: onExpansionChanged,

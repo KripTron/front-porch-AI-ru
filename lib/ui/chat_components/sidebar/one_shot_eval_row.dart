@@ -19,6 +19,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'sidebar_tokens.dart';
@@ -32,6 +33,7 @@ class OneShotEvalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final storage = Provider.of<StorageService>(context);
     final value = storage.realismSettings.oneShotMode;
     final accent = AppColors.journalAccentOf(context);
@@ -42,7 +44,7 @@ class OneShotEvalRow extends StatelessWidget {
       return Semantics(
         button: true,
         selected: selected,
-        label: 'One-Shot Eval $name',
+        label: l10n.oneShotModeLabel(name),
         excludeSemantics: true,
         child: GestureDetector(
           onTap: onChanged == null ? null : () => onChanged(mode),
@@ -85,24 +87,20 @@ class OneShotEvalRow extends StatelessWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'One-Shot Eval',
+                  l10n.oneShotLabel,
                   style: TextStyle(fontSize: 12, color: AppColors.textSecondary(context), fontWeight: FontWeight.w500),
                 ),
               ),
-              pill(OneShotMode.auto, 'Auto'),
+              pill(OneShotMode.auto, l10n.oneShotAuto),
               const SizedBox(width: 4),
-              pill(OneShotMode.on, 'On'),
+              pill(OneShotMode.on, l10n.oneShotOn),
               const SizedBox(width: 4),
-              pill(OneShotMode.off, 'Off'),
+              pill(OneShotMode.off, l10n.oneShotOff),
             ],
           ),
           const SizedBox(height: 2),
           Text(
-            'Fuses the realism evals into a single LLM call for roughly '
-            'double the processing speed. Auto uses it on remote AI '
-            'services that support tool calls, and keeps the safer '
-            'multi-call path on local models, where small models can '
-            'struggle with the combined prompt.',
+            l10n.oneShotDescription,
             style: TextStyle(color: AppColors.textTertiary(context), fontSize: 10),
           ),
         ],

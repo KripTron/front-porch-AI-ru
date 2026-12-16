@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client';
 import { libraryDisplayOrder, type TreeWorld } from '../pages/worlds/locations';
+import { useIntl } from 'react-intl';
 
 type Place = {
   id: string;
@@ -63,6 +64,7 @@ type AttachChoice = {
 };
 
 export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
+  const intl = useIntl();
   const [primary, setPrimary] = useState<Place | null>(null);
   const [lorePlaces, setLorePlaces] = useState<Place[]>([]);
   const [library, setLibrary] = useState<LibraryWorld[]>([]);
@@ -147,7 +149,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
       });
       applyPlaces(r);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not update places');
+      setError(e instanceof Error ? e.message : intl.formatMessage({ id: 'placesUpdateFailed' }));
       load();
     } finally {
       setBusy(false);
@@ -166,7 +168,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
       const r = await api.post<PlacesResponse>('/api/chat/climate', { biomeId });
       applyPlaces(r);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not set climate');
+      setError(e instanceof Error ? e.message : intl.formatMessage({ id: 'placesClimateFailed' }));
     } finally {
       setBusy(false);
     }
@@ -202,7 +204,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
         : [];
   const climateOptions =
     climateAuthors && !baseOptions.some((c) => c.id === climateId)
-      ? [...baseOptions, { id: climateId, displayName: 'Custom (this chat)' }]
+      ? [...baseOptions, { id: climateId, displayName: intl.formatMessage({ id: 'placesCustomThisChat' }) }]
       : baseOptions;
 
   const settingFor = (id: string): { id: string; name: string } => {
@@ -238,7 +240,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
     const setting = settingFor(attachChoice.id);
     if (
       !window.confirm(
-        `Replace setting? Weather and room description will switch to ${setting.name}.`,
+        intl.formatMessage({ id: 'placesReplaceSettingBody' }, { name: setting.name }),
       )
     ) {
       return;
@@ -260,36 +262,35 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
 
   return (
     <div className="chat-places">
-      <h4 className="section-label">Places</h4>
+      <h4 className="section-label">{intl.formatMessage({ id: 'placesPanelTitle' })}</h4>
       <p className="muted small">
-        One setting owns the weather and the room. Lore places only add entries.
+        {intl.formatMessage({ id: 'placesOneSettingHint' })}
       </p>
 
       <div style={{ marginTop: 10 }}>
-        <span className="muted small">Setting</span>
+        <span className="muted small">{intl.formatMessage({ id: 'placesSettingLabel' })}</span>
         {!primary ? (
           <div className="chat-place-empty" style={{ marginTop: 4 }}>
             <p className="muted small" style={{ fontWeight: 600 }}>
-              No setting yet
+              {intl.formatMessage({ id: 'placesNoSettingYet' })}
             </p>
             <p className="muted small">
-              Pick a place to own weather, seasons, and the room description for
-              this chat.
+              {intl.formatMessage({ id: 'placesPickPlaceHint' })}
             </p>
           </div>
         ) : (
           <div className="chat-place-chip setting" style={{ marginTop: 4 }}>
-            <span className="chat-place-pill setting">SETTING</span>
+            <span className="chat-place-pill setting">{intl.formatMessage({ id: 'placesRoleSetting' })}</span>
             <span>{primary.name}</span>
             <button
               type="button"
               className="icon-btn"
-              title="Move to lore"
+              title={intl.formatMessage({ id: 'placesMoveToLoreTooltip' })}
               disabled={busy}
               onClick={() => {
                 if (
                   !window.confirm(
-                    'Move to lore? Weather will turn off for this chat.',
+                    intl.formatMessage({ id: 'placesMoveToLoreConfirmBody' }),
                   )
                 ) {
                   return;
@@ -305,7 +306,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
             <button
               type="button"
               className="icon-btn"
-              title="Remove setting"
+              title={intl.formatMessage({ id: 'placesRemoveSetting' })}
               disabled={busy}
               onClick={() => void setSlots(null, liveLoreExcept())}
             >
@@ -314,21 +315,21 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
           </div>
         )}
         {primary?.parentName && (
-          <p className="muted small chat-place-inside">inside {primary.parentName}</p>
+          <p className="muted small chat-place-inside">{intl.formatMessage({ id: 'placesInsideName' }, { name: primary.parentName })}</p>
         )}
         {primary &&
           primary.climateEnabled === false &&
           authorName &&
           weatherOff !== 'setting_lore_only' && (
             <p className="muted small chat-place-weather-from">
-              Weather from {authorName}
+              {intl.formatMessage({ id: 'placesWeatherFrom' }, { name: authorName })}
             </p>
           )}
         {/* Move the scene (mockup p3): one-step reachable places from the
             ONE Dart law; choosing demotes the old Setting to Lore top. */}
         {reachable.length > 1 && (
           <label className="cg-field" style={{ marginTop: 6 }}>
-            <span className="muted small">Move the scene</span>
+            <span className="muted small">{intl.formatMessage({ id: 'placesMoveSceneLabel' })}</span>
             <select
               disabled={busy}
               value=""
@@ -340,15 +341,15 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 void setSlots(target, old ? [old, ...liveLoreExcept(target, old)] : liveLoreExcept(target));
               }}
             >
-              <option value="">Choose a nearby place…</option>
+              <option value="">{intl.formatMessage({ id: 'placesChooseNearby' })}</option>
               {reachable.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {r.id === primary?.id ? `${r.name} (here)` : r.name}
+                  {r.id === primary?.id ? intl.formatMessage({ id: 'placesHereSuffix' }, { name: r.name }) : r.name}
                 </option>
               ))}
             </select>
             <span className="muted small">
-              The old place stays as a lore place for the rest of the scene.
+              {intl.formatMessage({ id: 'placesOldPlaceStays' })}
             </span>
           </label>
         )}
@@ -356,18 +357,18 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
 
       {!primary || weatherOff === 'no_setting' ? (
         <p className="muted small" style={{ marginTop: 8 }}>
-          Weather stays off until you choose a setting.
+          {intl.formatMessage({ id: 'placesWeatherOffUntilSetting' })}
         </p>
       ) : weatherOff === 'setting_lore_only' || !climateAuthors ? (
         <p className="muted small" style={{ marginTop: 8 }}>
           {weatherOffWorld
-            ? `Weather is off for ${weatherOffWorld}, so this place has none.`
-            : 'This setting is lore-only — no weather.'}
+            ? intl.formatMessage({ id: 'placesWeatherOffNote' }, { name: weatherOffWorld })
+            : intl.formatMessage({ id: 'placesLoreOnlyNote' })}
         </p>
       ) : (
         <>
           <label className="cg-field" style={{ marginTop: 8 }}>
-            <span className="muted small">Climate for this chat</span>
+            <span className="muted small">{intl.formatMessage({ id: 'placesClimateForChat' })}</span>
             <select
               disabled={busy}
               value={climateId}
@@ -386,17 +387,16 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
             </p>
           )}
           <p className="muted small" style={{ marginTop: 2 }}>
-            Switching applies from day {dayCount} on; earlier days keep the old
-            weather.
+            {intl.formatMessage({ id: 'placesSwitchFromDay' }, { day: dayCount })}
           </p>
         </>
       )}
 
       <div style={{ marginTop: 12 }}>
-        <span className="muted small">Lore places</span>
-        <p className="muted small">Extra books for the chat. No weather.</p>
+        <span className="muted small">{intl.formatMessage({ id: 'placesLorePlacesLabel' })}</span>
+        <p className="muted small">{intl.formatMessage({ id: 'placesExtraBooksHint' })}</p>
         {lorePlaces.length === 0 ? (
-          <p className="muted small">None yet.</p>
+          <p className="muted small">{intl.formatMessage({ id: 'placesNoneYet' })}</p>
         ) : (
           <div className="chat-places-lore-list" role="list">
             {lorePlaces.map((p, i) => (
@@ -427,22 +427,22 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
               >
                 <span
                   className="chat-place-drag"
-                  title="Drag to reorder"
+                  title={intl.formatMessage({ id: 'sidebarDragToReorder' })}
                   aria-hidden
                 >
                   ⋮⋮
                 </span>
-                <span className="chat-place-pill lore">LORE</span>
+                <span className="chat-place-pill lore">{intl.formatMessage({ id: 'placesRoleLore' })}</span>
                 <span className="chat-place-lore-name">{p.name}</span>
                 {p.parentName && (
                   <span className="muted small chat-place-inside">
-                    inside {p.parentName}
+                    {intl.formatMessage({ id: 'placesInsideName' }, { name: p.parentName })}
                   </span>
                 )}
                 <button
                   type="button"
                   className="icon-btn"
-                  title="Move up"
+                  title={intl.formatMessage({ id: 'placesMoveUp' })}
                   disabled={busy || i === 0}
                   onClick={() => void reorderLore(i, i - 1)}
                 >
@@ -451,7 +451,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 <button
                   type="button"
                   className="icon-btn"
-                  title="Move down"
+                  title={intl.formatMessage({ id: 'placesMoveDown' })}
                   disabled={busy || i === lorePlaces.length - 1}
                   onClick={() => void reorderLore(i, i + 1)}
                 >
@@ -460,13 +460,13 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 <button
                   type="button"
                   className="icon-btn"
-                  title="Use as setting"
+                  title={intl.formatMessage({ id: 'placesUseAsSetting' })}
                   disabled={busy}
                   onClick={() => {
                     if (primary) {
                       if (
                         !window.confirm(
-                          `Replace setting? Weather and room description will switch to ${p.name}.`,
+                          intl.formatMessage({ id: 'placesReplaceSettingBody' }, { name: p.name }),
                         )
                       ) {
                         return;
@@ -483,7 +483,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 <button
                   type="button"
                   className="icon-btn"
-                  title="Detach"
+                  title={intl.formatMessage({ id: 'placesDetach' })}
                   disabled={busy}
                   onClick={() =>
                     void setSlots(livePrimary(), liveLoreExcept(p.id))
@@ -499,7 +499,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
 
       {available.length > 0 && (
         <label className="cg-field" style={{ marginTop: 8 }}>
-          <span className="muted small">Attach place</span>
+          <span className="muted small">{intl.formatMessage({ id: 'placesAttachPlace' })}</span>
           <select
             disabled={busy}
             defaultValue=""
@@ -510,13 +510,13 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
               void attachPlace(id);
             }}
           >
-            <option value="">Choose…</option>
+            <option value="">{intl.formatMessage({ id: 'placesChoose' })}</option>
             {available.map((w) => {
               const pn = parentNameOf(w);
-              const label = pn ? `${w.name} · inside ${pn}` : w.name;
+              const label = pn ? `${w.name} · ${intl.formatMessage({ id: 'placesInsideName' }, { name: pn })}` : w.name;
               return (
                 <option key={w.id} value={w.id}>
-                  {primary ? label : `${label} (as setting)`}
+                  {primary ? label : `${label} ${intl.formatMessage({ id: 'placesAsSetting' })}`}
                 </option>
               );
             })}
@@ -524,7 +524,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
         </label>
       )}
       {library.length === 0 && (
-        <p className="muted small">No places in the library yet.</p>
+        <p className="muted small">{intl.formatMessage({ id: 'placesNoPlacesLibrary' })}</p>
       )}
       {error && <p className="error">{error}</p>}
 
@@ -536,9 +536,9 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
           aria-labelledby="attach-place-title"
         >
           <div className="chat-place-attach-card">
-            <h4 id="attach-place-title">Attach {attachChoice.name}</h4>
+            <h4 id="attach-place-title">{intl.formatMessage({ id: 'placesAttachName' }, { name: attachChoice.name })}</h4>
             <p className="muted small">
-              Add as lore, or replace the current setting?
+              {intl.formatMessage({ id: 'placesAttachChooseQuestion' })}
             </p>
             <div className="chat-place-attach-actions">
               <button
@@ -547,7 +547,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 disabled={busy}
                 onClick={() => setAttachChoice(null)}
               >
-                Cancel
+                {intl.formatMessage({ id: 'cancel' })}
               </button>
               <button
                 type="button"
@@ -555,7 +555,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 disabled={busy}
                 onClick={() => void finishAttachAsLore()}
               >
-                Add as lore
+                {intl.formatMessage({ id: 'placesAddAsLore' })}
               </button>
               <button
                 type="button"
@@ -563,7 +563,7 @@ export function ChatPlacesSection({ reloadKey }: { reloadKey?: number }) {
                 disabled={busy}
                 onClick={() => void finishAttachAsSetting()}
               >
-                Use as setting
+                {intl.formatMessage({ id: 'placesUseAsSetting' })}
               </button>
             </div>
           </div>

@@ -7,16 +7,13 @@
 // setting, so it reads and writes the unscoped tools snapshot.
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 import { type ToolsState } from './ChatToolsShared';
 
 type Mode = 'auto' | 'on' | 'off';
 
-const MODES: [Mode, string][] = [
-  ['auto', 'Auto'],
-  ['on', 'On'],
-  ['off', 'Off'],
-];
+const MODES: Mode[] = ['auto', 'on', 'off'];
 
 /** Older facades send only the legacy bool, which tells on from not-on. */
 function modeOf(t: ToolsState): Mode {
@@ -24,6 +21,7 @@ function modeOf(t: ToolsState): Mode {
 }
 
 export function OneShotEvalControl({ reloadKey }: { reloadKey: number }) {
+  const intl = useIntl();
   const [mode, setMode] = useState<Mode | null>(null);
 
   useEffect(() => {
@@ -51,9 +49,9 @@ export function OneShotEvalControl({ reloadKey }: { reloadKey: number }) {
   return (
     <div className="one-shot-row">
       <div className="tool-toggle">
-        <span>One-Shot Eval</span>
-        <span className="mode-seg" role="radiogroup" aria-label="One-Shot Eval mode">
-          {MODES.map(([m, name]) => (
+        <span>{intl.formatMessage({ id: 'oneShotLabel' })}</span>
+        <span className="mode-seg" role="radiogroup" aria-label={intl.formatMessage({ id: 'oneShotModeAria' })}>
+          {MODES.map((m) => (
             <button
               key={m}
               role="radio"
@@ -61,15 +59,13 @@ export function OneShotEvalControl({ reloadKey }: { reloadKey: number }) {
               className={`mode-seg-btn${mode === m ? ' selected' : ''}`}
               onClick={() => choose(m)}
             >
-              {name}
+              {m === 'auto' ? intl.formatMessage({ id: 'oneShotAuto' }) : m === 'on' ? intl.formatMessage({ id: 'oneShotOn' }) : intl.formatMessage({ id: 'oneShotOff' })}
             </button>
           ))}
         </span>
       </div>
       <p className="muted small">
-        Fuses the realism evals into a single LLM call for roughly double the processing speed.
-        Auto uses it on remote AI services that support tool calls, and keeps the safer multi-call
-        path on local models, where small models can struggle with the combined prompt.
+        {intl.formatMessage({ id: 'oneShotDescription' })}
       </p>
     </div>
   );

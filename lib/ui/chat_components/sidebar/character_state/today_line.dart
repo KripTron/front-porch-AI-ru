@@ -8,6 +8,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class TodayLine extends StatelessWidget {
@@ -19,6 +20,7 @@ class TodayLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final line = text?.trim() ?? '';
     if (!enabled || line.isEmpty) return const SizedBox.shrink();
     final textWidget = Text(
@@ -40,7 +42,7 @@ class TodayLine extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
-                  tooltip: "Clear today's plan",
+                  tooltip: l10n.todayClearPlan,
                   onPressed: onDelete,
                 ),
               ],

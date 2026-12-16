@@ -10,6 +10,7 @@
 // "name (state)" convention as everywhere else.
 
 import { useState } from 'react';
+import { useIntl } from 'react-intl';
 
 export type PocketAddFn = (
   section: string,
@@ -28,6 +29,7 @@ export function PocketAddRow({
   onAdd: PocketAddFn;
   ownerId?: string | null;
 }) {
+  const intl = useIntl();
   const [name, setName] = useState('');
   const [section, setSection] = useState('carrying');
   const [pinned, setPinned] = useState<{ id: string } | null>(null);
@@ -54,39 +56,39 @@ export function PocketAddRow({
     <div className="pocket-add">
       <input
         value={name}
-        placeholder={wearing ? 'red sundress' : 'brass key (scuffed)'}
+        placeholder={wearing ? intl.formatMessage({ id: 'pocketPlaceholderWorn' }) : intl.formatMessage({ id: 'pocketPlaceholderCarried' })}
         onChange={(e) => typed(e.target.value)}
         onKeyDown={(e) =>
           e.key === 'Enter' && submit(wearing ? { correction: true } : { gift: false })
         }
       />
       <select value={section} onChange={(e) => setSection(e.target.value)}>
-        <option value="worn">Wearing</option>
-        <option value="carrying">Carrying</option>
-        <option value="set_aside">Set aside</option>
+        <option value="worn">{intl.formatMessage({ id: 'pocketsWearing' })}</option>
+        <option value="carrying">{intl.formatMessage({ id: 'pocketsCarrying' })}</option>
+        <option value="set_aside">{intl.formatMessage({ id: 'pocketsSetAside' })}</option>
       </select>
       {!wearing && (
         <button
-          title="Slip it in quietly — they'll be surprised to find it"
+          title={intl.formatMessage({ id: 'pocketsAddTooltip' })}
           onClick={() => submit({ gift: false })}
         >
-          Add
+          {intl.formatMessage({ id: 'pocketsAdd' })}
         </button>
       )}
       {wearing ? (
         <button
           className="put-on"
-          title="Record that they're wearing this — next reply they're just dressed"
+          title={intl.formatMessage({ id: 'pocketsPutOnTooltip' })}
           onClick={() => submit({ correction: true })}
         >
-          Put on
+          {intl.formatMessage({ id: 'pocketsPutOn' })}
         </button>
       ) : (
         <button
-          title="Hand it over in-scene — they'll know it came from you"
+          title={intl.formatMessage({ id: 'pocketsGiveTooltip' })}
           onClick={() => submit({ gift: true })}
         >
-          Give
+          {intl.formatMessage({ id: 'pocketsGive' })}
         </button>
       )}
     </div>

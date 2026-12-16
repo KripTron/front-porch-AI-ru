@@ -10,6 +10,7 @@
 // the app provides, so the two lists never drift.
 
 import { useState } from 'react';
+import { useIntl } from 'react-intl';
 
 export interface DirectorBeat {
   label: string;
@@ -65,6 +66,7 @@ export function DirectorTools({
   onClearWhisper: (id: string) => void;
   onTurnBudget: (turns: number) => void;
 }) {
+  const intl = useIntl();
   const [goalDraft, setGoalDraft] = useState('');
   const queuedName = members.find((member) => member.id === queuedMemberId)?.name;
   const pinGoal = () => {
@@ -77,9 +79,9 @@ export function DirectorTools({
     <div className="director-tools">
       <div
         className="director-row"
-        aria-label={queuedName ? `Cue who speaks next — ${queuedName} is held` : 'Cue who speaks next'}
+        aria-label={queuedName ? intl.formatMessage({ id: 'directorCueHeld' }, { name: queuedName }) : intl.formatMessage({ id: 'directorCueLabel' })}
       >
-        <span className="director-label">Cue</span>
+        <span className="director-label">{intl.formatMessage({ id: 'directorCueShort' })}</span>
         {members.map(({ id, name }) => {
           const held = queuedMemberId === id;
           return (
@@ -87,7 +89,7 @@ export function DirectorTools({
               key={id}
               className={`chip${held ? ' on' : ''}`}
               disabled={busy}
-              title={held ? `Queued to speak next — click to cancel` : `Hold ${name} for the next turn`}
+              title={held ? intl.formatMessage({ id: 'directorCueHeldTitle' }) : intl.formatMessage({ id: 'directorCueHoldTitle' }, { name })}
               onClick={() =>
                 onCueQueue ? onCueQueue(id, !held) : onCommand(`/speak ${name}`)
               }
@@ -98,10 +100,10 @@ export function DirectorTools({
         })}
       </div>
       {hasUnavailableFacilitators && (
-        <p className="director-hint">Scenario facilitators take turns in Player mode.</p>
+        <p className="director-hint">{intl.formatMessage({ id: 'directorFacilitatorsNote' })}</p>
       )}
-      <div className="director-row" aria-label="Quick beats">
-        <span className="director-label">Beats</span>
+      <div className="director-row" aria-label={intl.formatMessage({ id: 'directorQuickBeats' })}>
+        <span className="director-label">{intl.formatMessage({ id: 'directorBeats' })}</span>
         {beats.map((b) => (
           <button key={b.label} className="chip" disabled={busy} onClick={() => onCommand(b.note)}>
             ⚡ {b.label}
@@ -111,7 +113,7 @@ export function DirectorTools({
       {goal ? (
         <div className="director-pinned" role="note">
           <span>📌 {goal}</span>
-          <button className="ghost small" aria-label="Clear the scene goal" onClick={() => onGoal('')}>
+          <button className="ghost small" aria-label={intl.formatMessage({ id: 'directorClearGoalTooltip' })} onClick={() => onGoal('')}>
             ✕
           </button>
         </div>
@@ -126,12 +128,12 @@ export function DirectorTools({
           <input
             className="director-goal-input"
             value={goalDraft}
-            placeholder="Scene goal: where should the scene go?"
-            aria-label="Scene goal"
+            placeholder={intl.formatMessage({ id: 'directorGoalPlaceholder' })}
+            aria-label={intl.formatMessage({ id: 'directorSceneGoal' })}
             onChange={(e) => setGoalDraft(e.target.value)}
           />
           <button type="submit" className="ghost small" disabled={!goalDraft.trim()}>
-            Pin
+            {intl.formatMessage({ id: 'reviewActionPin' })}
           </button>
         </form>
       )}
@@ -140,28 +142,28 @@ export function DirectorTools({
           <span>
             🤫 {w.name}: {w.text}
           </span>
-          <button className="ghost small" aria-label={`Clear the whisper to ${w.name}`} onClick={() => onClearWhisper(w.id)}>
+          <button className="ghost small" aria-label={intl.formatMessage({ id: 'directorClearWhisperTooltip' }, { name: w.name })} onClick={() => onClearWhisper(w.id)}>
             ✕
           </button>
         </div>
       ))}
       {whispers.length === 0 && (
-        <span className="director-hint">/whisper &lt;name&gt; &lt;direction&gt; tells one character something the others don’t know.</span>
+        <span className="director-hint">{intl.formatMessage({ id: 'directorWhisperHint' })}</span>
       )}
       <label className="director-row">
-        <span className="director-label">Auto-chat run</span>
+        <span className="director-label">{intl.formatMessage({ id: 'directorAutoChatRun' })}</span>
         <select
           value={TURN_BUDGET_CHOICES.includes(turnBudget) ? turnBudget : 0}
-          aria-label="Auto-chat run length"
+          aria-label={intl.formatMessage({ id: 'directorAutoChatRunAria' })}
           onChange={(e) => onTurnBudget(Number(e.target.value))}
         >
           {TURN_BUDGET_CHOICES.map((n) => (
             <option key={n} value={n}>
-              {n === 0 ? 'No limit' : `${n} turns`}
+              {n === 0 ? intl.formatMessage({ id: 'directorNoLimit' }) : intl.formatMessage({ id: 'directorTurnsCount' }, { count: n })}
             </option>
           ))}
         </select>
-        {turnsLeft != null && <span className="director-delay-value">{turnsLeft} left</span>}
+        {turnsLeft != null && <span className="director-delay-value">{intl.formatMessage({ id: 'directorTurnsLeft' }, { count: turnsLeft })}</span>}
       </label>
     </div>
   );

@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/chat/chat.dart' show GroupDynamics;
 import 'package:front_porch_ai/services/services.dart';
@@ -47,25 +48,25 @@ class GroupDynamicsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final dynamics = readFor(chat, member);
     return PorchAccordion(
       id: 'group_dynamics',
       emoji: '🫂',
-      title: 'Group Dynamics',
+      title: l10n.groupDynamicsTitle,
       subtitle: member.name,
       accent: AppColors.porchHoneyOf(context),
       initiallyExpanded: initiallyExpanded,
       onExpansionChanged: onExpansionChanged,
       child: !dynamics.tracked
           ? Text(
-              'Feelings between characters are tracked in groups of two to '
-              'four characters.',
+              l10n.groupDynamicsTooSmall,
               style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context)),
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("How ${member.name} feels about the others. Read-only.", style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
+                Text(l10n.groupDynamicsHowFeels(member.name), style: TextStyle(fontSize: 11, color: AppColors.textTertiary(context))),
                 const SizedBox(height: 8),
                 for (final f in dynamics.feelings)
                   Padding(
@@ -80,9 +81,7 @@ class GroupDynamicsSection extends StatelessWidget {
                       icon: f.score < 0 ? Icons.heart_broken : Icons.favorite,
                       maxValue: f.target,
                       progress: f.progress,
-                      tooltip:
-                          '${member.name} toward ${f.name}. Moves as they '
-                          'talk and act around each other.',
+                      tooltip: l10n.groupDynamicsBarTooltip(member.name, f.name),
                     ),
                   ),
               ],

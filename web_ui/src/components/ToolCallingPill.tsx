@@ -5,6 +5,7 @@
 // (drawer on phone, sidebar on desktop). Mirrors the desktop sidebar pill.
 
 import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { api } from '../api/client';
 
 /** The current model's tool-calling verdict, as the chat state sends it. */
@@ -18,9 +19,6 @@ export type ToolSupport = {
   saved?: boolean;
 };
 
-/** Under a settled answer that was kept from an earlier run. */
-const SAVED_DETAIL = 'Saved from an earlier test. Click to ask again.';
-
 /**
  * "Does my model support tool calling?" pill — desktop sidebar parity.
  * Green = native tool calls work (Realism/Journal/Growth use them), amber =
@@ -28,6 +26,7 @@ const SAVED_DETAIL = 'Saved from an earlier test. Click to ask again.';
  * the server also retests automatically on model/backend switches.
  */
 export function ToolCallingPill({ support }: { support?: ToolSupport }) {
+  const intl = useIntl();
   const [busy, setBusy] = useState(false);
   const [local, setLocal] = useState(support);
   useEffect(() => setLocal(support), [support]);
@@ -47,31 +46,31 @@ export function ToolCallingPill({ support }: { support?: ToolSupport }) {
           ? 'warn'
           : 'idle';
   const label = testing
-    ? 'Tool calling: testing…'
+    ? intl.formatMessage({ id: 'toolPillTesting' })
     : paused
-      ? 'Tool calling: paused this run'
+      ? intl.formatMessage({ id: 'toolPillPaused' })
       : skipped
-        ? 'Tool calling: supported — using JSON'
+        ? intl.formatMessage({ id: 'toolPillSupportedJson' })
         : s === 'supported'
-          ? 'Tool calling: supported'
+          ? intl.formatMessage({ id: 'toolPillSupported' })
           : s === 'unsupported'
-            ? 'Tool calling: not supported'
-            : 'Tool calling: not tested';
+            ? intl.formatMessage({ id: 'toolPillUnsupported' })
+            : intl.formatMessage({ id: 'toolPillNotTested' });
   const detail = testing
-    ? 'Asking the model for a tool call'
+    ? intl.formatMessage({ id: 'toolPillDetailAsking' })
     : paused
-      ? 'Empty answers this session — click to retry'
+      ? intl.formatMessage({ id: 'toolPillDetailEmpty' })
       : skipped
-        ? 'You turned native tool calls off in Generation settings'
+        ? intl.formatMessage({ id: 'toolPillDetailOff' })
         : s === 'supported'
           ? saved
-            ? SAVED_DETAIL
-            : 'Realism, Journal & Growth use native tool calls'
+            ? intl.formatMessage({ id: 'toolPillDetailSaved' })
+            : intl.formatMessage({ id: 'toolPillDetailNative' })
           : s === 'unsupported'
             ? saved
-              ? SAVED_DETAIL
-              : 'Using the text fallback — still works'
-            : 'Click to test the current model';
+              ? intl.formatMessage({ id: 'toolPillDetailSaved' })
+              : intl.formatMessage({ id: 'toolPillDetailFallback' })
+            : intl.formatMessage({ id: 'toolPillDetailClick' });
   const retest = async () => {
     setBusy(true);
     try {
@@ -86,7 +85,7 @@ export function ToolCallingPill({ support }: { support?: ToolSupport }) {
       className={`tool-pill tool-pill-${tone}`}
       onClick={retest}
       disabled={testing}
-      title="Whether the current model can answer engine evaluations (Realism, Journal, Growth Rings) with native tool calls. Without it a text fallback is used — chats still work. Click to retest; retests also run when you switch models."
+      title={intl.formatMessage({ id: 'toolPillTitle' })}
     >
       <span className="tool-pill-dot" />
       <span className="tool-pill-text">

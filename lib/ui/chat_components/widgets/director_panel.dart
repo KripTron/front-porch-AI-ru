@@ -3,6 +3,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class DirectorPanel extends StatefulWidget {
@@ -39,6 +40,7 @@ class _DirectorPanelState extends State<DirectorPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final amber = AppColors.porchAmberOf(context);
     final directing = widget.directing;
     final secondary = AppColors.textSecondary(context);
@@ -56,7 +58,7 @@ class _DirectorPanelState extends State<DirectorPanel> {
               const SizedBox(width: 8),
               Icon(Icons.movie_creation_outlined, size: 16, color: directing ? amber : AppColors.iconSecondary(context)),
               const SizedBox(width: 8),
-              Text('Director', style: TextStyle(color: secondary, fontSize: 13)),
+              Text(l10n.directorTitle, style: TextStyle(color: secondary, fontSize: 13)),
               const Spacer(),
               _StatusPill(directing: directing, amber: amber),
             ],
@@ -64,10 +66,8 @@ class _DirectorPanelState extends State<DirectorPanel> {
           const SizedBox(height: 4),
           Text(
             directing
-                ? 'The cast plays on without you. Type a note to steer the '
-                      'scene. Bond and trust toward you hold still.'
-                : 'Step out to watch the cast play the scene and steer it '
-                      'with notes.',
+                ? l10n.directorActiveHint
+                : l10n.directorIdleHint,
             style: TextStyle(color: secondary, fontSize: 11),
           ),
           const SizedBox(height: 6),
@@ -77,7 +77,7 @@ class _DirectorPanelState extends State<DirectorPanel> {
               key: const ValueKey('director-step'),
               onPressed: widget.busy ? null : (directing ? widget.onStepIn : widget.onStepOut),
               icon: Icon(directing ? Icons.login : Icons.logout, size: 16),
-              label: Text(directing ? 'Step back in' : 'Step out to direct'),
+              label: Text(directing ? l10n.directorStepBackIn : l10n.stepOutOfChat),
               style: OutlinedButton.styleFrom(
                 foregroundColor: amber,
                 side: BorderSide(color: amber.withValues(alpha: 0.5)),
@@ -92,12 +92,13 @@ class _DirectorPanelState extends State<DirectorPanel> {
   }
 
   List<Widget> _delayRow(BuildContext context, Color amber) {
+    final l10n = stringsOf(context);
     final value = _dragDelay ?? widget.delaySeconds;
     return [
       const SizedBox(height: 8),
       Row(
         children: [
-          Text('Auto-chat delay', style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
+          Text(l10n.directorAutoChatDelay, style: TextStyle(color: AppColors.textSecondary(context), fontSize: 11)),
           const Spacer(),
           Text(
             '${value.toStringAsFixed(1)}s',
@@ -133,6 +134,7 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final color = directing ? amber : AppColors.textSecondary(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -142,7 +144,7 @@ class _StatusPill extends StatelessWidget {
         border: Border.all(color: color.withValues(alpha: 0.4)),
       ),
       child: Text(
-        directing ? 'You\'re directing' : 'You\'re in the scene',
+        directing ? l10n.directorPillDirecting : l10n.directorPillInScene,
         style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600),
       ),
     );

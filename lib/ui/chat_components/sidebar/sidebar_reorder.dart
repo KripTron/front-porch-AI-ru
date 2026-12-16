@@ -19,6 +19,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 
 class SidebarReorderLock extends InheritedWidget {
@@ -37,19 +38,20 @@ class SidebarReorderHandle extends StatelessWidget {
 
   final int index;
 
-  final String label;
+  final String? label;
 
-  const SidebarReorderHandle({super.key, required this.index, this.label = 'Drag to reorder'});
+  const SidebarReorderHandle({super.key, required this.index, this.label});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     if (SidebarReorderLock.of(context)) {
       return const SizedBox.square(dimension: size);
     }
     return ReorderableDragStartListener(
       index: index,
       child: Tooltip(
-        message: label,
+        message: label ?? l10n.sidebarDragToReorder,
         child: Icon(Icons.drag_handle, size: size, color: AppColors.textTertiary(context)),
       ),
     );

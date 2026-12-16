@@ -4,14 +4,16 @@
 // Ambitions and the Objectives panel. Desktop twin is
 // chat_tools_facade.objectives.
 
+import { useIntl } from 'react-intl';
 import { ObjectivesPanel } from './ObjectivesPanel';
 import { type ToolsApply, type ToolsState } from './ChatToolsShared';
 
 export function ChatToolsAmbitions({ t }: { t: ToolsState }) {
+  const intl = useIntl();
   if ((t.ambitions?.length ?? 0) === 0) return null;
   return (
     <details className="tool-section" open>
-      <summary>Ambitions</summary>
+      <summary>{intl.formatMessage({ id: 'ambitionsLabel' })}</summary>
       <div className="tool-body">
         {t.ambitions!.map((a, i) => (
           <div key={i} className="ambition-row" title={`${a.text} — ${a.stage}`}>

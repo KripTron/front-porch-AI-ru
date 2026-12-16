@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/services/chat/chat.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
@@ -58,6 +59,7 @@ class _GrowthRingEditorDialogState extends State<GrowthRingEditorDialog> {
   }
 
   Widget _dialog(BuildContext context) {
+    final l10n = stringsOf(context);
     final accent = AppColors.porchHoneyOf(context);
     return AlertDialog(
       backgroundColor: AppColors.cardOf(context),
@@ -78,8 +80,7 @@ class _GrowthRingEditorDialogState extends State<GrowthRingEditorDialog> {
               style: TextStyle(fontSize: 13, color: AppColors.textPrimary(context)),
               decoration: InputDecoration(
                 hintText:
-                    'One sentence of change — "Has started guarding '
-                    '{{user}}\'s sleep."',
+                    l10n.growthEditorPlaceholder('{{user}}'),
                 hintStyle: TextStyle(fontSize: 12, color: AppColors.textTertiary(context)),
                 filled: true,
                 fillColor: AppColors.surfaceContainerOf(context),
@@ -106,7 +107,7 @@ class _GrowthRingEditorDialogState extends State<GrowthRingEditorDialog> {
                 for (final c in kGrowthCategories)
                   ChoiceChip(
                     label: Text(
-                      GrowthPanel.categoryLabel(c),
+                      GrowthPanel.categoryLabel(context, c),
                       style: TextStyle(fontSize: 11, color: _category == c ? GrowthPanel.categoryAccent(context, c) : AppColors.textSecondary(context)),
                     ),
                     selected: _category == c,
@@ -122,12 +123,12 @@ class _GrowthRingEditorDialogState extends State<GrowthRingEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).maybePop(),
-          child: Text('Cancel', style: TextStyle(color: AppColors.textSecondary(context))),
+          child: Text(l10n.cancel, style: TextStyle(color: AppColors.textSecondary(context))),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: accent),
           onPressed: _content.text.trim().isEmpty ? null : () => Navigator.of(context).pop((_content.text.trim(), _category)),
-          child: const Text('Save'),
+          child: Text(l10n.save),
         ),
       ],
     );

@@ -9,15 +9,14 @@
 // picker posts the growth action `link` ({ringId, boonId|null}).
 
 import { useState } from 'react';
+import { useIntl } from 'react-intl';
 import type { GrowthRing } from './GrowthPanel';
 
-const TIER_NAME: Record<string, string> = {
-  novice: 'Novice',
-  skilled: 'Skilled',
-  master: 'Master',
+const TIER_KEY: Record<string, string> = {
+  novice: 'bbTierNovice',
+  skilled: 'bbTierSkilled',
+  master: 'bbTierMaster',
 };
-
-const tierName = (t?: string | null) => TIER_NAME[t ?? ''] ?? 'Novice';
 
 export function BogeyLinkLine({
   ring,
@@ -28,12 +27,13 @@ export function BogeyLinkLine({
   boons: GrowthRing[];
   act?: (action: string, body?: Record<string, unknown>) => void;
 }) {
+  const intl = useIntl();
   const [picking, setPicking] = useState(false);
   const linked = ring.linkedBoon ?? null;
   if (!linked && boons.length === 0) return null;
   const label = linked
-    ? `Held back by ${linked.content} (${tierName(linked.tier)})`
-    : 'Not linked to a boon';
+    ? intl.formatMessage({ id: 'bogeyHeldBy' }, { content: linked.content, tier: intl.formatMessage({ id: TIER_KEY[linked.tier ?? ''] ?? 'bbTierNovice' }) })
+    : intl.formatMessage({ id: 'bogeyNotLinked' });
   const choose = (boonId: string | null) => {
     setPicking(false);
     if (boonId === (linked?.id ?? null)) return;
@@ -45,7 +45,7 @@ export function BogeyLinkLine({
       <span className="bogey-link-text">{label}</span>
       {act && boons.length > 0 && (
         <button className="link-btn bogey-link-btn" onClick={() => setPicking(true)}>
-          {linked ? 'Change' : 'Link'}
+          {linked ? intl.formatMessage({ id: 'bogeyChangeButton' }) : intl.formatMessage({ id: 'bogeyLinkButton' })}
         </button>
       )}
       {picking && (
@@ -53,11 +53,11 @@ export function BogeyLinkLine({
           <div
             className="modal bogey-link-modal"
             role="dialog"
-            aria-label="Which boon holds this back?"
+            aria-label={intl.formatMessage({ id: 'bogeyPickerTitle' })}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="drawer-head">
-              <span>Which boon holds this back?</span>
+              <span>{intl.formatMessage({ id: 'bogeyPickerTitle' })}</span>
             </div>
             <p className="muted small">&ldquo;{ring.content}&rdquo;</p>
             <div className="bogey-link-options">
@@ -68,7 +68,7 @@ export function BogeyLinkLine({
                   onClick={() => choose(b.id)}
                 >
                   <span aria-hidden="true">{linked?.id === b.id ? '◉' : '○'}</span>
-                  {b.content} ({tierName(b.bbTier)})
+                  {b.content} ({intl.formatMessage({ id: TIER_KEY[b.bbTier ?? ''] ?? 'bbTierNovice' })})
                 </button>
               ))}
               <button
@@ -76,12 +76,12 @@ export function BogeyLinkLine({
                 onClick={() => choose(null)}
               >
                 <span aria-hidden="true">{linked ? '○' : '◉'}</span>
-                No boon
+                {intl.formatMessage({ id: 'bogeyPickerNoBoon' })}
               </button>
             </div>
             <div className="modal-actions">
               <button className="link-btn" onClick={() => setPicking(false)}>
-                Cancel
+                {intl.formatMessage({ id: 'cancel' })}
               </button>
             </div>
           </div>
