@@ -4365,4 +4365,145 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get oneShotModeAria => 'One-Shot Eval mode';
+
+  @override
+  String get sidebarResetTooltip => 'Restore the shipped sidebar order';
+
+  @override
+  String get castFocus => 'Focus';
+
+  @override
+  String get fixationChipHeader => 'Current fixation';
+
+  @override
+  String get fixationFixated => 'Fixated';
+
+  @override
+  String get tierDevoted => 'Devoted';
+
+  @override
+  String get tierEnamored => 'Enamored';
+
+  @override
+  String get tierInseparable => 'Inseparable';
+
+  @override
+  String get tierIntimate => 'Intimate';
+
+  @override
+  String get tierClose => 'Close';
+
+  @override
+  String get tierAmiable => 'Amiable';
+
+  @override
+  String get tierFriendly => 'Friendly';
+
+  @override
+  String get tierWarm => 'Warm';
+
+  @override
+  String get tierReceptive => 'Receptive';
+
+  @override
+  String get tierCordial => 'Cordial';
+
+  @override
+  String get tierNeutral => 'Neutral';
+
+  @override
+  String get tierReserved => 'Reserved';
+
+  @override
+  String get tierCool => 'Cool';
+
+  @override
+  String get tierUnimpressed => 'Unimpressed';
+
+  @override
+  String get tierAnnoyed => 'Annoyed';
+
+  @override
+  String get tierDisliked => 'Disliked';
+
+  @override
+  String get tierHostile => 'Hostile';
+
+  @override
+  String get tierAdversarial => 'Adversarial';
+
+  @override
+  String get tierDisdain => 'Disdain';
+
+  @override
+  String get tierContempt => 'Contempt';
+
+  @override
+  String get tierVitriolic => 'Vitriolic';
+
+  @override
+  String get tierSoulmateDevoted => 'Soulmate / Devoted';
+
+  @override
+  String get tierLifePartner => 'Life Partner';
+
+  @override
+  String get tierDeeplyAttached => 'Deeply Attached';
+
+  @override
+  String get tierDisappointed => 'Disappointed';
+
+  @override
+  String get tierFractured => 'Fractured';
+
+  @override
+  String get tierBrokenTrust => 'Broken Trust';
+
+  @override
+  String get tierDeepResentment => 'Deep Resentment';
+
+  @override
+  String get tierBlindTrust => 'Blind Trust';
+
+  @override
+  String get tierImplicitTrust => 'Implicit Trust';
+
+  @override
+  String get tierDeeplyTrusting => 'Deeply Trusting';
+
+  @override
+  String get tierConfidentTrust => 'Confident Trust';
+
+  @override
+  String get tierTrusting => 'Trusting';
+
+  @override
+  String get tierLeaningPositive => 'Leaning Positive';
+
+  @override
+  String get tierWarming => 'Warming';
+
+  @override
+  String get tierCautious => 'Cautious';
+
+  @override
+  String get tierGuarded => 'Guarded';
+
+  @override
+  String get tierSkeptical => 'Skeptical';
+
+  @override
+  String get tierWary => 'Wary';
+
+  @override
+  String get tierSuspicious => 'Suspicious';
+
+  @override
+  String get tierDistrustful => 'Distrustful';
+
+  @override
+  String get tierParanoid => 'Paranoid';
+
+  @override
+  String get tierUnknown => 'Unknown';
 }

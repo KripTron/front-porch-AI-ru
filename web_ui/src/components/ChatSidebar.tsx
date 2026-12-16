@@ -12,6 +12,7 @@
 
 import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
+import { translate } from '../i18n/language';
 import { api } from '../api/client';
 import {
   SidebarGrip,
@@ -58,6 +59,57 @@ const TIME_DOTS: [string, string][] = [
   ['evening', 'E'],
   ['night', 'N'],
 ];
+
+const TIER_KEY_BY_NAME: Record<string, string> = {
+  Devoted: 'tierDevoted',
+  Enamored: 'tierEnamored',
+  Inseparable: 'tierInseparable',
+  Intimate: 'tierIntimate',
+  Close: 'tierClose',
+  Amiable: 'tierAmiable',
+  Friendly: 'tierFriendly',
+  Warm: 'tierWarm',
+  Receptive: 'tierReceptive',
+  Cordial: 'tierCordial',
+  Neutral: 'tierNeutral',
+  Reserved: 'tierReserved',
+  Cool: 'tierCool',
+  Unimpressed: 'tierUnimpressed',
+  Annoyed: 'tierAnnoyed',
+  Disliked: 'tierDisliked',
+  Hostile: 'tierHostile',
+  Adversarial: 'tierAdversarial',
+  Disdain: 'tierDisdain',
+  Contempt: 'tierContempt',
+  Vitriolic: 'tierVitriolic',
+  'Soulmate / Devoted': 'tierSoulmateDevoted',
+  'Life Partner': 'tierLifePartner',
+  'Deeply Attached': 'tierDeeplyAttached',
+  Disappointed: 'tierDisappointed',
+  Fractured: 'tierFractured',
+  'Broken Trust': 'tierBrokenTrust',
+  'Deep Resentment': 'tierDeepResentment',
+  'Blind Trust': 'tierBlindTrust',
+  'Implicit Trust': 'tierImplicitTrust',
+  'Deeply Trusting': 'tierDeeplyTrusting',
+  'Confident Trust': 'tierConfidentTrust',
+  Trusting: 'tierTrusting',
+  'Leaning Positive': 'tierLeaningPositive',
+  Warming: 'tierWarming',
+  Cautious: 'tierCautious',
+  Guarded: 'tierGuarded',
+  Skeptical: 'tierSkeptical',
+  Wary: 'tierWary',
+  Suspicious: 'tierSuspicious',
+  Distrustful: 'tierDistrustful',
+  Paranoid: 'tierParanoid',
+  Unknown: 'tierUnknown',
+};
+
+function relationshipTierLabel(name: string): string {
+  const key = TIER_KEY_BY_NAME[name];
+  return key ? translate(key) : name;
+}
 
 /** Each need's own hue, as the window paints it — the tokens the desktop
  *  resolves per mode (WebThemeTokens._realism). Unknown keys fall back to
@@ -551,13 +603,13 @@ export function ChatSidebar({
                   <>
                   <StatBar
                     label={intl.formatMessage({ id: 'bondShortTerm' })}
-                    value={`${realism.bond.tier} · ${realism.bond.score}`}
+                    value={`${relationshipTierLabel(realism.bond.tier)} · ${realism.bond.score}`}
                     percent={realism.bond.percent}
                     details={realism.bond.details}
                   />
                   <StatBar
                     label={intl.formatMessage({ id: 'bondLongTerm' })}
-                    value={`${realism.longTerm.tier} · ${realism.longTerm.score}`}
+                    value={`${relationshipTierLabel(realism.longTerm.tier)} · ${realism.longTerm.score}`}
                     percent={realism.longTerm.percent}
                     details={realism.longTerm.details}
                   />

@@ -26,6 +26,7 @@ import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/theme/tier_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'bond_reads.dart';
+import 'tier_names.dart';
 
 class BondBars extends StatelessWidget {
   final ChatService chat;
@@ -55,7 +56,7 @@ class BondBars extends StatelessWidget {
           label: l10n.bondShortTerm,
           value: reads.shortTerm.score,
           tier: reads.shortTerm.tier,
-          tierName: reads.shortTerm.tierName,
+          tierName: relationshipTierName(context, reads.shortTerm.tierName),
           color: TierColors.tierColor(context, reads.shortTerm.tier),
           icon: reads.shortTerm.tier < 0 ? Icons.heart_broken : Icons.favorite,
           maxValue: reads.shortTerm.target,
@@ -67,7 +68,7 @@ class BondBars extends StatelessWidget {
           label: l10n.bondLongTerm,
           value: reads.longTerm.score,
           tier: reads.longTerm.tier,
-          tierName: reads.longTerm.tierName,
+          tierName: relationshipTierName(context, reads.longTerm.tierName),
           color: TierColors.tierColor(context, reads.longTerm.tier),
           icon: reads.longTerm.tier < 0 ? Icons.heart_broken_sharp : Icons.monitor_heart,
           maxValue: reads.longTerm.target,

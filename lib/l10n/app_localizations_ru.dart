@@ -4511,4 +4511,145 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get oneShotModeAria => 'Режим One-Shot Eval';
+
+  @override
+  String get sidebarResetTooltip => 'Возвращает исходный порядок сайдбара';
+
+  @override
+  String get castFocus => 'Сфокусировать';
+
+  @override
+  String get fixationChipHeader => 'Текущая фиксация';
+
+  @override
+  String get fixationFixated => 'Зафиксировано';
+
+  @override
+  String get tierDevoted => 'Преданный';
+
+  @override
+  String get tierEnamored => 'Влюблённый';
+
+  @override
+  String get tierInseparable => 'Неразлучные';
+
+  @override
+  String get tierIntimate => 'Интимный';
+
+  @override
+  String get tierClose => 'Близкий';
+
+  @override
+  String get tierAmiable => 'Приятный';
+
+  @override
+  String get tierFriendly => 'Дружелюбный';
+
+  @override
+  String get tierWarm => 'Тёплый';
+
+  @override
+  String get tierReceptive => 'Восприимчивый';
+
+  @override
+  String get tierCordial => 'Радушный';
+
+  @override
+  String get tierNeutral => 'Нейтральный';
+
+  @override
+  String get tierReserved => 'Сдержанный';
+
+  @override
+  String get tierCool => 'Прохладный';
+
+  @override
+  String get tierUnimpressed => 'Равнодушный';
+
+  @override
+  String get tierAnnoyed => 'Раздражённый';
+
+  @override
+  String get tierDisliked => 'Недружелюбный';
+
+  @override
+  String get tierHostile => 'Враждебный';
+
+  @override
+  String get tierAdversarial => 'Противостоящий';
+
+  @override
+  String get tierDisdain => 'Презрение';
+
+  @override
+  String get tierContempt => 'Пренебрежение';
+
+  @override
+  String get tierVitriolic => 'Ядовитый';
+
+  @override
+  String get tierSoulmateDevoted => 'Родственная душа / Преданный';
+
+  @override
+  String get tierLifePartner => 'Партнёр по жизни';
+
+  @override
+  String get tierDeeplyAttached => 'Глубоко привязанный';
+
+  @override
+  String get tierDisappointed => 'Разочарованный';
+
+  @override
+  String get tierFractured => 'Расколотый';
+
+  @override
+  String get tierBrokenTrust => 'Разбитое доверие';
+
+  @override
+  String get tierDeepResentment => 'Глубокая обида';
+
+  @override
+  String get tierBlindTrust => 'Слепое доверие';
+
+  @override
+  String get tierImplicitTrust => 'Безусловное доверие';
+
+  @override
+  String get tierDeeplyTrusting => 'Глубокое доверие';
+
+  @override
+  String get tierConfidentTrust => 'Уверенное доверие';
+
+  @override
+  String get tierTrusting => 'Доверчивый';
+
+  @override
+  String get tierLeaningPositive => 'Ближе к позитиву';
+
+  @override
+  String get tierWarming => 'Потепление';
+
+  @override
+  String get tierCautious => 'Осторожный';
+
+  @override
+  String get tierGuarded => 'Настороженный';
+
+  @override
+  String get tierSkeptical => 'Сомневающийся';
+
+  @override
+  String get tierWary => 'Подозрительный';
+
+  @override
+  String get tierSuspicious => 'Недоверчивый';
+
+  @override
+  String get tierDistrustful => 'Полное недоверие';
+
+  @override
+  String get tierParanoid => 'Параноидальный';
+
+  @override
+  String get tierUnknown => 'Неизвестно';
 }

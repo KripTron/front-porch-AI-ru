@@ -6874,6 +6874,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One-Shot Eval mode'**
   String get oneShotModeAria;
+
+  /// No description provided for @sidebarResetTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the shipped sidebar order'**
+  String get sidebarResetTooltip;
+
+  /// No description provided for @castFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get castFocus;
+
+  /// No description provided for @fixationChipHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Current fixation'**
+  String get fixationChipHeader;
+
+  /// No description provided for @fixationFixated.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixated'**
+  String get fixationFixated;
+
+  /// No description provided for @tierDevoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Devoted'**
+  String get tierDevoted;
+
+  /// No description provided for @tierEnamored.
+  ///
+  /// In en, this message translates to:
+  /// **'Enamored'**
+  String get tierEnamored;
+
+  /// No description provided for @tierInseparable.
+  ///
+  /// In en, this message translates to:
+  /// **'Inseparable'**
+  String get tierInseparable;
+
+  /// No description provided for @tierIntimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intimate'**
+  String get tierIntimate;
+
+  /// No description provided for @tierClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get tierClose;
+
+  /// No description provided for @tierAmiable.
+  ///
+  /// In en, this message translates to:
+  /// **'Amiable'**
+  String get tierAmiable;
+
+  /// No description provided for @tierFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get tierFriendly;
+
+  /// No description provided for @tierWarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm'**
+  String get tierWarm;
+
+  /// No description provided for @tierReceptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receptive'**
+  String get tierReceptive;
+
+  /// No description provided for @tierCordial.
+  ///
+  /// In en, this message translates to:
+  /// **'Cordial'**
+  String get tierCordial;
+
+  /// No description provided for @tierNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get tierNeutral;
+
+  /// No description provided for @tierReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get tierReserved;
+
+  /// No description provided for @tierCool.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool'**
+  String get tierCool;
+
+  /// No description provided for @tierUnimpressed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unimpressed'**
+  String get tierUnimpressed;
+
+  /// No description provided for @tierAnnoyed.
+  ///
+  /// In en, this message translates to:
+  /// **'Annoyed'**
+  String get tierAnnoyed;
+
+  /// No description provided for @tierDisliked.
+  ///
+  /// In en, this message translates to:
+  /// **'Disliked'**
+  String get tierDisliked;
+
+  /// No description provided for @tierHostile.
+  ///
+  /// In en, this message translates to:
+  /// **'Hostile'**
+  String get tierHostile;
+
+  /// No description provided for @tierAdversarial.
+  ///
+  /// In en, this message translates to:
+  /// **'Adversarial'**
+  String get tierAdversarial;
+
+  /// No description provided for @tierDisdain.
+  ///
+  /// In en, this message translates to:
+  /// **'Disdain'**
+  String get tierDisdain;
+
+  /// No description provided for @tierContempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Contempt'**
+  String get tierContempt;
+
+  /// No description provided for @tierVitriolic.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitriolic'**
+  String get tierVitriolic;
+
+  /// No description provided for @tierSoulmateDevoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Soulmate / Devoted'**
+  String get tierSoulmateDevoted;
+
+  /// No description provided for @tierLifePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Life Partner'**
+  String get tierLifePartner;
+
+  /// No description provided for @tierDeeplyAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Deeply Attached'**
+  String get tierDeeplyAttached;
+
+  /// No description provided for @tierDisappointed.
+  ///
+  /// In en, this message translates to:
+  /// **'Disappointed'**
+  String get tierDisappointed;
+
+  /// No description provided for @tierFractured.
+  ///
+  /// In en, this message translates to:
+  /// **'Fractured'**
+  String get tierFractured;
+
+  /// No description provided for @tierBrokenTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Broken Trust'**
+  String get tierBrokenTrust;
+
+  /// No description provided for @tierDeepResentment.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Resentment'**
+  String get tierDeepResentment;
+
+  /// No description provided for @tierBlindTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Blind Trust'**
+  String get tierBlindTrust;
+
+  /// No description provided for @tierImplicitTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Implicit Trust'**
+  String get tierImplicitTrust;
+
+  /// No description provided for @tierDeeplyTrusting.
+  ///
+  /// In en, this message translates to:
+  /// **'Deeply Trusting'**
+  String get tierDeeplyTrusting;
+
+  /// No description provided for @tierConfidentTrust.
+  ///
+  /// In en, this message translates to:
+  /// **'Confident Trust'**
+  String get tierConfidentTrust;
+
+  /// No description provided for @tierTrusting.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusting'**
+  String get tierTrusting;
+
+  /// No description provided for @tierLeaningPositive.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaning Positive'**
+  String get tierLeaningPositive;
+
+  /// No description provided for @tierWarming.
+  ///
+  /// In en, this message translates to:
+  /// **'Warming'**
+  String get tierWarming;
+
+  /// No description provided for @tierCautious.
+  ///
+  /// In en, this message translates to:
+  /// **'Cautious'**
+  String get tierCautious;
+
+  /// No description provided for @tierGuarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Guarded'**
+  String get tierGuarded;
+
+  /// No description provided for @tierSkeptical.
+  ///
+  /// In en, this message translates to:
+  /// **'Skeptical'**
+  String get tierSkeptical;
+
+  /// No description provided for @tierWary.
+  ///
+  /// In en, this message translates to:
+  /// **'Wary'**
+  String get tierWary;
+
+  /// No description provided for @tierSuspicious.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspicious'**
+  String get tierSuspicious;
+
+  /// No description provided for @tierDistrustful.
+  ///
+  /// In en, this message translates to:
+  /// **'Distrustful'**
+  String get tierDistrustful;
+
+  /// No description provided for @tierParanoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paranoid'**
+  String get tierParanoid;
+
+  /// No description provided for @tierUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get tierUnknown;
 }
 
 class _AppLocalizationsDelegate

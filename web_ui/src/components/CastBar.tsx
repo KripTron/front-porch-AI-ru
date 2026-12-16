@@ -9,6 +9,7 @@
 // the desktop exactly.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
 import { placeInSafeArea } from '../utils/safeArea';
 
 export interface CastMember {
@@ -58,6 +59,7 @@ function ChipMenu({
   onPromote: () => void;
   onClose: () => void;
 }) {
+  const intl = useIntl();
   useEffect(() => {
     const off = () => onClose();
     window.addEventListener('click', off);
@@ -83,22 +85,22 @@ function ChipMenu({
       <div className="cast-menu-head">{member.name}</div>
       {onQueue && (
         <button onClick={onQueue} disabled={busy}>
-          {member.queued ? 'Cancel queued turn' : 'Queue to speak next'}
+          {member.queued ? intl.formatMessage({ id: 'castCancelQueuedTurn' }) : intl.formatMessage({ id: 'castQueueToSpeakNext' })}
         </button>
       )}
       {member.presence === 'withYou' && (
         <button onClick={() => onAway(true)} disabled={busy}>
-          Send away
+          {intl.formatMessage({ id: 'castSendAway' })}
         </button>
       )}
       {member.presence === 'away' && (
         <button onClick={() => onAway(false)} disabled={busy}>
-          Bring back
+          {intl.formatMessage({ id: 'castBringBack' })}
         </button>
       )}
       {member.isLite && (
         <button onClick={onPromote} disabled={busy}>
-          Promote to full member
+          {intl.formatMessage({ id: 'castPromoteFull' })}
         </button>
       )}
     </div>
@@ -138,6 +140,7 @@ export function CastBar({
   /** Kept for callers; removing a member is Edit group's Cast, as on desktop. */
   canRemoveMember?: boolean;
 }) {
+  const intl = useIntl();
   const focused = focusedId ?? cast[0]?.id ?? null;
   const [menu, setMenu] = useState<{ member: CastMember; x: number; y: number } | null>(null);
   const HOLD_MS = 500;
@@ -212,7 +215,7 @@ export function CastBar({
                     </span>
                   )}
                   {c.chaos && (
-                    <span className="cast-chaos" title={`${c.name} rolls with Chaos Mode`} aria-label="Chaos Mode on">
+                    <span className="cast-chaos" title={intl.formatMessage({ id: 'castChaosTooltip' }, { name: c.name })} aria-label="Chaos Mode on">
                       🎲
                     </span>
                   )}
@@ -222,9 +225,9 @@ export function CastBar({
               {showWord && (
                 <span
                   className={`cast-word ${c.presence === 'withYou' ? 'here' : 'gone'}`}
-                  title="Status only — right-click (or long-press) to send away or bring back"
+                  title={intl.formatMessage({ id: 'castStatusTooltipWeb' })}
                 >
-                  {c.presence === 'withYou' ? 'With you' : c.presence === 'away' ? 'Away' : 'At work'}
+                  {c.presence === 'withYou' ? intl.formatMessage({ id: 'castPresenceWithYou' }) : c.presence === 'away' ? intl.formatMessage({ id: 'castPresenceAway' }) : intl.formatMessage({ id: 'castPresenceAtWork' })}
                 </span>
               )}
               {c.isLite && (
@@ -233,16 +236,16 @@ export function CastBar({
                   disabled={busy}
                   onClick={() => onCommand(`/promote ${c.name}`)}
                 >
-                  Promote
+                  {intl.formatMessage({ id: 'castPromote' })}
                 </button>
               )}
               {canQueue && (
                 <button
                   className={`cast-next${c.queued ? ' on' : ''}`}
                   onClick={() => onQueue!(c.id, !c.queued)}
-                  title={c.queued ? 'Queued to speak next — tap to cancel' : `Queue ${c.name} to answer the next turn`}
+                  title={c.queued ? intl.formatMessage({ id: 'castQueuedTooltip' }) : intl.formatMessage({ id: 'castQueueTooltip' }, { name: c.name })}
                 >
-                  {c.queued ? '✓ NEXT' : '⏭ Next'}
+                  {c.queued ? intl.formatMessage({ id: 'castQueuedPillIcon' }) : intl.formatMessage({ id: 'castNextPillIcon' })}
                 </button>
               )}
             </div>

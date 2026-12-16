@@ -31,6 +31,7 @@ import 'package:provider/provider.dart';
 import 'package:front_porch_ai/models/models.dart';
 import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/storage/settings/ui_settings.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 import 'package:front_porch_ai/ui/chat_components/chat_components.dart';
 import 'package:front_porch_ai/ui/chat_components/sidebar/character_state/presence_word.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
@@ -249,6 +250,7 @@ class _SidebarLayoutPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final ui = Provider.of<StorageService>(context).uiSettings;
     final locked = ui.sidebarLayoutLocked;
     return Padding(
@@ -262,14 +264,14 @@ class _SidebarLayoutPills extends StatelessWidget {
           children: [
             _LayoutPill(
               icon: Icons.restart_alt,
-              label: 'Reset to default',
-              tooltip: 'Restore the shipped sidebar order',
+              label: l10n.sidebarResetToDefault,
+              tooltip: l10n.sidebarResetTooltip,
               onTap: () => _confirmReset(context, ui),
             ),
             _LayoutPill(
               icon: locked ? Icons.lock : Icons.lock_open,
-              label: locked ? 'Layout locked' : 'Lock layout',
-              tooltip: locked ? 'Allow dragging the sidebar again' : 'Stop the sidebar from being dragged by accident',
+              label: locked ? l10n.sidebarLayoutLocked : l10n.sidebarLockLayout,
+              tooltip: locked ? l10n.sidebarLockTooltipLocked : l10n.sidebarLockTooltipUnlocked,
               active: locked,
               onTap: () => unawaited(ui.setSidebarLayoutLocked(!locked)),
             ),
@@ -280,20 +282,17 @@ class _SidebarLayoutPills extends StatelessWidget {
   }
 
   Future<void> _confirmReset(BuildContext context, UiSettings ui) async {
+    final l10n = stringsOf(context);
     final yes = await showWarmDialog<bool>(
       context,
-      title: 'Reset sidebar to default?',
+      title: l10n.sidebarResetTitleDesktop,
       icon: Icons.restart_alt,
       accent: AppColors.porchAmberOf(context),
-      content: const WarmDialogText(
-        'Your sidebar order is shared by all chats. Resetting puts every '
-        'section and accordion leaf back in the order the app shipped with, '
-        'and the arrangement you set is lost.',
-      ),
+      content: WarmDialogText(l10n.sidebarResetBodyDesktop),
       actions: [
-        Builder(builder: (ctx) => warmDialogCancel(ctx, label: 'Keep mine', value: false)),
+        Builder(builder: (ctx) => warmDialogCancel(ctx, label: l10n.sidebarKeepMine, value: false)),
         Builder(
-          builder: (ctx) => warmDialogConfirm(ctx, label: 'Reset', onPressed: () => Navigator.of(ctx).pop(true)),
+          builder: (ctx) => warmDialogConfirm(ctx, label: l10n.sidebarResetAction, onPressed: () => Navigator.of(ctx).pop(true)),
         ),
       ],
     );

@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class FixationChip extends StatelessWidget {
   final String topic;
@@ -28,6 +29,7 @@ class FixationChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final lifespanText = (lifespan != null && lifespan! > 0) ? ' · ${lifespan}t' : '';
 
     if (compact) {
@@ -47,7 +49,7 @@ class FixationChip extends StatelessWidget {
             const SizedBox(width: 3),
             Flexible(
               child: Text(
-                'Fixated: $topic$lifespanText',
+                '${l10n.fixationFixated}: $topic$lifespanText',
                 style: TextStyle(
                   fontSize: 9,
                   color: AppColors.resolve(context, AppColors.fixationAccent, AppColors.fixationAccentLight),
@@ -80,7 +82,7 @@ class FixationChip extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'CURRENT FIXATION',
+                  l10n.fixationChipHeader.toUpperCase(),
                   style: TextStyle(fontSize: 9, color: AppColors.fixationAccentOf(context), fontWeight: FontWeight.bold, letterSpacing: 1.2),
                 ),
                 const SizedBox(height: 2),

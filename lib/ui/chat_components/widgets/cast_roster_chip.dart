@@ -24,6 +24,7 @@ import 'package:front_porch_ai/ui/chat_components/sidebar/character_state/presen
 import 'package:front_porch_ai/ui/theme/app_colors.dart';
 import 'package:front_porch_ai/ui/widgets/widgets.dart';
 import 'package:front_porch_ai/utils/utils.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class CastRosterChip extends StatelessWidget {
   final String name;
@@ -67,14 +68,15 @@ class CastRosterChip extends StatelessWidget {
   bool get hasPresenceWord => presence == PresenceWhere.withYou || presence == PresenceWhere.away || presence == PresenceWhere.atWork;
 
   Widget _presenceWord(BuildContext context) {
+    final l10n = stringsOf(context);
     final (label, tone) = switch (presence) {
-      PresenceWhere.withYou => ('With you', AppColors.porchAmberOf(context)),
-      PresenceWhere.away => ('Away', AppColors.textSecondary(context)),
-      PresenceWhere.atWork => ('At work', AppColors.textTertiary(context)),
+      PresenceWhere.withYou => (l10n.castPresenceWithYou, AppColors.porchAmberOf(context)),
+      PresenceWhere.away => (l10n.castPresenceAway, AppColors.textSecondary(context)),
+      PresenceWhere.atWork => (l10n.castPresenceAtWork, AppColors.textTertiary(context)),
       _ => ('', AppColors.textTertiary(context)),
     };
     return Tooltip(
-      message: 'Status only — right-click this face (or hold) to send away',
+      message: l10n.castStatusTooltipDesktop,
       child: Text(
         label,
         maxLines: 1,
@@ -86,11 +88,12 @@ class CastRosterChip extends StatelessWidget {
   }
 
   Widget _nextPill(BuildContext context) {
+    final l10n = stringsOf(context);
     final amber = AppColors.porchAmberOf(context);
     final enabled = onQueue != null;
     final fg = queued ? AppColors.onAccentOf(context) : amber;
     return Tooltip(
-      message: queued ? 'Queued to speak next — tap to cancel' : 'Queue $name to answer the next turn',
+      message: queued ? l10n.castQueuedTooltip : l10n.castQueueTooltip(name),
       child: InkWell(
         onTap: onQueue,
         borderRadius: BorderRadius.circular(10),
@@ -109,7 +112,7 @@ class CastRosterChip extends StatelessWidget {
               Icon(queued ? Icons.check : Icons.skip_next, size: 10, color: enabled ? fg : fg.withValues(alpha: 0.5)),
               const SizedBox(width: 2),
               Text(
-                queued ? 'NEXT' : 'Next',
+                queued ? l10n.castNextCaps : l10n.castNext,
                 style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, letterSpacing: queued ? 0.2 : 0, color: enabled ? fg : fg.withValues(alpha: 0.5)),
               ),
             ],
@@ -120,6 +123,7 @@ class CastRosterChip extends StatelessWidget {
   }
 
   void _showMenu(BuildContext context, Offset global) {
+    final l10n = stringsOf(context);
     final canToggle = onSetAway != null && (presence == PresenceWhere.withYou || presence == PresenceWhere.away);
     final items = <String>[
       'focus',
@@ -135,12 +139,12 @@ class CastRosterChip extends StatelessWidget {
           PopupMenuItem(
             value: id,
             child: Text(switch (id) {
-              'focus' => 'Focus',
-              'queue' => 'Queue to speak next',
-              'unqueue' => 'Cancel queued turn',
-              'away' => 'Send away',
-              'back' => 'Bring back',
-              _ => 'Promote to full member',
+              'focus' => l10n.castFocus,
+              'queue' => l10n.castQueueToSpeakNext,
+              'unqueue' => l10n.castCancelQueuedTurn,
+              'away' => l10n.castSendAway,
+              'back' => l10n.castBringBack,
+              _ => l10n.castPromoteFull,
             }),
           ),
       ],

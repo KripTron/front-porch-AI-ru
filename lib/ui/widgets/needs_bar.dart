@@ -21,6 +21,7 @@ import 'package:front_porch_ai/services/services.dart';
 import 'package:front_porch_ai/services/chat/mood_atmosphere.dart';
 import 'package:front_porch_ai/ui/theme/theme.dart';
 import 'package:front_porch_ai/ui/chat_components/mood/needs_pulse.dart';
+import 'package:front_porch_ai/l10n/strings.dart';
 
 class NeedsBar extends StatelessWidget {
   final String need;
@@ -41,44 +42,54 @@ class NeedsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = stringsOf(context);
     final pct = (value / 100.0).clamp(0.0, 1.0);
     final isCritical = value <= needCriticalThreshold;
 
     IconData icon;
     Color color;
+    String label;
 
     switch (need.toLowerCase()) {
       case 'hunger':
         icon = Icons.restaurant;
         color = RealismColors.hungerOf(context);
+        label = l10n.needHunger;
         break;
       case 'bladder':
         icon = Icons.water_drop;
         color = RealismColors.bladderOf(context);
+        label = l10n.needBladder;
         break;
       case 'energy':
         icon = Icons.bolt;
         color = RealismColors.energyBarOf(context);
+        label = l10n.needEnergy;
         break;
       case 'social':
         icon = Icons.people;
         color = RealismColors.socialOf(context);
+        label = l10n.needSocial;
         break;
       case 'fun':
         icon = Icons.celebration;
         color = RealismColors.funOf(context);
+        label = l10n.needFun;
         break;
       case 'hygiene':
         icon = Icons.shower;
         color = RealismColors.hygieneOf(context);
+        label = l10n.needHygiene;
         break;
       case 'comfort':
         icon = Icons.chair;
         color = RealismColors.comfortOf(context);
+        label = l10n.needComfort;
         break;
       default:
         icon = Icons.circle;
         color = RealismColors.otherNeedOf(context);
+        label = need[0].toUpperCase() + need.substring(1);
     }
 
     final effectiveColor = bandColorOf(context, value) ?? color;
@@ -120,7 +131,7 @@ class NeedsBar extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      need[0].toUpperCase() + need.substring(1),
+                      label,
                       style: TextStyle(fontSize: 11, color: AppColors.textSecondary(context)),
                       overflow: TextOverflow.ellipsis,
                     ),
